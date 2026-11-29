@@ -1,0 +1,4 @@
+- New Diff tab: compare two JSON documents by structure and see every added, removed and changed path ($.address.city).
+- New: JSON → TypeScript interfaces, with optional fields detected across array items.
+- New: JSON → JSON Schema (draft 2020-12), with types and required keys inferred from your data.
+- Results can be copied or downloaded; everything still runs offline.
