@@ -255,7 +255,7 @@ function modalAct(a) {
   if (a === 'login') { claimLogin(); sfx('up'); return closeModal(); }
   if (a === 'lang') { S.lang = LANGS[(LANGS.indexOf(S.lang) + 1) % LANGS.length]; applyLang(); return showSettings(); }
   if (['sfx', 'mus', 'sci', 'motion'].includes(a)) { S.opts[a] = S.opts[a] ? 0 : 1; auVol(); LIST.tab = null; return showSettings(); }
-  if (a === 'export') { const code = btoa(unescape(encodeURIComponent(serialize()))); $('ioBox').innerHTML = `<textarea id="ioT" style="width:100%;height:80px;font-size:11px" readonly>${code}</textarea>`; try { navigator.clipboard.writeText(code).then(() => toast(T.copied)); } catch (e) { } return; }
+  if (a === 'export') { const code = btoa(unescape(encodeURIComponent(serialize()))); $('ioBox').innerHTML = `<textarea id="ioT" style="width:100%;height:80px;font-size:11px" readonly>${code}</textarea>`; try { navigator.clipboard.writeText(code).then(() => toast(T.copied), () => { }); } catch (e) { } return; }
   if (a === 'import') { $('ioBox').innerHTML = `<div class="small">${T.impQ}</div><textarea id="ioT" style="width:100%;height:80px;font-size:11px"></textarea><div class="row"><button class="pri" data-m="doImport">${T.imp}</button></div>`; return; }
   if (a === 'doImport') { try { const d = deserialize(decodeURIComponent(escape(atob($('ioT').value.trim())))); S = d; save(); location.reload(); } catch (e) { toast(T.impBad); sfx('err'); } return; }
   if (a === 'reset') return confirmBox(T.resetQ, () => { resetState(true); save(); location.reload(); });
