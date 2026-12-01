@@ -201,7 +201,7 @@ function updateHud() {
   if ($('res')._h !== r) { $('res').innerHTML = r; $('res')._h = r; }
   const t0 = now(); const b = S.buffs.filter(x => x.end > t0).map(x => `<span class="${x.m < 1 ? 'neg' : ''}">${x.src === 'air' ? (x.k === 'tap' ? '🎈👆×' : '🎈×') + x.m : BUFF_L[x.src] || ''} ${Math.ceil((x.end - t0) / 1000)}s</span>`).join('');
   if ($('buffs')._h !== b) { $('buffs').innerHTML = b; $('buffs')._h = b; }
-  const ab = ABIL.filter(abilOpen).map((a, i) => { const j = ABIL.indexOf(a); const cd = (S.cd[a.id] || 0) - t0; const N = L().abil[j]; return `<button data-a="ab" data-i="${a.id}" class="${cd <= 0 ? 'rdy' : ''}" title="${N[0]}: ${N[1]}" aria-label="${N[0]}">${['⚡', '🚄', '🌀'][j]}<i>${cd <= 0 ? L().abilReady : fmtT(cd / 1000)}</i></button>`; }).join('');
+  const ab = ABIL.filter(abilOpen).map((a, i) => { const j = ABIL.indexOf(a); const cd = (S.cd[a.id] || 0) - t0; const N = L().abil[j]; return `<button data-a="ab" data-i="${a.id}" class="${cd <= 0 ? 'rdy' : ''}" title="${N[0]}: ${N[1]}" aria-label="${N[0]}">${['⚡', '🚄', '🌀'][j]}<i>${cd <= 0 ? L().abilReady : Math.floor(Math.ceil(cd / 1000) / 60) + ':' + String(Math.ceil(cd / 1000) % 60).padStart(2, '0')}</i></button>`; }).join('');
   if ($('abils')._h !== ab) { $('abils').innerHTML = ab; $('abils')._h = ab; }
   renderBanner();
 }

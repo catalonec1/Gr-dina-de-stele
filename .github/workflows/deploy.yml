@@ -86,6 +86,8 @@ jobs:
         run: node kiln/tests/run.js
       - name: Teste Rain Garden
         run: node rain/tests/run.js
+      - name: Teste Cloudrail Isles
+        run: node isles/tests/run.js
       - name: Teste Grădina de stele v1.7
         run: node tests/v17.js
       - name: Teste Glowcap Grove v1.2
@@ -178,6 +180,10 @@ jobs:
         run: |
           mkdir -p dist/web/rain
           cp rain/index.html rain/launch/cover-630x500.png rain/launch/icon-512.png dist/web/rain/
+      - name: Adaugă Cloudrail Isles în /isles/ (nelistat)
+        run: |
+          mkdir -p dist/web/isles
+          cp isles/index.html isles/launch/cover-630x500.png isles/launch/icon-512.png dist/web/isles/
       - name: Pagini SQL Pocket (politică de confidențialitate)
         run: cp -r sql-pocket dist/web/
       - name: Pagini extensii Pocket (suport + confidențialitate)

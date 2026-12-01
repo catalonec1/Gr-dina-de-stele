@@ -56,7 +56,7 @@ function run(mode = 'active', days = 14, opt = {}) {
       if ((needObj && n >= Math.max(3, s.sealsEarned * 0.5)) || n >= Math.max(10, s.sealsEarned * 1.5)) { G.charter(); log.push(`${(t / 3600).toFixed(2)}h  charter +${n} (total ${s.sealsEarned})`); }
     }
     if (opt.trace && t % opt.trace === 0) log.push(`${(t/60).toFixed(0)}m rate ${G.rate().toExponential(2)} gm ${G.globalM().toFixed(1)} tap ${G.tapPower().toExponential(2)} own ${s.own.join(',')} [ach ${G.achM().toFixed(2)} seal ${(1+0.03*s.sealsEarned).toFixed(1)} gup ${G.gupM('all')} res ${G.resM('all')*(s.res.includes('grand')?1+0.05*s.res.length:1)} tree ${G.sealM('all')} relic ${(1+s.relic).toFixed(2)} buf ${G.buffM('prod')}] bu ${s.bu.join('')} gup ${s.gup.length} res ${s.res.length} bp ${s.bp} buffs ${s.buffs.map(b=>b.src+b.m).join(',')}`);
-    if (s.won) { log.push(`${(t / 3600).toFixed(2)}h  CAMPANIE TERMINATĂ`); break; }
+    if (s.won) { chT.end = t; log.push(`${(t / 3600).toFixed(2)}h  CAMPANIE TERMINATĂ`); break; }
   }
   const s = S();
   return { log, isl: s.isl, won: s.won, ach: s.ach.length, res: s.res.length, tree: s.tree.length, life: s.life, st: s.st, ev: s.ev, chT };
