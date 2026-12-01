@@ -1,0 +1,1423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Cloudrail Isles</title>
+<meta name="description" content="Idle railway tycoon in the sky. Build rails across six floating islands in a story campaign, handle storms and auroras, trade with a traveling merchant, finish contracts, research inventions, renew your charter for permanent seals, send airship expeditions and join seasonal festivals. Progress continues offline.">
+<meta name="theme-color" content="#0f1c3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2373b6e8'/%3E%3Cellipse cx='32' cy='38' rx='22' ry='8' fill='%236cbf5a'/%3E%3Cpath d='M12 39l20 18 20-18z' fill='%238a6a4a'/%3E%3Crect x='20' y='26' width='22' height='10' rx='3' fill='%23c94f3d'/%3E%3Crect x='36' y='21' width='5' height='7' fill='%232d3b55'/%3E%3Ccircle cx='25' cy='37' r='3' fill='%232d3b55'/%3E%3Ccircle cx='37' cy='37' r='3' fill='%232d3b55'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0f1c3a;--panel:#14213f;--panel2:#1c2c52;--card:#22355f;--line:rgba(170,200,255,.16);--ink:#f5f2e8;--dim:#a9b8d8;--acc:#ffcf6b;--acc2:#7fe0d0;--ok:#7bd88f;--bad:#ff7a6b;--ore:#e0965a;--bp:#8fc1ff;--seal:#d7a6ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:rgba(170,200,255,.09);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;transition:transform .08s,background .15s}
+button:hover{background:rgba(170,200,255,.17)}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.42;cursor:default;transform:none}
+button.pri{background:linear-gradient(180deg,#ffe19a,#f2a63d);color:#3b1f00;border:none;font-weight:800;box-shadow:0 4px 0 #a5620f}
+button.pri:active{transform:translateY(2px);box-shadow:0 2px 0 #a5620f}
+button.pri:disabled{box-shadow:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#scene{position:relative;flex:0 0 42%;min-height:220px;overflow:hidden}
+#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+#panel{flex:1;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line);min-height:0;box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+@media (min-width:860px) and (min-aspect-ratio:1/1){#app{flex-direction:row}#scene{flex:1 1 auto;min-height:0}#panel{flex:0 0 440px;border-top:none;border-left:1px solid var(--line)}}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top)) 10px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.75);z-index:3}
+#hud .l{display:flex;flex-direction:column;gap:1px}
+#coins{font-size:28px;font-weight:900;line-height:1.05;color:#fff6dc}
+#rate{font-size:14px;color:var(--acc)}
+#res{display:flex;gap:10px;font-size:13px;margin-top:2px;flex-wrap:wrap}
+#res span{background:rgba(10,18,40,.55);border-radius:10px;padding:1px 8px}
+#hud button{pointer-events:auto;background:rgba(10,18,40,.6);min-width:42px;min-height:40px;font-size:18px;padding:4px 8px}
+#buffs{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+#buffs span{font-size:12px;background:linear-gradient(90deg,#ffe19a,#ff9f5a);color:#3b1f00;border-radius:10px;padding:2px 8px;font-weight:800}
+#buffs span.neg{background:linear-gradient(90deg,#8a9bb8,#5b6a88);color:#fff}
+#abils{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;z-index:3}
+#abils button{width:54px;height:54px;border-radius:16px;font-size:24px;padding:0;position:relative;background:rgba(10,18,40,.72);overflow:hidden}
+#abils button i{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);font-style:normal;font-size:11px;font-weight:800;line-height:16px}
+#abils button.rdy{box-shadow:0 0 0 2px var(--acc),0 0 16px rgba(255,200,100,.5)}
+#banner{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:4;width:min(94%,420px);display:none}
+#banner.on{display:block;animation:pop .3s ease}
+.card{background:rgba(18,30,60,.95);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.card b{color:var(--acc)}
+.card .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.card .row button{flex:1;min-width:110px}
+#banner .row button{padding:6px 8px;font-size:14px}
+@media (max-width:600px){#banner{font-size:13px}#toasts{top:96px}.toast{font-size:13px;padding:5px 10px}}
+#toasts{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:94%}
+.toast{background:rgba(14,24,50,.94);border:1px solid var(--line);border-radius:14px;padding:7px 14px;font-size:14px;font-weight:700;animation:pop .3s ease;box-shadow:0 6px 20px rgba(0,0,0,.4);text-align:center}
+.toast.gold{border-color:var(--acc);color:var(--acc)}
+#tip{position:absolute;left:50%;transform:translateX(-50%);top:44%;z-index:5;background:#fff6dc;color:#3b1f00;border-radius:16px;padding:9px 14px;font-weight:800;font-size:15px;width:min(90%,360px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none;pointer-events:none;animation:bob 1.6s ease-in-out infinite}
+#tip.on{display:block}
+@keyframes bob{0%,100%{margin-top:0}50%{margin-top:-6px}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+#banner.on{animation:none}
+.hl{animation:hl 1.2s ease-in-out infinite!important}
+@keyframes hl{0%,100%{box-shadow:0 0 0 2px var(--acc)}50%{box-shadow:0 0 0 5px rgba(255,207,107,.35),0 0 22px rgba(255,207,107,.6)}}
+#tabs{display:flex;gap:3px;padding:6px 6px 0;overflow-x:auto;scrollbar-width:none;flex:0 0 auto}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:1 0 auto;padding:7px 9px;font-size:13px;border-radius:12px 12px 0 0;border-bottom:none;background:rgba(170,200,255,.05);white-space:nowrap;position:relative}
+#tabs button.on{background:var(--panel2);color:var(--acc);font-weight:800}
+#tabs button em{position:absolute;top:1px;right:2px;background:var(--bad);color:#fff;font-style:normal;font-size:10px;font-weight:800;border-radius:8px;padding:0 4px;line-height:14px;min-width:14px}
+#tools{display:flex;gap:6px;padding:6px 8px;align-items:center;font-size:13px;color:var(--dim);background:var(--panel2);flex:0 0 auto}
+#tools:empty{display:none}
+#tools button{padding:4px 10px;font-size:13px;border-radius:10px}
+#tools button.on{background:var(--acc);color:#3b1f00;border-color:transparent;font-weight:800}
+#list{flex:1;overflow-y:auto;padding:6px 8px calc(12px + env(safe-area-inset-bottom));background:var(--panel2);-webkit-overflow-scrolling:touch}
+.it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:5px 0;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.it.can{border-color:rgba(255,207,107,.55)}
+.it.lock{opacity:.5}
+.it .ic{font-size:26px;width:36px;text-align:center;flex:0 0 36px}
+.it .tx{flex:1;min-width:0}
+.it .nm{font-weight:800;font-size:15px}
+.it .ds{font-size:12px;color:var(--dim);margin-top:1px}
+.it .rt{text-align:right;font-size:13px;white-space:nowrap}
+.it .cnt{font-size:20px;font-weight:900;color:var(--acc2);min-width:34px;text-align:right}
+.cost{font-weight:800;color:var(--acc);white-space:nowrap}
+.cost.no{color:var(--bad)}
+.note{color:var(--dim);font-size:13px;padding:6px 4px;line-height:1.35}
+.h3{font-size:16px;font-weight:900;margin:10px 2px 4px;color:#fff6dc;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar{height:8px;background:rgba(0,0,0,.3);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),#4fb3ff);border-radius:6px}
+.obj{display:flex;gap:8px;align-items:center;padding:7px 10px;margin:4px 0;border-radius:12px;background:var(--card)}
+.obj .ck{font-size:18px;width:22px;text-align:center}
+.obj.done{opacity:.65}
+.obj .tx{flex:1}
+.story{display:flex;gap:10px;align-items:flex-start;background:rgba(255,246,220,.07);border-radius:14px;padding:10px;margin:6px 0;font-size:14px;line-height:1.4}
+.story .pt{font-size:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.ach{background:var(--card);border-radius:12px;padding:8px;text-align:center;font-size:12px;border:1px solid var(--line)}
+.ach b{display:block;font-size:13px;margin-bottom:2px}
+.ach.off{opacity:.38}
+.ach .i{font-size:22px}
+.trk{display:flex;align-items:center;gap:8px;padding:7px 10px;margin:4px 0;background:var(--card);border-radius:12px}
+.trk .at{font-weight:900;color:var(--acc2);min-width:42px}
+.trk .tx{flex:1;font-size:14px}
+.trk.got{opacity:.55}
+.sw{display:inline-block;width:46px;height:20px;border-radius:5px;vertical-align:middle;margin-right:6px;border:2px solid rgba(0,0,0,.3)}
+.stat{display:flex;justify-content:space-between;padding:5px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.stat b{color:var(--acc)}
+.screen{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(5,10,26,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:12px}
+.screen.on{display:flex}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;width:min(94vw,440px);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:pop .3s ease}
+.box h2{margin:0 0 10px;text-align:center;font-size:22px;color:#fff6dc}
+.box .row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.set{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);gap:10px;min-height:46px}
+.set button{min-width:92px}
+.set input[type=range]{width:140px;accent-color:var(--acc)}
+#menu{background:linear-gradient(180deg,rgba(10,20,50,.25),rgba(5,10,26,.75));flex-direction:column;text-align:center}
+#menu h1{margin:0;font-size:clamp(44px,12vw,78px);line-height:.95;color:#fff6dc;font-weight:900;text-shadow:0 4px 0 #b4621c,0 8px 0 rgba(0,0,0,.3),0 0 40px rgba(255,200,100,.5)}
+#menu h1 span{display:block;color:var(--acc2);font-size:.62em;text-shadow:0 4px 0 #1c6a72,0 7px 0 rgba(0,0,0,.3)}
+#menu .sub{color:var(--dim);max-width:380px;margin:12px auto 16px;font-size:15px;line-height:1.35}
+#menu .mb{display:flex;flex-direction:column;gap:8px;align-items:center}
+#menu .mb button{width:min(78vw,280px);font-size:19px;padding:12px 0}
+#ver{font-size:12px;color:var(--dim);margin-top:12px;opacity:.75}
+.pill{display:inline-block;background:rgba(170,200,255,.12);border-radius:10px;padding:1px 8px;font-size:12px;margin-left:4px}
+.small{font-size:12px;color:var(--dim)}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="scene">
+    <canvas id="sc" aria-label="sky railway"></canvas>
+    <div id="hud">
+      <div class="l"><span id="coins">0</span><span id="rate"></span><div id="res"></div><div id="buffs"></div></div>
+      <div><button id="bSet" aria-label="settings">⚙️</button></div>
+    </div>
+    <div id="abils"></div>
+    <div id="banner" class="card"></div>
+    <div id="toasts"></div>
+    <div id="tip"></div>
+  </div>
+  <div id="panel">
+    <div id="tabs"></div>
+    <div id="tools"></div>
+    <div id="list"></div>
+  </div>
+</div>
+<div id="menu" class="screen">
+  <h1 id="mTitle">Cloudrail<span>Isles</span></h1>
+  <div class="sub" id="mSub"></div>
+  <div class="mb">
+    <button class="pri" id="bPlay"></button>
+    <button id="bNew"></button>
+    <button id="bMSet"></button>
+    <button id="bLang">🌐</button>
+  </div>
+  <div id="ver"></div>
+</div>
+<div id="modal" class="screen"><div class="box" id="mbox"></div></div>
+<script>
+// ---- data.js ----
+// ===== Cloudrail Isles — date de joc (fără DOM) =====
+const VERSION = '1.0';
+const SAVE_KEY = 'cloudrail-isles-v1';
+
+// 18 clădiri, câte 3 pe fiecare din cele 6 insule. ore = minereu/s pe bucată
+const BLD = [
+  { c: 15, r: 0.15 }, { c: 120, r: 1.2 }, { c: 1.1e3, r: 8 },
+  { c: 1.3e4, r: 50, ore: 0.25 }, { c: 1.5e5, r: 290, ore: 1.2 }, { c: 1.8e6, r: 1700, ore: 5 },
+  { c: 2.4e7, r: 1.05e4 }, { c: 3.2e8, r: 6.6e4 }, { c: 4.5e9, r: 4.2e5 },
+  { c: 1e11, r: 2.8e6 }, { c: 2.4e12, r: 1.9e7 }, { c: 6e13, r: 1.3e8 },
+  { c: 1.5e15, r: 9e8 }, { c: 4e16, r: 6.4e9 }, { c: 1.2e18, r: 4.6e10 },
+  { c: 4e19, r: 3.4e11 }, { c: 1.4e21, r: 2.5e12 }, { c: 5e22, r: 1.9e13 }
+];
+const BLD_ICO = ['🛤️', '🌬️', '🎈', '⛏️', '🔥', '🚡', '🌫️', '🏮', '⛴️', '💎', '🔷', '🚄', '♨️', '🌋', '⚡', '🧵', '☄️', '🌌'];
+const COST_GROW = 1.15;
+// îmbunătățiri pe clădire: la câte bucăți apar, multiplicator de cost față de prețul de bază
+const UP_AT = [10, 25, 50, 100, 150, 200];
+const UP_COST = [10, 60, 600, 2e4, 1e6, 1e8];
+const UP_ORE = [0, 0, 40, 600, 1.2e4, 3e5];
+
+// îmbunătățiri globale. e: efect (all, tap, tapPct, ore, air, airFreq, isl:k)
+const GUP = [
+  { id: 'lever', c: 400, e: 'tap', m: 2, req: s => s.st.taps >= 25 },
+  { id: 'timetable', c: 6e3, e: 'all', m: 1.5, req: s => s.st.bought >= 20 },
+  { id: 'whistle', c: 6e4, e: 'tapPct', m: 0.01, req: s => s.st.taps >= 200 },
+  { id: 'beacon', c: 2.5e5, e: 'air', m: 2, req: s => s.st.air >= 3 },
+  { id: 'shafts', c: 3e5, ore: 300, e: 'ore', m: 2, req: s => s.isl >= 1 && s.own[3] >= 10 },
+  { id: 'night', c: 5e6, ore: 1500, e: 'all', m: 1.5, req: s => s.isl >= 1 },
+  { id: 'union0', c: 2e7, e: 'isl0', m: 3, req: s => s.own[0] >= 50 && s.own[1] >= 50 && s.own[2] >= 50 },
+  { id: 'spyglass', c: 8e7, ore: 4e3, e: 'airFreq', m: 1.3, req: s => s.st.air >= 10 },
+  { id: 'carts', c: 4e8, ore: 8e3, e: 'ore', m: 3, req: s => s.own[4] >= 25 },
+  { id: 'charts', c: 2e9, ore: 2e4, e: 'all', m: 2, req: s => s.isl >= 2 },
+  { id: 'union1', c: 1e10, ore: 5e4, e: 'isl1', m: 3, req: s => s.own[3] >= 50 && s.own[4] >= 50 && s.own[5] >= 50 },
+  { id: 'gwhistle', c: 5e10, e: 'tapPct', m: 0.02, req: s => s.st.taps >= 2000 },
+  { id: 'harbor', c: 2e12, ore: 2e5, e: 'all', m: 2, req: s => s.isl >= 3 },
+  { id: 'union2', c: 1e13, ore: 4e5, e: 'isl2', m: 3, req: s => s.own[6] >= 50 && s.own[7] >= 50 && s.own[8] >= 50 },
+  { id: 'bell', c: 5e13, e: 'tap', m: 3, req: s => s.st.taps >= 5000 },
+  { id: 'starrails', c: 1e19, ore: 2e6, e: 'all', m: 2, req: s => s.isl >= 4 },
+  { id: 'union3', c: 1e20, ore: 5e6, e: 'isl3', m: 3, req: s => s.own[9] >= 50 && s.own[10] >= 50 && s.own[11] >= 50 },
+  { id: 'aurora', c: 1e22, ore: 2e7, e: 'all', m: 3, req: s => s.isl >= 5 },
+  { id: 'union4', c: 1e22, ore: 5e7, e: 'isl4', m: 3, req: s => s.own[12] >= 50 && s.own[13] >= 50 && s.own[14] >= 50 },
+  { id: 'union5', c: 1e26, ore: 2e8, e: 'isl5', m: 3, req: s => s.own[15] >= 50 && s.own[16] >= 50 && s.own[17] >= 50 }
+];
+
+// Atelier (cercetare cu planuri 📐)
+const RES = [
+  { id: 'wheels', c: 2, e: 'tap', m: 2 },
+  { id: 'smelt', c: 3, e: 'ore', m: 2 },
+  { id: 'signal', c: 5, e: 'all', m: 1.25 },
+  { id: 'ledger', c: 7, e: 'slot' },
+  { id: 'longhaul', c: 9, e: 'offEff' },
+  { id: 'scouts', c: 12, e: 'airFreq', m: 1.25 },
+  { id: 'station', c: 15, e: 'storm' },
+  { id: 'routes', c: 20, e: 'trade' },
+  { id: 'nightshift', c: 25, e: 'offCap' },
+  { id: 'valves', c: 30, e: 'abil' },
+  { id: 'carto', c: 40, e: 'exp' },
+  { id: 'grand', c: 60, e: 'grand' }
+];
+
+// Arborele sigiliilor (prestigiu)
+const SEAL = [
+  { id: 'growth', c: 1, e: 'all', m: 1.25 },
+  { id: 'hands', c: 2, e: 'tap', m: 3 },
+  { id: 'head', c: 3, e: 'start' },
+  { id: 'veins', c: 5, e: 'ore', m: 2 },
+  { id: 'gold', c: 8, e: 'air', m: 2 },
+  { id: 'dusk', c: 12, e: 'offCap' },
+  { id: 'clerk', c: 18, e: 'conRew' },
+  { id: 'thrift', c: 26, e: 'cost' },
+  { id: 'clock', c: 36, e: 'cd' },
+  { id: 'winds', c: 50, e: 'exp' },
+  { id: 'legacy', c: 70, e: 'all', m: 1.5 },
+  { id: 'crown', c: 100, e: 'all', m: 2 }
+];
+
+// Abilități active
+const ABIL = [
+  { id: 'od', unlock: 3, dur: 30, cd: 300 },   // Overdrive ×3
+  { id: 'ex', unlock: 4, dur: 0, cd: 600 },    // Expres: 120 s de producție imediat
+  { id: 'gust', unlock: 4, dur: 20, cd: 240 }  // Rafală: atingeri ×10 + 5 atingeri/s automat
+];
+
+// Expediții
+const EXP = [
+  { id: 'short', dur: 600, k: 0.6 },
+  { id: 'long', dur: 3600, k: 0.5 },
+  { id: 'epic', dur: 14400, k: 0.45 }
+];
+
+// Campania: 6 capitole (insule). Obiectivele: [tip, țintă, extra]
+const CH = [
+  { o: [['own', 10, 0], ['life', 2000], ['up', 1], ['air', 1], ['rate', 25]], bridge: { c: 2.5e4 } },
+  { o: [['own', 10, 3], ['ore', 800], ['con', 3], ['res', 1], ['rate', 1e5]], bridge: { c: 3e9, ore: 2e4 } },
+  { o: [['wx', 2], ['trade', 1], ['own', 25, 6], ['con', 10], ['rate', 3e7]], bridge: { c: 1e13, ore: 5e5 } },
+  { o: [['own', 25, 9], ['res', 5], ['abil', 1], ['rate', 1e11], ['charter', 1]], bridge: { c: 2e17, ore: 1e7 } },
+  { o: [['exp', 3], ['own', 25, 12], ['abil', 10], ['charter', 2], ['rate', 1e16]], bridge: { c: 1e22, ore: 3e8 } },
+  { o: [['own', 25, 15], ['ach', 24], ['rate', 1e20], ['res', 12]], sky: [1e24, 5e24, 2e25, 1e26, 5e26] }
+];
+
+// Evenimente de sezon (după calendarul real). [lună, zi] inclusiv
+const SEASONS = [
+  { id: 'frost', ico: '❄️', from: [12, 1], to: [1, 15], fx: 'snow' },
+  { id: 'bloom', ico: '🌸', from: [3, 15], to: [4, 30], fx: 'petal' },
+  { id: 'kite', ico: '🪁', from: [6, 15], to: [7, 31], fx: 'kite' },
+  { id: 'harvest', ico: '🍂', from: [9, 20], to: [11, 5], fx: 'leaf' }
+];
+// pista de recompense a evenimentului: prag cumulativ → recompensă
+const TRACK = [
+  { at: 10, r: ['bp', 2] }, { at: 25, r: ['skin', 0] }, { at: 50, r: ['coins', 1800] }, { at: 80, r: ['bp', 3] },
+  { at: 120, r: ['relic', 0.05] }, { at: 170, r: ['skin', 1] }, { at: 230, r: ['seals', 3] }, { at: 300, r: ['bp', 5] },
+  { at: 400, r: ['relic', 0.1] }, { at: 500, r: ['skin', 2] }
+];
+// săptămâna curentă aduce un modificator (după numărul săptămânii ISO)
+const WEEKLY = [
+  { id: 'oreRush', e: 'ore', m: 2 },
+  { id: 'skyWeek', e: 'airFreq', m: 2 },
+  { id: 'contractWeek', e: 'conRew', m: 2 },
+  { id: 'tapWeek', e: 'tap', m: 3 }
+];
+
+// Culori de tren: default + 1 pe capitol + 3 pe eveniment
+const SKINS = [
+  { id: 'classic', b: '#c94f3d', r: '#2d3b55', a: '#ffd27a' },
+  { id: 'meadow', b: '#6cbf5a', r: '#2f5d2c', a: '#fff3a8', ch: 0 },
+  { id: 'copper', b: '#c8793a', r: '#5a3418', a: '#ffe0b0', ch: 1 },
+  { id: 'mist', b: '#9fb4c8', r: '#3d4f66', a: '#e8f4ff', ch: 2 },
+  { id: 'crystal', b: '#7ad6ef', r: '#2a5c8a', a: '#ffffff', ch: 3 },
+  { id: 'ember', b: '#e0502a', r: '#3a1610', a: '#ffb347', ch: 4 },
+  { id: 'starlit', b: '#3b3f8f', r: '#151735', a: '#f7e27a', ch: 5 },
+  { id: 'frost0', b: '#e9f6ff', r: '#6aa8d8', a: '#ff6b6b', ev: 'frost' },
+  { id: 'frost1', b: '#2e7d4f', r: '#b02a2a', a: '#ffd700', ev: 'frost' },
+  { id: 'frost2', b: '#bfe6ff', r: '#ffffff', a: '#8fd3ff', ev: 'frost', glow: 1 },
+  { id: 'bloom0', b: '#ffb7d0', r: '#7a3d5c', a: '#fff', ev: 'bloom' },
+  { id: 'bloom1', b: '#b7e3a0', r: '#4a7a3a', a: '#ffd1e8', ev: 'bloom' },
+  { id: 'bloom2', b: '#f5f0ff', r: '#d48ad8', a: '#ffb7d0', ev: 'bloom', glow: 1 },
+  { id: 'kite0', b: '#ffd23f', r: '#ee4266', a: '#3bceac', ev: 'kite' },
+  { id: 'kite1', b: '#3bceac', r: '#0e4d64', a: '#ffd23f', ev: 'kite' },
+  { id: 'kite2', b: '#ff9f1c', r: '#2ec4b6', a: '#fff', ev: 'kite', glow: 1 },
+  { id: 'harvest0', b: '#d9822b', r: '#5c3317', a: '#f2c14e', ev: 'harvest' },
+  { id: 'harvest1', b: '#8c2f39', r: '#3a1f1a', a: '#f4a259', ev: 'harvest' },
+  { id: 'harvest2', b: '#f2c14e', r: '#7a4a1a', a: '#fff1c1', ev: 'harvest', glow: 1 }
+];
+
+// Trofee: [tip, prag]
+const ACH = [
+  ['life', 1e3], ['life', 1e6], ['life', 1e9], ['life', 1e12], ['life', 1e15], ['life', 1e18], ['life', 1e21],
+  ['taps', 100], ['taps', 1000], ['taps', 10000],
+  ['air', 1], ['air', 10], ['air', 50], ['air', 200],
+  ['bld', 50], ['bld', 250], ['bld', 750], ['bld', 1500],
+  ['ch', 1], ['ch', 3], ['ch', 6],
+  ['con', 1], ['con', 25], ['con', 100],
+  ['res', 1], ['res', 12],
+  ['charter', 1], ['charter', 5], ['charter', 15],
+  ['exp', 1], ['exp', 30],
+  ['wx', 10], ['trade', 10],
+  ['streak', 7], ['track', 10], ['away', 1]
+];
+const ACH_BONUS = 0.03;
+
+// Provocări zilnice
+const DAILY = [
+  ['taps', 300], ['air', 3], ['con', 2], ['bld', 40], ['abil', 2], ['earnMin', 15]
+];
+const LOGIN = [['bp', 1], ['coins', 600], ['bp', 2], ['ore', 900], ['bp', 3], ['coins', 1800], ['seals', 1]];
+
+// ---- i18n.js ----
+// ===== Cloudrail Isles — texte RO / EN / RU =====
+const TX = {
+en: {
+  title: 'Cloudrail Isles', sub: 'Build a sky railway across six floating islands. Campaign, weather, contracts, seasonal events.',
+  play: 'Play', cont: 'Continue', newGame: 'New game', settings: 'Settings', back: 'Back', close: 'Close', ok: 'OK', yes: 'Yes', no: 'No',
+  lang: 'Language', sfx: 'Sound effects', music: 'Music', vol: 'Volume', sci: 'Scientific numbers', motion: 'Animations', on: 'On', off: 'Off',
+  exp: 'Export save', imp: 'Import save', reset: 'Erase progress', resetQ: 'Erase ALL progress? This cannot be undone.', impQ: 'Paste a save code:', impBad: 'That save code is not valid.', copied: 'Save code copied to the clipboard.',
+  perSec: '/s', coins: 'Coins', ore: 'Ore', bp: 'Blueprints', seals: 'Seals', tap: 'per tap',
+  tabs: { build: 'Build', ups: 'Upgrades', camp: 'Campaign', con: 'Contracts', work: 'Workshop', exp: 'Expeditions', charter: 'Charter', event: 'Event', more: 'More' },
+  locked: 'Unlocks on {0}', owned: 'owned', each: 'each', buy: 'Buy', nextUp: 'Next upgrade at {0}', maxUp: 'All upgrades bought',
+  upB: '{0} ×2', upBd: '{0} produce twice as much', noUps: 'No upgrades yet. Buy more buildings: upgrades appear at 10, 25, 50, 100, 150 and 200.',
+  bld: ['Handcart Line', 'Wind Pump', 'Cargo Balloon', 'Mine Lift', 'Copper Smelter', 'Cable Car', 'Mist Collector', 'Lantern Depot', 'Sky Ferry', 'Crystal Harvester', 'Prism Signal', 'Express Line', 'Steam Forge', 'Heat Exchanger', 'Thunder Rail', 'Star Loom', 'Comet Dock', 'Aurora Gate'],
+  isl: ['Meadow Isle', 'Copper Crags', 'Mistwood', 'Crystal Reach', 'Ember Peaks', 'Starlit Spire'],
+  gup: ['Brass Lever', 'Timetables', 'Steam Whistle', 'Beacon Mast', 'Deep Shafts', 'Night Trains', 'Meadow Union', 'Spyglass', 'Ore Carts', 'Sky Charts', 'Copper Union', 'Golden Whistle', 'Cloud Harbor', 'Mist Union', 'Signal Bell', 'Starlight Rails', 'Crystal Union', 'Aurora Network', 'Ember Union', 'Star Union'],
+  eff: { all: 'All production ×{0}', tap: 'Taps ×{0}', tapPct: 'Each tap also gives {0}% of your production per second', ore: 'Ore ×{0}', air: 'Golden airship rewards ×{0}', airFreq: 'Golden airships come {0}% more often', isl: '{0} buildings ×{1}' },
+  res: [['Better Wheels', 'Taps ×2'], ['Ore Smelting', 'Ore ×2'], ['Signal Network', 'All production ×1.25'], ['Contract Ledger', 'A 4th contract slot'], ['Long Haul', 'Offline earnings 50% → 75%'], ['Balloon Scouts', 'Golden airships come 25% more often'], ['Weather Station', 'Storms hurt half as much, auroras give more'], ['Trade Routes', 'Merchant deals are 50% better'], ['Night Shift', 'Offline time limit +4 hours'], ['Steam Valves', 'Abilities last 50% longer'], ['Cartography', 'Expedition rewards ×1.5'], ['Grand Design', '+5% production for each research']],
+  seal: [['Growth Charter', 'All production ×1.25'], ['Steady Hands', 'Taps ×3'], ['Head Start', 'Each new charter starts with 100K coins'], ['Rich Veins', 'Ore ×2'], ['Golden Wake', 'Golden airship rewards ×2'], ['Dusk Watch', 'Offline time limit +4 hours'], ['Clerk Guild', 'Contract rewards ×1.5'], ['Thrift', 'Buildings and upgrades cost 10% less'], ['Clockwork', 'Ability cooldowns −25%'], ['Fair Winds', 'Expeditions 25% faster and richer'], ['Legacy', 'All production ×1.5'], ['Sky Crown', 'All production ×2']],
+  abil: [['Overdrive', 'Production ×3 for 30 s'], ['Express Run', 'Instantly earn 2 minutes of production'], ['Gust', 'Taps ×10 and 5 auto-taps per second for 20 s']],
+  abilReady: 'ready', expN: [['Short trip', '10 min'], ['Long voyage', '1 hour'], ['Epic expedition', '4 hours']],
+  expSlot: 'Airship {0}', expSend: 'Send', expBack: 'Returns in', expCollect: 'Collect', expInfo: 'Send airships beyond the clouds. They bring back coins, ore, blueprints and event tokens, even while you are away.',
+  wx: { storm: ['Thunderstorm', 'A storm is rolling in. Secure the lines with ore, or ride it out (production −50% for 45 s).', 'Secure lines ({0} ore, +1 📐)', 'Ride it out'], aurora: ['Aurora', 'The sky lights up green and violet.', 'Sketch it (+1 📐)', 'Light show (×3 for 30 s)'], fog: ['Thick fog', 'Lantern patrols are out: taps ×5 for 30 s.', 'Great'], tail: ['Tailwind', 'A strong tailwind: production ×1.5 for 60 s.', 'Great'] },
+  merch: 'Traveling merchant', merchInfo: 'Leaves in', trade: 'Trade', traded: 'Done', give: 'Give', get: 'Get',
+  con: { earn: 'Earn {0} coins', taps: 'Tap {0} times', buy: 'Buy {0} buildings', air: 'Catch {0} golden airships', ore: 'Mine {0} ore' }, conInfo: 'Contracts finish by themselves while you play. Rewards: coins, blueprints and event tokens. A new contract arrives every 1–2 minutes.', conNone: 'New contracts are on the way…', conLeft: 'left',
+  obj: { own: 'Own {0} × {1}', life: 'Earn {0} coins in total', up: 'Buy {0} upgrade', air: 'Catch {0} golden airship', rate: 'Reach {0} coins per second', ore: 'Mine {0} ore in total', con: 'Complete {0} contracts', res: 'Finish {0} research projects', wx: 'Handle {0} weather events', trade: 'Trade with the merchant {0} time', abil: 'Use abilities {0} times', charter: 'Renew the charter {0} time(s)', exp: 'Complete {0} expeditions', ach: 'Unlock {0} trophies' },
+  chapter: 'Chapter {0}', bridge: 'Build the bridge to {0}', skyB: 'Sky Bridge, stage {0}/5', skyDone: 'The Sky Bridge is complete!', bridgeBtn: 'Build', bridgeNeed: 'Finish every goal first', reward: 'Reward', chRew: 'Bridge reward: ×1.25 all production, 3 📐 and a new train color',
+  story: [
+    ['Ilsa, dispatcher', 'Welcome aboard, chief! Meadow Isle has one rusty handcart and a dream: rails across the clouds. Tap the station to send trains, then build lines that run on their own.'],
+    ['Tamsin, engineer', 'Copper Crags! Here we mine ore for heavier upgrades. Contracts arrive on the board, and my Workshop turns blueprints into clever inventions.'],
+    ['Ilsa, dispatcher', 'Mistwood is moody. Storms, fog and auroras roll through, and a traveling merchant stops by now and then. Choose wisely.'],
+    ['Tamsin, engineer', 'Crystal Reach hums with power. Learn Overdrive, and when growth slows, renew the charter: you start over, but every seal makes the network stronger forever.'],
+    ['Pip, cabin cat', 'Mrrow. Ember Peaks is warm. Send airships on expeditions beyond the clouds. They come home with treasure, even while you sleep.'],
+    ['Ilsa, dispatcher', 'Starlit Spire, the edge of the map. One last job: the Sky Bridge, five stages, linking every island forever. Let us make history.']
+  ],
+  ending: ['The Sky Bridge shines', 'Every island is linked. Trains glide over the clouds and the whole sky hums with your network. The campaign is complete, but the frontier never ends: every ×10 of total coins now gives a Frontier rank with +25% production.'],
+  frontier: 'Frontier rank {0} (+25% each)',
+  charterT: 'Renew the charter', charterInfo: 'Start a fresh network on the same islands. You lose coins, ore, buildings and upgrades. You keep islands, campaign goals, research, trophies, event progress and train colors. Seals give +3% production each, forever, and buy charter perks.', charterBtn: 'Renew for +{0} seals', charterNo: 'Earn {0} coins in this charter to get the first seal.', charterNext: 'Next seal at {0} coins', charterQ: 'Renew the charter for {0} seals? Buildings and coins reset.', perks: 'Charter perks', sealsHave: 'Seals: {0} (bonus +{1}%)', charterLocked: 'Unlocks on Crystal Reach (chapter 4).',
+  workInfo: 'Research uses blueprints 📐 from contracts, goals, airships and events. Research is kept forever.',
+  ach: 'Trophies', achInfo: '{0}/{1} trophies · +{2}% production', stats: 'Statistics',
+  achN: ['First Fare', 'Millionaire Line', 'Billion Mile', 'Trillion Track', 'Sky Magnate', 'Cloud Tycoon', 'Star Fortune', 'Busy Fingers', 'Signal Master', 'Ten Thousand Whistles', 'Gold Spotter', 'Airship Friend', 'Harbor of Gold', 'Sky Admiral', 'Small Network', 'Busy Junction', 'Grand Central', 'Endless Rails', 'Bridge Builder', 'Halfway There', 'Sky Bridge', 'Signed', 'Reliable', 'Contract King', 'Tinkerer', 'Master Inventor', 'New Charter', 'Seasoned', 'Dynasty', 'Explorer', 'Far Horizons', 'Storm Chaser', 'Haggler', 'Loyal Rider', 'Festival Star', 'Welcome Back'],
+  achD: { life: 'Earn {0} coins in total', taps: 'Tap {0} times', air: 'Catch {0} golden airships', bld: 'Own {0} buildings at once', ch: 'Complete {0} chapters', con: 'Complete {0} contracts', res: 'Finish {0} research projects', charter: 'Renew the charter {0} times', exp: 'Complete {0} expeditions', wx: 'Handle {0} weather events', trade: 'Trade {0} times', streak: 'Log in {0} days in a row', track: 'Claim {0} event rewards', away: 'Come back after a break' },
+  st: { play: 'Time played', taps: 'Taps', air: 'Golden airships', bought: 'Buildings bought', ore: 'Ore mined', con: 'Contracts', wx: 'Weather events', trade: 'Trades', abil: 'Abilities used', charter: 'Charters', exp: 'Expeditions', best: 'Best production', life: 'Coins in total', streak: 'Best login streak', snow: 'Event tokens' },
+  air: 'Golden airship!', airR: { coins: '+{0} coins', parade: 'Sky parade! Production ×3', bp: '+{0} blueprint', ore: '+{0} ore', taps: 'Lucky wind! Taps ×7' },
+  tut: ['Tap the island to send a train (10 taps). 1/4', 'Buy a Handcart Line. It earns coins by itself. 2/4', 'Open the Campaign tab: your goals and story live there. 3/4', 'A golden airship! Tap it for a bonus. 4/4'],
+  away: 'Welcome back!', awayT: 'You were away for {0}. Your network earned:', awayCap: '(counted up to {0}, at {1}% speed)',
+  day: 'Daily', login: 'Daily reward', loginT: 'Day {0} in a row', claim: 'Claim', claimed: 'Claimed', daily: 'Daily challenges', dailyR: '+2 📐', streak: 'Streak: {0} days', week: 'This week: {0}',
+  dch: { taps: 'Tap {0} times', air: 'Catch {0} golden airships', con: 'Complete {0} contracts', buy: 'Buy {0} buildings', abil: 'Use abilities {0} times', earn: 'Earn {0} coins' },
+  weekN: { oreRush: 'Ore Rush (ore ×2)', skyWeek: 'Sky Week (airships twice as often)', contractWeek: 'Contract Week (contract rewards ×2)', tapWeek: 'Tap Week (taps ×3)' },
+  sea: { frost: ['Frostlight Festival', 'Frostlights', 'Snowy trains cross the sky until January 15. Tap them for Frostlights, finish contracts and daily challenges, and claim festival rewards.'], bloom: ['Blossom Regatta', 'Petals', 'Blossom trains drift between the islands until April 30. Collect petals for spring rewards.'], kite: ['Sun Kite Fair', 'Kites', 'Kite trains fly over the summer sky until July 31. Collect kites for summer rewards.'], harvest: ['Harvest Lanterns', 'Lanterns', 'Lantern trains glow until November 5. Collect lanterns for autumn rewards.'] },
+  evNone: 'No festival right now. The next one starts on {0}. Weekly bonuses and daily challenges are always on.', evEnds: 'Ends in {0}', evTrack: 'Festival rewards', evBonus: 'Bonus chest every 100 more: +1 📐', evGot: '+{0} {1}',
+  trk: { bp: '{0} blueprints', skin: 'Train color: {0}', coins: '{0} min of production', relic: 'Relic: +{0}% production forever', seals: '{0} seals' },
+  skins: 'Train colors', skinN: ['Classic', 'Meadow', 'Copper', 'Mist', 'Crystal', 'Ember', 'Starlit', 'Snowfall', 'Holly', 'Frost Glow', 'Sakura', 'Spring Leaf', 'Blossom Glow', 'Sunflower', 'Lagoon', 'Kite Glow', 'Pumpkin', 'Cranberry', 'Harvest Glow'],
+  use: 'Use', inUse: 'In use',
+  newCh: 'New island: {0}!', objDone: 'Goal done!', conDone: 'Contract complete!', resDone: 'Research complete', achGot: 'Trophy: {0}', skinGot: 'New train color: {0}',
+  h: 'h', m: 'min', s: 's', d: 'd', buyX: 'Buy', all: 'All production', abilities: 'Abilities', locked2: 'Locked', confirm: 'Confirm', cancel: 'Cancel', ver: 'Version {0} · progress saves automatically'
+},
+ro: {
+  title: 'Cloudrail Isles', sub: 'Construiește o cale ferată prin cer, peste șase insule plutitoare. Campanie, vreme, contracte, evenimente de sezon.',
+  play: 'Joacă', cont: 'Continuă', newGame: 'Joc nou', settings: 'Setări', back: 'Înapoi', close: 'Închide', ok: 'OK', yes: 'Da', no: 'Nu',
+  lang: 'Limba', sfx: 'Efecte sonore', music: 'Muzică', vol: 'Volum', sci: 'Numere științifice', motion: 'Animații', on: 'Pornit', off: 'Oprit',
+  exp: 'Exportă salvarea', imp: 'Importă salvarea', reset: 'Șterge progresul', resetQ: 'Ștergi TOT progresul? Nu se poate anula.', impQ: 'Lipește codul salvării:', impBad: 'Codul salvării nu este valid.', copied: 'Codul salvării a fost copiat.',
+  perSec: '/s', coins: 'Monede', ore: 'Minereu', bp: 'Planuri', seals: 'Sigilii', tap: 'pe atingere',
+  tabs: { build: 'Clădiri', ups: 'Îmbunătățiri', camp: 'Campanie', con: 'Contracte', work: 'Atelier', exp: 'Expediții', charter: 'Charta', event: 'Festival', more: 'Altele' },
+  locked: 'Se deblochează pe {0}', owned: 'deținute', each: 'bucata', buy: 'Cumpără', nextUp: 'Următoarea îmbunătățire la {0}', maxUp: 'Toate îmbunătățirile cumpărate',
+  upB: '{0} ×2', upBd: '{0} produc de două ori mai mult', noUps: 'Încă nu sunt îmbunătățiri. Cumpără clădiri: apar la 10, 25, 50, 100, 150 și 200.',
+  bld: ['Linie de drezine', 'Pompă de vânt', 'Balon de marfă', 'Lift de mină', 'Topitorie de cupru', 'Telecabină', 'Colector de ceață', 'Depou de felinare', 'Feribot ceresc', 'Culegător de cristale', 'Semnal cu prismă', 'Linie expres', 'Forjă cu abur', 'Schimbător de căldură', 'Șina tunetului', 'Războiul stelelor', 'Doc de comete', 'Poarta aurorei'],
+  isl: ['Insula Pajiștii', 'Stâncile de Cupru', 'Pădurea Ceții', 'Ținutul Cristalelor', 'Piscurile de Jar', 'Turnul Stelelor'],
+  gup: ['Pârghie de alamă', 'Mersul trenurilor', 'Fluier cu abur', 'Catarg-far', 'Puțuri adânci', 'Trenuri de noapte', 'Uniunea Pajiștii', 'Lunetă', 'Vagonete de minereu', 'Hărți ale cerului', 'Uniunea Cuprului', 'Fluier de aur', 'Portul norilor', 'Uniunea Ceții', 'Clopot de semnal', 'Șine de lumină', 'Uniunea Cristalelor', 'Rețeaua aurorei', 'Uniunea Jarului', 'Uniunea Stelelor'],
+  eff: { all: 'Toată producția ×{0}', tap: 'Atingeri ×{0}', tapPct: 'Fiecare atingere dă și {0}% din producția pe secundă', ore: 'Minereu ×{0}', air: 'Recompensele dirijabilului auriu ×{0}', airFreq: 'Dirijabilul auriu vine cu {0}% mai des', isl: 'Clădirile de pe {0} ×{1}' },
+  res: [['Roți mai bune', 'Atingeri ×2'], ['Topirea minereului', 'Minereu ×2'], ['Rețea de semnale', 'Toată producția ×1,25'], ['Registrul contractelor', 'Al 4-lea loc pentru contracte'], ['Cursă lungă', 'Câștig offline 50% → 75%'], ['Cercetași cu baloane', 'Dirijabilul auriu vine cu 25% mai des'], ['Stație meteo', 'Furtunile strică pe jumătate, aurorele dau mai mult'], ['Rute comerciale', 'Ofertele negustorului sunt cu 50% mai bune'], ['Tura de noapte', 'Limita offline +4 ore'], ['Supape de abur', 'Abilitățile durează cu 50% mai mult'], ['Cartografie', 'Recompensele expedițiilor ×1,5'], ['Marele proiect', '+5% producție pentru fiecare cercetare']],
+  seal: [['Charta creșterii', 'Toată producția ×1,25'], ['Mâini sigure', 'Atingeri ×3'], ['Start rapid', 'Fiecare chartă nouă începe cu 100K monede'], ['Filoane bogate', 'Minereu ×2'], ['Dâră aurie', 'Recompensele dirijabilului auriu ×2'], ['Straja amurgului', 'Limita offline +4 ore'], ['Breasla funcționarilor', 'Recompensele contractelor ×1,5'], ['Chibzuință', 'Clădirile și îmbunătățirile costă cu 10% mai puțin'], ['Mecanism de ceas', 'Reîncărcarea abilităților −25%'], ['Vânturi prielnice', 'Expediții cu 25% mai rapide și mai bogate'], ['Moștenire', 'Toată producția ×1,5'], ['Coroana cerului', 'Toată producția ×2']],
+  abil: [['Supraturație', 'Producție ×3 timp de 30 s'], ['Cursă expres', 'Primești imediat producția a 2 minute'], ['Rafală', 'Atingeri ×10 și 5 atingeri automate pe secundă, 20 s']],
+  abilReady: 'gata', expN: [['Drum scurt', '10 min'], ['Călătorie lungă', '1 oră'], ['Expediție epică', '4 ore']],
+  expSlot: 'Dirijabil {0}', expSend: 'Trimite', expBack: 'Revine în', expCollect: 'Ia recompensa', expInfo: 'Trimite dirijabile dincolo de nori. Aduc monede, minereu, planuri și jetoane de festival, chiar și când nu ești în joc.',
+  wx: { storm: ['Furtună', 'Vine furtuna. Asigură liniile cu minereu sau las-o să treacă (producție −50% timp de 45 s).', 'Asigură liniile ({0} minereu, +1 📐)', 'Las-o să treacă'], aurora: ['Auroră', 'Cerul se aprinde în verde și violet.', 'Desenează-o (+1 📐)', 'Spectacol de lumini (×3 timp de 30 s)'], fog: ['Ceață deasă', 'Patrulele cu felinare au ieșit: atingeri ×5 timp de 30 s.', 'Super'], tail: ['Vânt din spate', 'Un vânt puternic din spate: producție ×1,5 timp de 60 s.', 'Super'] },
+  merch: 'Negustor călător', merchInfo: 'Pleacă în', trade: 'Schimbă', traded: 'Gata', give: 'Dai', get: 'Primești',
+  con: { earn: 'Câștigă {0} monede', taps: 'Atinge de {0} ori', buy: 'Cumpără {0} clădiri', air: 'Prinde {0} dirijabile aurii', ore: 'Extrage {0} minereu' }, conInfo: 'Contractele se îndeplinesc singure cât joci. Recompense: monede, planuri și jetoane de festival. Un contract nou vine la fiecare 1–2 minute.', conNone: 'Contractele noi sunt pe drum…', conLeft: 'rămas',
+  obj: { own: 'Deține {0} × {1}', life: 'Câștigă {0} monede în total', up: 'Cumpără {0} îmbunătățire', air: 'Prinde {0} dirijabil auriu', rate: 'Ajungi la {0} monede pe secundă', ore: 'Extrage {0} minereu în total', con: 'Îndeplinește {0} contracte', res: 'Termină {0} cercetări', wx: 'Treci prin {0} evenimente meteo', trade: 'Fă schimb cu negustorul de {0} ori', abil: 'Folosește abilități de {0} ori', charter: 'Reînnoiește charta de {0} ori', exp: 'Termină {0} expediții', ach: 'Deblochează {0} trofee' },
+  chapter: 'Capitolul {0}', bridge: 'Construiește podul spre {0}', skyB: 'Podul Cerului, etapa {0}/5', skyDone: 'Podul Cerului este gata!', bridgeBtn: 'Construiește', bridgeNeed: 'Mai întâi termină toate obiectivele', reward: 'Recompensă', chRew: 'Recompensa podului: toată producția ×1,25, 3 📐 și o culoare nouă de tren',
+  story: [
+    ['Ilsa, dispecer', 'Bine ai venit, șefule! Insula Pajiștii are o drezină ruginită și un vis: șine peste nori. Atinge stația ca să trimiți trenuri, apoi construiește linii care merg singure.'],
+    ['Tamsin, inginer', 'Stâncile de Cupru! Aici scoatem minereu pentru îmbunătățiri grele. Contractele apar pe panou, iar Atelierul meu transformă planurile în invenții isteţe.'],
+    ['Ilsa, dispecer', 'Pădurea Ceții e capricioasă. Vin furtuni, ceață și aurore, iar din când în când trece un negustor călător. Alege cu grijă.'],
+    ['Tamsin, inginer', 'Ținutul Cristalelor vibrează de putere. Învață Supraturația, iar când creșterea încetinește, reînnoiește charta: o iei de la capăt, dar fiecare sigiliu face rețeaua mai puternică pentru totdeauna.'],
+    ['Pip, pisica de bord', 'Mrrr. Piscurile de Jar sunt calde. Trimite dirijabile în expediții dincolo de nori. Se întorc cu comori, chiar și cât dormi.'],
+    ['Ilsa, dispecer', 'Turnul Stelelor, marginea hărții. O ultimă lucrare: Podul Cerului, în cinci etape, care leagă toate insulele pentru totdeauna. Hai să intrăm în istorie.']
+  ],
+  ending: ['Podul Cerului strălucește', 'Toate insulele sunt legate. Trenurile alunecă peste nori și tot cerul vibrează de rețeaua ta. Campania s-a încheiat, dar frontiera nu se termină: fiecare ×10 monede în total îți dă acum un rang de Frontieră cu +25% producție.'],
+  frontier: 'Rang de Frontieră {0} (+25% fiecare)',
+  charterT: 'Reînnoiește charta', charterInfo: 'Pornești o rețea nouă pe aceleași insule. Pierzi monedele, minereul, clădirile și îmbunătățirile. Păstrezi insulele, obiectivele campaniei, cercetările, trofeele, progresul festivalului și culorile de tren. Fiecare sigiliu dă +3% producție pentru totdeauna și cumpără avantaje ale chartei.', charterBtn: 'Reînnoiește pentru +{0} sigilii', charterNo: 'Câștigă {0} monede în această chartă ca să primești primul sigiliu.', charterNext: 'Următorul sigiliu la {0} monede', charterQ: 'Reînnoiești charta pentru {0} sigilii? Clădirile și monedele se resetează.', perks: 'Avantajele chartei', sealsHave: 'Sigilii: {0} (bonus +{1}%)', charterLocked: 'Se deblochează pe Ținutul Cristalelor (capitolul 4).',
+  workInfo: 'Cercetarea folosește planuri 📐 din contracte, obiective, dirijabile și festivaluri. Cercetările rămân pentru totdeauna.',
+  ach: 'Trofee', achInfo: '{0}/{1} trofee · +{2}% producție', stats: 'Statistici',
+  achN: ['Primul bilet', 'Linia milionarului', 'Miliardul de mile', 'Trilionul de șine', 'Magnatul cerului', 'Magnatul norilor', 'Avere de stele', 'Degete harnice', 'Maestrul semnalelor', 'Zece mii de fluierături', 'Ochi de aur', 'Prietenul dirijabilelor', 'Port de aur', 'Amiralul cerului', 'Rețea mică', 'Nod aglomerat', 'Gara centrală', 'Șine fără sfârșit', 'Constructor de poduri', 'La jumătate', 'Podul Cerului', 'Semnat', 'De încredere', 'Regele contractelor', 'Meșterel', 'Mare inventator', 'Chartă nouă', 'Cu experiență', 'Dinastie', 'Explorator', 'Zări îndepărtate', 'Vânător de furtuni', 'Negociator', 'Călător fidel', 'Steaua festivalului', 'Bine ai revenit'],
+  achD: { life: 'Câștigă {0} monede în total', taps: 'Atinge de {0} ori', air: 'Prinde {0} dirijabile aurii', bld: 'Deține {0} clădiri deodată', ch: 'Termină {0} capitole', con: 'Îndeplinește {0} contracte', res: 'Termină {0} cercetări', charter: 'Reînnoiește charta de {0} ori', exp: 'Termină {0} expediții', wx: 'Treci prin {0} evenimente meteo', trade: 'Fă {0} schimburi', streak: 'Intră {0} zile la rând', track: 'Ia {0} recompense de festival', away: 'Revino după o pauză' },
+  st: { play: 'Timp jucat', taps: 'Atingeri', air: 'Dirijabile aurii', bought: 'Clădiri cumpărate', ore: 'Minereu extras', con: 'Contracte', wx: 'Evenimente meteo', trade: 'Schimburi', abil: 'Abilități folosite', charter: 'Charte', exp: 'Expediții', best: 'Cea mai bună producție', life: 'Monede în total', streak: 'Cea mai lungă serie', snow: 'Jetoane de festival' },
+  air: 'Dirijabil auriu!', airR: { coins: '+{0} monede', parade: 'Paradă în cer! Producție ×3', bp: '+{0} plan', ore: '+{0} minereu', taps: 'Vânt norocos! Atingeri ×7' },
+  tut: ['Atinge insula ca să trimiți un tren (10 atingeri). 1/4', 'Cumpără o Linie de drezine. Câștigă monede singură. 2/4', 'Deschide fila Campanie: acolo sunt obiectivele și povestea. 3/4', 'Un dirijabil auriu! Atinge-l pentru un bonus. 4/4'],
+  away: 'Bine ai revenit!', awayT: 'Ai lipsit {0}. Rețeaua ta a câștigat:', awayCap: '(socotit până la {0}, la {1}% viteză)',
+  day: 'Zilnic', login: 'Recompensa zilei', loginT: 'Ziua {0} la rând', claim: 'Ia', claimed: 'Luat', daily: 'Provocări zilnice', dailyR: '+2 📐', streak: 'Serie: {0} zile', week: 'Săptămâna aceasta: {0}',
+  dch: { taps: 'Atinge de {0} ori', air: 'Prinde {0} dirijabile aurii', con: 'Îndeplinește {0} contracte', buy: 'Cumpără {0} clădiri', abil: 'Folosește abilități de {0} ori', earn: 'Câștigă {0} monede' },
+  weekN: { oreRush: 'Goana după minereu (minereu ×2)', skyWeek: 'Săptămâna cerului (dirijabile de două ori mai des)', contractWeek: 'Săptămâna contractelor (recompense ×2)', tapWeek: 'Săptămâna atingerilor (atingeri ×3)' },
+  sea: { frost: ['Festivalul Luminilor de Ger', 'Lumini de ger', 'Trenuri înzăpezite traversează cerul până pe 15 ianuarie. Atinge-le pentru Lumini de ger, termină contracte și provocări zilnice și ia recompensele festivalului.'], bloom: ['Regata Florilor', 'Petale', 'Trenuri înflorite plutesc între insule până pe 30 aprilie. Strânge petale pentru recompensele de primăvară.'], kite: ['Târgul Zmeielor', 'Zmeie', 'Trenuri cu zmeie zboară pe cerul de vară până pe 31 iulie. Strânge zmeie pentru recompensele de vară.'], harvest: ['Felinarele Recoltei', 'Felinare', 'Trenuri cu felinare strălucesc până pe 5 noiembrie. Strânge felinare pentru recompensele de toamnă.'] },
+  evNone: 'Acum nu e niciun festival. Următorul începe pe {0}. Bonusurile săptămânale și provocările zilnice merg mereu.', evEnds: 'Se termină în {0}', evTrack: 'Recompensele festivalului', evBonus: 'Cufăr bonus la fiecare încă 100: +1 📐', evGot: '+{0} {1}',
+  trk: { bp: '{0} planuri', skin: 'Culoare de tren: {0}', coins: '{0} min de producție', relic: 'Relicvă: +{0}% producție pentru totdeauna', seals: '{0} sigilii' },
+  skins: 'Culori de tren', skinN: ['Clasic', 'Pajiște', 'Cupru', 'Ceață', 'Cristal', 'Jar', 'Stele', 'Ninsoare', 'Vâsc', 'Strălucire de ger', 'Sakura', 'Frunză de primăvară', 'Strălucire de flori', 'Floarea-soarelui', 'Lagună', 'Strălucire de zmeu', 'Dovleac', 'Merișor', 'Strălucirea recoltei'],
+  use: 'Folosește', inUse: 'Folosită',
+  newCh: 'Insulă nouă: {0}!', objDone: 'Obiectiv îndeplinit!', conDone: 'Contract îndeplinit!', resDone: 'Cercetare terminată', achGot: 'Trofeu: {0}', skinGot: 'Culoare nouă de tren: {0}',
+  h: 'h', m: 'min', s: 's', d: 'z', buyX: 'Cumpără', all: 'Toată producția', abilities: 'Abilități', locked2: 'Blocat', confirm: 'Confirmă', cancel: 'Anulează', ver: 'Versiunea {0} · progresul se salvează automat'
+},
+ru: {
+  title: 'Cloudrail Isles', sub: 'Проложите небесную железную дорогу через шесть парящих островов. Кампания, погода, контракты, сезонные события.',
+  play: 'Играть', cont: 'Продолжить', newGame: 'Новая игра', settings: 'Настройки', back: 'Назад', close: 'Закрыть', ok: 'ОК', yes: 'Да', no: 'Нет',
+  lang: 'Язык', sfx: 'Звуки', music: 'Музыка', vol: 'Громкость', sci: 'Научная запись чисел', motion: 'Анимации', on: 'Вкл', off: 'Выкл',
+  exp: 'Экспорт сохранения', imp: 'Импорт сохранения', reset: 'Стереть прогресс', resetQ: 'Стереть ВЕСЬ прогресс? Это нельзя отменить.', impQ: 'Вставьте код сохранения:', impBad: 'Код сохранения неверный.', copied: 'Код сохранения скопирован.',
+  perSec: '/с', coins: 'Монеты', ore: 'Руда', bp: 'Чертежи', seals: 'Печати', tap: 'за касание',
+  tabs: { build: 'Здания', ups: 'Улучшения', camp: 'Кампания', con: 'Контракты', work: 'Мастерская', exp: 'Экспедиции', charter: 'Хартия', event: 'Праздник', more: 'Ещё' },
+  locked: 'Откроется: {0}', owned: 'есть', each: 'за шт.', buy: 'Купить', nextUp: 'Следующее улучшение на {0}', maxUp: 'Все улучшения куплены',
+  upB: '{0} ×2', upBd: '{0} производят вдвое больше', noUps: 'Улучшений пока нет. Покупайте здания: улучшения появляются на 10, 25, 50, 100, 150 и 200.',
+  bld: ['Линия дрезин', 'Ветронасос', 'Грузовой аэростат', 'Шахтный подъёмник', 'Медеплавильня', 'Канатная дорога', 'Сборщик тумана', 'Фонарное депо', 'Небесный паром', 'Сборщик кристаллов', 'Призменный семафор', 'Экспресс-линия', 'Паровая кузня', 'Теплообменник', 'Громовой рельс', 'Звёздный станок', 'Кометный док', 'Врата сияния'],
+  isl: ['Луговой остров', 'Медные скалы', 'Туманный лес', 'Хрустальный край', 'Угольные пики', 'Звёздный шпиль'],
+  gup: ['Латунный рычаг', 'Расписание', 'Паровой свисток', 'Мачта-маяк', 'Глубокие шахты', 'Ночные поезда', 'Союз лугов', 'Подзорная труба', 'Рудные вагонетки', 'Карты неба', 'Союз меди', 'Золотой свисток', 'Облачная гавань', 'Союз тумана', 'Сигнальный колокол', 'Звёздные рельсы', 'Союз кристаллов', 'Сеть сияния', 'Союз углей', 'Союз звёзд'],
+  eff: { all: 'Всё производство ×{0}', tap: 'Касания ×{0}', tapPct: 'Каждое касание даёт ещё {0}% производства в секунду', ore: 'Руда ×{0}', air: 'Награды золотого дирижабля ×{0}', airFreq: 'Золотой дирижабль прилетает на {0}% чаще', isl: 'Здания: {0} ×{1}' },
+  res: [['Колёса получше', 'Касания ×2'], ['Плавка руды', 'Руда ×2'], ['Сеть семафоров', 'Всё производство ×1,25'], ['Книга контрактов', '4-е место для контрактов'], ['Дальний рейс', 'Доход офлайн 50% → 75%'], ['Разведчики на шарах', 'Золотой дирижабль на 25% чаще'], ['Метеостанция', 'Бури вредят вдвое меньше, сияния дают больше'], ['Торговые пути', 'Сделки торговца на 50% выгоднее'], ['Ночная смена', 'Лимит офлайна +4 часа'], ['Паровые клапаны', 'Способности длятся на 50% дольше'], ['Картография', 'Награды экспедиций ×1,5'], ['Великий замысел', '+5% производства за каждое исследование']],
+  seal: [['Хартия роста', 'Всё производство ×1,25'], ['Твёрдая рука', 'Касания ×3'], ['Фора', 'Каждая новая хартия начинается со 100K монет'], ['Богатые жилы', 'Руда ×2'], ['Золотой след', 'Награды золотого дирижабля ×2'], ['Сумеречный дозор', 'Лимит офлайна +4 часа'], ['Гильдия писарей', 'Награды контрактов ×1,5'], ['Бережливость', 'Здания и улучшения на 10% дешевле'], ['Часовой механизм', 'Перезарядка способностей −25%'], ['Попутный ветер', 'Экспедиции на 25% быстрее и богаче'], ['Наследие', 'Всё производство ×1,5'], ['Небесная корона', 'Всё производство ×2']],
+  abil: [['Форсаж', 'Производство ×3 на 30 с'], ['Экспресс-рейс', 'Сразу получить производство за 2 минуты'], ['Порыв', 'Касания ×10 и 5 автокасаний в секунду на 20 с']],
+  abilReady: 'готово', expN: [['Короткий рейс', '10 мин'], ['Дальнее плавание', '1 час'], ['Эпическая экспедиция', '4 часа']],
+  expSlot: 'Дирижабль {0}', expSend: 'Отправить', expBack: 'Вернётся через', expCollect: 'Забрать', expInfo: 'Отправляйте дирижабли за облака. Они привозят монеты, руду, чертежи и жетоны праздника, даже когда вас нет в игре.',
+  wx: { storm: ['Гроза', 'Надвигается буря. Закрепите линии рудой или переждите (производство −50% на 45 с).', 'Закрепить ({0} руды, +1 📐)', 'Переждать'], aurora: ['Северное сияние', 'Небо вспыхивает зелёным и фиолетовым.', 'Зарисовать (+1 📐)', 'Световое шоу (×3 на 30 с)'], fog: ['Густой туман', 'Фонарные патрули вышли: касания ×5 на 30 с.', 'Отлично'], tail: ['Попутный ветер', 'Сильный попутный ветер: производство ×1,5 на 60 с.', 'Отлично'] },
+  merch: 'Странствующий торговец', merchInfo: 'Уедет через', trade: 'Обменять', traded: 'Готово', give: 'Отдать', get: 'Получить',
+  con: { earn: 'Заработать {0} монет', taps: 'Коснуться {0} раз', buy: 'Купить {0} зданий', air: 'Поймать {0} золотых дирижабля', ore: 'Добыть {0} руды' }, conInfo: 'Контракты выполняются сами, пока вы играете. Награды: монеты, чертежи и жетоны праздника. Новый контракт приходит каждые 1–2 минуты.', conNone: 'Новые контракты уже в пути…', conLeft: 'осталось',
+  obj: { own: 'Иметь {0} × {1}', life: 'Заработать {0} монет всего', up: 'Купить {0} улучшение', air: 'Поймать {0} золотой дирижабль', rate: 'Достичь {0} монет в секунду', ore: 'Добыть {0} руды всего', con: 'Выполнить {0} контрактов', res: 'Завершить {0} исследований', wx: 'Пережить {0} погодных события', trade: 'Обменяться с торговцем {0} раз', abil: 'Использовать способности {0} раз', charter: 'Обновить хартию {0} раз(а)', exp: 'Завершить {0} экспедиции', ach: 'Открыть {0} трофея' },
+  chapter: 'Глава {0}', bridge: 'Построить мост: {0}', skyB: 'Небесный мост, этап {0}/5', skyDone: 'Небесный мост готов!', bridgeBtn: 'Построить', bridgeNeed: 'Сначала выполните все цели', reward: 'Награда', chRew: 'Награда за мост: всё производство ×1,25, 3 📐 и новый цвет поезда',
+  story: [
+    ['Ильза, диспетчер', 'Добро пожаловать, шеф! На Луговом острове есть ржавая дрезина и мечта: рельсы над облаками. Касайтесь станции, чтобы отправлять поезда, а потом стройте линии, которые работают сами.'],
+    ['Тамсин, инженер', 'Медные скалы! Здесь мы добываем руду для серьёзных улучшений. Контракты приходят на доску, а моя Мастерская превращает чертежи в хитрые изобретения.'],
+    ['Ильза, диспетчер', 'Туманный лес капризен. Приходят бури, туман и сияния, а иногда заезжает странствующий торговец. Выбирайте с умом.'],
+    ['Тамсин, инженер', 'Хрустальный край гудит от энергии. Освойте Форсаж, а когда рост замедлится, обновите хартию: начнёте заново, но каждая печать навсегда усилит сеть.'],
+    ['Пип, корабельный кот', 'Мррр. На Угольных пиках тепло. Отправляйте дирижабли в экспедиции за облака. Они вернутся с сокровищами, даже пока вы спите.'],
+    ['Ильза, диспетчер', 'Звёздный шпиль, край карты. Последняя работа: Небесный мост из пяти этапов, который навсегда свяжет все острова. Войдём в историю.']
+  ],
+  ending: ['Небесный мост сияет', 'Все острова связаны. Поезда скользят над облаками, и всё небо гудит вашей сетью. Кампания пройдена, но фронтир бесконечен: каждые ×10 монет всего дают ранг Фронтира с +25% производства.'],
+  frontier: 'Ранг Фронтира {0} (+25% каждый)',
+  charterT: 'Обновить хартию', charterInfo: 'Начните новую сеть на тех же островах. Монеты, руда, здания и улучшения сбрасываются. Острова, цели кампании, исследования, трофеи, прогресс праздника и цвета поездов остаются. Каждая печать даёт +3% производства навсегда и покупает привилегии хартии.', charterBtn: 'Обновить за +{0} печатей', charterNo: 'Заработайте {0} монет в этой хартии, чтобы получить первую печать.', charterNext: 'Следующая печать на {0} монет', charterQ: 'Обновить хартию за {0} печатей? Здания и монеты сбросятся.', perks: 'Привилегии хартии', sealsHave: 'Печати: {0} (бонус +{1}%)', charterLocked: 'Откроется в Хрустальном крае (глава 4).',
+  workInfo: 'Исследования стоят чертежи 📐 из контрактов, целей, дирижаблей и праздников. Исследования сохраняются навсегда.',
+  ach: 'Трофеи', achInfo: '{0}/{1} трофеев · +{2}% производства', stats: 'Статистика',
+  achN: ['Первый билет', 'Линия миллионера', 'Миллиард миль', 'Триллион рельсов', 'Небесный магнат', 'Облачный магнат', 'Звёздное состояние', 'Быстрые пальцы', 'Мастер сигналов', 'Десять тысяч гудков', 'Золотой глаз', 'Друг дирижаблей', 'Золотая гавань', 'Небесный адмирал', 'Маленькая сеть', 'Оживлённый узел', 'Центральный вокзал', 'Бесконечные рельсы', 'Строитель мостов', 'Полпути', 'Небесный мост', 'Подписано', 'Надёжный', 'Король контрактов', 'Умелец', 'Великий изобретатель', 'Новая хартия', 'Опытный', 'Династия', 'Исследователь', 'Дальние горизонты', 'Охотник за бурями', 'Торговец', 'Верный пассажир', 'Звезда праздника', 'С возвращением'],
+  achD: { life: 'Заработать {0} монет всего', taps: 'Коснуться {0} раз', air: 'Поймать {0} золотых дирижаблей', bld: 'Иметь {0} зданий одновременно', ch: 'Пройти {0} глав', con: 'Выполнить {0} контрактов', res: 'Завершить {0} исследований', charter: 'Обновить хартию {0} раз', exp: 'Завершить {0} экспедиций', wx: 'Пережить {0} погодных событий', trade: 'Совершить {0} обменов', streak: 'Заходить {0} дней подряд', track: 'Забрать {0} наград праздника', away: 'Вернуться после перерыва' },
+  st: { play: 'Время в игре', taps: 'Касания', air: 'Золотые дирижабли', bought: 'Куплено зданий', ore: 'Добыто руды', con: 'Контракты', wx: 'Погодные события', trade: 'Обмены', abil: 'Способности', charter: 'Хартии', exp: 'Экспедиции', best: 'Лучшее производство', life: 'Всего монет', streak: 'Лучшая серия входов', snow: 'Жетоны праздника' },
+  air: 'Золотой дирижабль!', airR: { coins: '+{0} монет', parade: 'Небесный парад! Производство ×3', bp: '+{0} чертёж', ore: '+{0} руды', taps: 'Удачный ветер! Касания ×7' },
+  tut: ['Коснитесь острова, чтобы отправить поезд (10 касаний). 1/4', 'Купите Линию дрезин. Она зарабатывает сама. 2/4', 'Откройте вкладку Кампания: там цели и история. 3/4', 'Золотой дирижабль! Коснитесь его ради бонуса. 4/4'],
+  away: 'С возвращением!', awayT: 'Вас не было {0}. Ваша сеть заработала:', awayCap: '(учтено до {0}, со скоростью {1}%)',
+  day: 'Каждый день', login: 'Награда дня', loginT: 'День {0} подряд', claim: 'Забрать', claimed: 'Получено', daily: 'Задания дня', dailyR: '+2 📐', streak: 'Серия: {0} дн.', week: 'На этой неделе: {0}',
+  dch: { taps: 'Коснуться {0} раз', air: 'Поймать {0} золотых дирижабля', con: 'Выполнить {0} контракта', buy: 'Купить {0} зданий', abil: 'Использовать способности {0} раза', earn: 'Заработать {0} монет' },
+  weekN: { oreRush: 'Рудная лихорадка (руда ×2)', skyWeek: 'Неделя неба (дирижабли вдвое чаще)', contractWeek: 'Неделя контрактов (награды ×2)', tapWeek: 'Неделя касаний (касания ×3)' },
+  sea: { frost: ['Праздник Морозных огней', 'Морозные огни', 'Заснеженные поезда пересекают небо до 15 января. Касайтесь их ради Морозных огней, выполняйте контракты и задания дня и забирайте награды праздника.'], bloom: ['Цветочная регата', 'Лепестки', 'Цветочные поезда плывут между островами до 30 апреля. Собирайте лепестки ради весенних наград.'], kite: ['Ярмарка воздушных змеев', 'Змеи', 'Поезда со змеями летают по летнему небу до 31 июля. Собирайте змеев ради летних наград.'], harvest: ['Фонари урожая', 'Фонари', 'Поезда с фонарями светятся до 5 ноября. Собирайте фонари ради осенних наград.'] },
+  evNone: 'Сейчас праздника нет. Следующий начнётся {0}. Недельные бонусы и задания дня работают всегда.', evEnds: 'Закончится через {0}', evTrack: 'Награды праздника', evBonus: 'Бонусный сундук за каждые ещё 100: +1 📐', evGot: '+{0} {1}',
+  trk: { bp: '{0} чертежей', skin: 'Цвет поезда: {0}', coins: '{0} мин производства', relic: 'Реликвия: +{0}% производства навсегда', seals: '{0} печати' },
+  skins: 'Цвета поездов', skinN: ['Классика', 'Луг', 'Медь', 'Туман', 'Кристалл', 'Угли', 'Звёзды', 'Снегопад', 'Остролист', 'Морозное сияние', 'Сакура', 'Весенний лист', 'Цветочное сияние', 'Подсолнух', 'Лагуна', 'Сияние змея', 'Тыква', 'Клюква', 'Сияние урожая'],
+  use: 'Выбрать', inUse: 'Выбран',
+  newCh: 'Новый остров: {0}!', objDone: 'Цель выполнена!', conDone: 'Контракт выполнен!', resDone: 'Исследование завершено', achGot: 'Трофей: {0}', skinGot: 'Новый цвет поезда: {0}',
+  h: 'ч', m: 'мин', s: 'с', d: 'д', buyX: 'Купить', all: 'Всё производство', abilities: 'Способности', locked2: 'Закрыто', confirm: 'Подтвердить', cancel: 'Отмена', ver: 'Версия {0} · прогресс сохраняется автоматически'
+}
+};
+const LANGS = ['ro', 'en', 'ru'];
+
+// ---- engine.js ----
+// ===== Cloudrail Isles — motorul jocului (fără DOM, rulează și în Node pentru simulări) =====
+const CLOCK = { skew: 0, fake: null };
+function now() { return CLOCK.fake != null ? CLOCK.fake : Date.now() + CLOCK.skew; }
+const LISTEN = [];
+function emit(k, d) { for (const f of LISTEN) f(k, d); }
+
+function newState() {
+  return {
+    v: VERSION, lang: null, created: now(), last: now(), seed: (Math.random() * 2 ** 31) | 0,
+    coins: 0, total: 0, life: 0, ore: 0, bp: 0, seals: 0, sealsEarned: 0, relic: 0,
+    own: BLD.map(() => 0), bu: BLD.map(() => 0), gup: [], res: [], tree: [],
+    isl: 0, obj: [0, 0, 0, 0, 0, 0], sky: 0, won: 0,
+    st: { taps: 0, air: 0, bought: 0, ore: 0, con: 0, wx: 0, trade: 0, abil: 0, charter: 0, exp: 0, streak: 0, away: 0, play: 0, best: 0, snow: 0 },
+    buffs: [], cd: {}, cons: [], exps: [null, null, null], wx: null, merch: null,
+    next: { air: 0, wx: 0, merch: 0, snow: 0, con: 0 },
+    ach: [], ach_n: 0, ev: null, day: null, skin: 'classic', skins: ['classic'],
+    tut: 0, story: -1, opts: { sfx: 1, mus: 1, vol: 0.6, sci: 0, motion: 1 }
+  };
+}
+let S = newState();
+const LIVE = { air: null, snow: null, objT: 0 };
+
+// ---------- RNG determinist ----------
+function rnd() { let t = (S.seed = (S.seed + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+function rr(a, b) { return a + rnd() * (b - a); }
+
+// ---------- multiplicatori ----------
+const has = (arr, id) => arr.indexOf(id) >= 0;
+function resM(e) { let m = 1; for (const r of RES) if (r.e === e && r.m && has(S.res, r.id)) m *= r.m; return m; }
+function resHas(e) { return RES.some(r => r.e === e && has(S.res, r.id)); }
+function sealM(e) { let m = 1; for (const r of SEAL) if (r.e === e && r.m && has(S.tree, r.id)) m *= r.m; return m; }
+function sealHas(e) { return SEAL.some(r => r.e === e && has(S.tree, r.id)); }
+function gupM(e) { let m = 1; for (const g of GUP) if (g.e === e && has(S.gup, g.id)) m *= g.m; return m; }
+function gupSum(e) { let m = 0; for (const g of GUP) if (g.e === e && has(S.gup, g.id)) m += g.m; return m; }
+function isoWeek(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); }
+function weekly() { return WEEKLY[isoWeek(new Date(now())) % WEEKLY.length]; }
+function weekM(e) { const w = weekly(); return w.e === e ? w.m : 1; }
+function buffM(k) { let m = 1; const t = now(); for (const b of S.buffs) if (b.k === k && b.end > t) m *= b.m; return m; }
+function achM() { return 1 + ACH_BONUS * S.ach_n; }
+function frontier() { return S.won ? Math.max(0, Math.floor(Math.log10(Math.max(1, S.life))) - 21) : 0; }
+function globalM() {
+  return achM() * (1 + 0.03 * S.sealsEarned) * gupM('all') * resM('all') * sealM('all') * Math.pow(1.25, S.isl)
+    * (1 + S.relic) * (has(S.res, 'grand') ? 1 + 0.05 * S.res.length : 1) * Math.pow(1.25, frontier()) * buffM('prod');
+}
+function bldM(i) { return Math.pow(2, S.bu[i]) * gupM('isl' + Math.floor(i / 3)); }
+function bldRate(i) { return BLD[i].r * S.own[i] * bldM(i) * globalM(); }
+function rate() { let r = 0; for (let i = 0; i < BLD.length; i++) if (S.own[i]) r += BLD[i].r * S.own[i] * bldM(i); return r * globalM(); }
+function oreM() { return gupM('ore') * resM('ore') * sealM('ore') * weekM('ore'); }
+function oreRate() { let r = 0; for (let i = 3; i < 6; i++) r += (BLD[i].ore || 0) * S.own[i] * Math.pow(1.5, S.bu[i]); return r * oreM(); }
+function tapPower() { return (gupM('tap') * resM('tap') * sealM('tap') * weekM('tap') * achM() + gupSum('tapPct') * rate()) * buffM('tap'); }
+function airFreq() { return gupM('airFreq') * resM('airFreq') * weekM('airFreq'); }
+function offCap() { return 3600 * (4 + (resHas('offCap') ? 4 : 0) + (sealHas('offCap') ? 4 : 0)); }
+function offEff() { return resHas('offEff') ? 0.75 : 0.5; }
+function costMul() { return sealHas('cost') ? 0.9 : 1; }
+function slots() { return resHas('slot') ? 4 : 3; }
+
+// ---------- cumpărare clădiri ----------
+function costOf(i, k) { return BLD[i].c * Math.pow(COST_GROW, k) * costMul(); }
+function costN(i, k, n) { return BLD[i].c * costMul() * Math.pow(COST_GROW, k) * (Math.pow(COST_GROW, n) - 1) / (COST_GROW - 1); }
+function maxBuy(i, k, money) { const c = BLD[i].c * costMul() * Math.pow(COST_GROW, k); return Math.max(0, Math.floor(Math.log(money * (COST_GROW - 1) / c + 1) / Math.log(COST_GROW) + 1e-9)); }
+function bldOpen(i) { return Math.floor(i / 3) <= S.isl; }
+function buyBld(i, n) {
+  if (!bldOpen(i)) return 0;
+  if (n === 'max') n = maxBuy(i, S.own[i], S.coins);
+  if (n < 1) return 0;
+  const c = costN(i, S.own[i], n); if (c > S.coins * (1 + 1e-9)) return 0;
+  S.coins = Math.max(0, S.coins - c); S.own[i] += n; S.st.bought += n; prog('buy', n);
+  if (S.tut === 1 && i === 0) { S.tut = 2; emit('tut'); }
+  emit('buy', i); return n;
+}
+function totalBld() { return S.own.reduce((a, b) => a + b, 0); }
+
+// îmbunătățiri pe clădire
+function upCost(i) { const k = S.bu[i]; return { c: BLD[i].c * UP_COST[k] * costMul(), ore: UP_ORE[k] * (1 + Math.floor(i / 3)) }; }
+function upReady(i) { const k = S.bu[i]; return k < UP_AT.length && S.own[i] >= UP_AT[k]; }
+function canPay(c) { return S.coins >= (c.c || 0) * (1 - 1e-9) && S.ore >= (c.ore || 0) * (1 - 1e-9); }
+function pay(c) { S.coins = Math.max(0, S.coins - (c.c || 0)); S.ore = Math.max(0, S.ore - (c.ore || 0)); }
+function buyUp(i) { if (!upReady(i)) return false; const c = upCost(i); if (!canPay(c)) return false; pay(c); S.bu[i]++; S.st.ups = (S.st.ups || 0) + 1; emit('up', i); return true; }
+// globale
+function gupVisible(g) { return !has(S.gup, g.id) && g.req(S); }
+function buyGup(id) { const g = GUP.find(x => x.id === id); if (!g || !gupVisible(g)) return false; const c = { c: g.c * costMul(), ore: g.ore || 0 }; if (!canPay(c)) return false; pay(c); S.gup.push(id); S.st.ups = (S.st.ups || 0) + 1; emit('up', id); return true; }
+function upsAvailable() { let n = 0; for (let i = 0; i < BLD.length; i++) if (upReady(i) && canPay(upCost(i))) n++; for (const g of GUP) if (gupVisible(g) && canPay({ c: g.c * costMul(), ore: g.ore || 0 })) n++; return n; }
+
+// atelier și arborele sigiliilor
+function resOpen() { return S.isl >= 1; }
+function buyRes(id) { const r = RES.find(x => x.id === id); if (!r || !resOpen() || has(S.res, id) || S.bp < r.c) return false; S.bp -= r.c; S.res.push(id); emit('res', id); return true; }
+function treeOpen() { return S.isl >= 3; }
+function buySeal(id) { const r = SEAL.find(x => x.id === id); const i = SEAL.indexOf(r); if (!r || has(S.tree, id) || S.seals < r.c) return false; if (i > 0 && !has(S.tree, SEAL[i - 1].id)) return false; S.seals -= r.c; S.tree.push(id); emit('seal', id); return true; }
+
+// ---------- atingere ----------
+function tap(auto) {
+  const g = tapPower(); S.coins += g; S.total += g; S.life += g;
+  if (!auto) { S.st.taps++; prog('taps', 1); if (S.tut === 0 && S.st.taps >= 10) { S.tut = 1; emit('tut'); } }
+  prog('earn', g); return g;
+}
+
+// ---------- prestigiu (Reînnoiește charta) ----------
+function sealsFor(t) { return Math.floor(Math.pow(t / 1e10, 0.2)); }
+function canCharter() { return treeOpen() && sealsFor(S.total) >= 1; }
+function charter() {
+  if (!canCharter()) return 0;
+  const n = sealsFor(S.total); S.seals += n; S.sealsEarned += n; S.st.charter++;
+  S.coins = sealHas('start') ? 1e5 : 0; S.total = 0; S.ore = 0;
+  S.own = BLD.map(() => 0); S.bu = BLD.map(() => 0); S.gup = []; S.buffs = S.buffs.filter(b => b.keep);
+  S.cons = []; S.next.con = 0;
+  emit('charter', n); return n;
+}
+
+// ---------- abilități ----------
+function abilOpen(a) { return S.isl >= a.unlock; }
+function abilCd(a) { return a.cd * (sealHas('cd') ? 0.75 : 1) * 1000; }
+function abilReady(id) { const a = ABIL.find(x => x.id === id); return abilOpen(a) && (S.cd[id] || 0) <= now(); }
+function useAbil(id) {
+  const a = ABIL.find(x => x.id === id); if (!a || !abilReady(id)) return false;
+  const t = now(); S.cd[id] = t + abilCd(a); const dur = a.dur * (resHas('abil') ? 1.5 : 1) * 1000;
+  if (id === 'od') S.buffs.push({ k: 'prod', m: 3, end: t + dur, src: 'od' });
+  if (id === 'ex') { const g = rate() * 120; S.coins += g; S.total += g; S.life += g; prog('earn', g); }
+  if (id === 'gust') S.buffs.push({ k: 'tap', m: 10, end: t + dur, src: 'gust' });
+  S.st.abil++; prog('abil', 1); emit('abil', id); return true;
+}
+
+// ---------- corabia aurie ----------
+function schedAir(first) { S.next.air = now() + (first ? 4000 : rr(55, 140) * 1000 / airFreq()); }
+function spawnAir() { LIVE.air = { t0: now(), dur: 14000, y: rr(0.12, 0.3) }; emit('air'); }
+function catchAir() {
+  if (!LIVE.air) return null; LIVE.air = null; S.st.air++; prog('air', 1);
+  const m = gupM('air') * sealM('air'); const x = rnd(); let r;
+  if (S.tut === 3) { S.tut = 4; emit('tut'); }
+  if (x < 0.42) { const g = Math.max(40, rate() * 75 + tapPower() * 30) * m; S.coins += g; S.total += g; S.life += g; prog('earn', g); r = { k: 'coins', n: g }; }
+  else if (x < 0.75) { S.buffs.push({ k: 'prod', m: 3, end: now() + 20000 * Math.sqrt(m), src: 'air' }); r = { k: 'parade' }; }
+  else if (x < 0.88 && S.isl >= 1) { const n = 1; S.bp += n; r = { k: 'bp', n }; }
+  else if (S.isl >= 1) { const g = Math.max(50, oreRate() * 240) * m; S.ore += g; S.st.ore += g; r = { k: 'ore', n: g }; }
+  else { S.buffs.push({ k: 'tap', m: 7, end: now() + 25000, src: 'air' }); r = { k: 'taps' }; }
+  schedAir(); emit('airCaught', r); return r;
+}
+
+// ---------- vreme (insula 3+) ----------
+const WX = ['storm', 'aurora', 'fog', 'tail'];
+function schedWx() { S.next.wx = now() + rr(200, 360) * 1000; }
+function spawnWx(type) { S.wx = { t: type || WX[Math.floor(rnd() * WX.length)], end: now() + 30000 }; emit('wx', S.wx); }
+function wxStormCost() { return Math.max(50, oreRate() * 60); }
+function wxChoose(c) {
+  if (!S.wx) return false; const w = S.wx.t, t = now(); const half = resHas('storm');
+  if (w === 'storm') {
+    if (c === 0) { const k = wxStormCost(); if (S.ore < k) return false; S.ore -= k; S.bp += 1; }
+    else S.buffs.push({ k: 'prod', m: half ? 0.75 : 0.5, end: t + 45000, src: 'storm' });
+  } else if (w === 'aurora') {
+    if (c === 0) S.bp += half ? 2 : 1; else S.buffs.push({ k: 'prod', m: half ? 4 : 3, end: t + 30000, src: 'aurora' });
+  } else if (w === 'fog') S.buffs.push({ k: 'tap', m: 5, end: t + 30000, src: 'fog' });
+  else S.buffs.push({ k: 'prod', m: 1.5, end: t + 60000, src: 'tail' });
+  S.wx = null; S.st.wx++; prog('wx', 1); schedWx(); emit('wxDone', { w, c }); return true;
+}
+
+// ---------- negustorul ----------
+function schedMerch() { S.next.merch = now() + rr(380, 600) * 1000; }
+function spawnMerch() {
+  const r = rate(), o = Math.max(1, oreRate()), k = resHas('trade') ? 1.5 : 1;
+  const all = [
+    { give: { ore: Math.max(80, o * 300) }, get: { bp: Math.round(2 * k) } },
+    { give: { c: Math.max(500, r * 180) }, get: { ore: Math.max(100, o * 420 * k) } },
+    { give: { bp: 1 }, get: { c: Math.max(1000, r * 600 * k) } },
+    { give: { c: Math.max(800, r * 300) }, get: { bp: 1 } },
+    { give: { ore: Math.max(60, o * 200) }, get: { c: Math.max(1000, r * 400 * k) } }
+  ];
+  const offers = []; while (offers.length < 3) { const x = all[Math.floor(rnd() * all.length)]; if (offers.indexOf(x) < 0) offers.push(x); }
+  S.merch = { offers, end: now() + 90000, done: [] }; emit('merch');
+}
+function trade(i) {
+  const m = S.merch; if (!m || m.done.indexOf(i) >= 0) return false; const o = m.offers[i];
+  if ((o.give.bp || 0) > S.bp || !canPay(o.give)) return false;
+  pay(o.give); S.bp -= o.give.bp || 0; S.coins += o.get.c || 0; S.total += o.get.c || 0; S.life += o.get.c || 0; S.ore += o.get.ore || 0; S.bp += o.get.bp || 0;
+  m.done.push(i); S.st.trade++; prog('trade', 1); emit('trade', i); return true;
+}
+
+// ---------- contracte ----------
+const CON_T = ['earn', 'taps', 'buy', 'air', 'ore'];
+function conOpen() { return S.isl >= 1; }
+function newCon() {
+  let ts = CON_T.slice(); if (oreRate() <= 0) ts = ts.filter(x => x !== 'ore');
+  for (const c of S.cons) ts = ts.filter(x => x !== c.t); if (!ts.length) ts = ['earn'];
+  const t = ts[Math.floor(rnd() * ts.length)], r = Math.max(5, rate());
+  const D = { earn: [Math.max(500, r * 150), 300], taps: [150, 120], buy: [12, 600], air: [2, 900], ore: [Math.max(100, oreRate() * 200), 360] }[t];
+  return { t, n: D[0], p: 0, end: now() + D[1] * 1000, dur: D[1], bp: t === 'air' || t === 'buy' ? 1 : 0, c: r * 90 };
+}
+function conTick() {
+  if (!conOpen()) return; const t = now();
+  for (let i = S.cons.length - 1; i >= 0; i--) if (S.cons[i].end <= t) { S.cons.splice(i, 1); emit('conLost'); }
+  if (S.cons.length < slots() && t >= S.next.con) { S.cons.push(newCon()); S.next.con = S.cons.length < 2 ? t : t + rr(60, 120) * 1000; }
+}
+function conReward(c) { return (sealHas('conRew') ? 1.5 : 1) * weekM('conRew'); }
+function prog(k, n) {
+  for (let i = S.cons.length - 1; i >= 0; i--) {
+    const c = S.cons[i]; if (c.t !== k) continue; c.p += n;
+    if (c.p >= c.n) {
+      const m = conReward(c); S.bp += Math.round(c.bp * m); const g = c.c * m; S.coins += g; S.total += g; S.life += g;
+      S.cons.splice(i, 1); S.st.con++; evGain(3); prog('con', 1); emit('conDone', c);
+    }
+  }
+  if (S.day) for (const d of S.day.ch) { if (d.k === k && !d.done) { d.p += n; if (d.p >= d.n) { d.done = 1; emit('dailyDone', d); } } }
+}
+
+// ---------- expediții ----------
+function expOpen() { return S.isl >= 4; }
+function expMul() { return (resHas('exp') ? 1.5 : 1) * (sealHas('exp') ? 1.25 : 1); }
+function sendExp(slot, id) {
+  if (!expOpen() || S.exps[slot]) return false; const e = EXP.find(x => x.id === id); if (!e) return false;
+  const m = expMul(); const t = now();
+  S.exps[slot] = { id, end: t + e.dur * 1000 / (sealHas('exp') ? 1.25 : 1), c: rate() * e.dur * e.k * m, ore: oreRate() * e.dur * 0.4 * m, bp: Math.round((e.dur / 3600 + 0.6) * m), ev: Math.round(e.dur / 600) + 1 };
+  emit('exp', slot); return true;
+}
+function collectExp(slot) {
+  const x = S.exps[slot]; if (!x || x.end > now()) return null;
+  S.coins += x.c; S.total += x.c; S.life += x.c; S.ore += x.ore; S.st.ore += x.ore; S.bp += x.bp; evGain(x.ev); S.exps[slot] = null; S.st.exp++; prog('exp', 1); emit('expDone', x); return x;
+}
+
+// ---------- campania ----------
+function objVal(o) {
+  switch (o[0]) {
+    case 'own': return S.own[o[2]]; case 'life': return S.life; case 'up': return S.st.ups || 0; case 'air': return S.st.air;
+    case 'rate': return rate(); case 'ore': return S.st.ore; case 'con': return S.st.con; case 'res': return S.res.length;
+    case 'wx': return S.st.wx; case 'trade': return S.st.trade; case 'abil': return S.st.abil; case 'charter': return S.st.charter;
+    case 'exp': return S.st.exp; case 'ach': return S.ach_n;
+  }
+  return 0;
+}
+function objDone(ch, j) { return !!(S.obj[ch] & (1 << j)); }
+function chObjDone(ch) { return CH[ch].o.every((_, j) => objDone(ch, j)); }
+function checkObj() {
+  if (S.won) return; const ch = S.isl, C = CH[ch];
+  C.o.forEach((o, j) => { if (!objDone(ch, j) && objVal(o) >= o[1]) { S.obj[ch] |= 1 << j; if (ch >= 1) S.bp += 1; emit('obj', { ch, j }); } });
+}
+function bridgeCost() { const C = CH[S.isl]; if (C.sky) return { c: C.sky[S.sky] }; return C.bridge; }
+function canBridge() { return !S.won && chObjDone(S.isl) && canPay(bridgeCost()); }
+function buildBridge() {
+  if (!canBridge()) return false; pay(bridgeCost()); const C = CH[S.isl];
+  if (C.sky) { S.sky++; emit('sky', S.sky); if (S.sky >= C.sky.length) { S.won = 1; S.bp += 10; gainSkin('starlit'); emit('won'); } return true; }
+  gainSkin(SKINS.find(s => s.ch === S.isl).id); S.bp += 3; S.isl++;
+  if (S.isl === 1) S.next.con = 0; if (S.isl === 2) { schedWx(); schedMerch(); }
+  emit('chapter', S.isl); return true;
+}
+function gainSkin(id) { if (!has(S.skins, id)) { S.skins.push(id); emit('skin', id); } }
+
+// ---------- trofee ----------
+function achVal(a) {
+  switch (a[0]) {
+    case 'life': return S.life; case 'taps': return S.st.taps; case 'air': return S.st.air; case 'bld': return totalBld();
+    case 'ch': return S.isl + (S.won ? 1 : 0); case 'con': return S.st.con; case 'res': return S.res.length; case 'charter': return S.st.charter;
+    case 'exp': return S.st.exp; case 'wx': return S.st.wx; case 'trade': return S.st.trade; case 'streak': return S.st.streak;
+    case 'track': return S.ev ? S.ev.claimed : 0; case 'away': return S.st.away;
+  }
+  return 0;
+}
+function checkAch() { for (let i = 0; i < ACH.length; i++) if (!has(S.ach, i) && achVal(ACH[i]) >= ACH[i][1]) { S.ach.push(i); S.ach_n = S.ach.length; emit('ach', i); } }
+
+// ---------- evenimente de sezon ----------
+function md(d) { return (d.getMonth() + 1) * 100 + d.getDate(); }
+function seasonAt(ts) {
+  const d = new Date(ts), x = md(d);
+  for (const s of SEASONS) {
+    const a = s.from[0] * 100 + s.from[1], b = s.to[0] * 100 + s.to[1];
+    const inside = a <= b ? x >= a && x <= b : x >= a || x <= b;
+    if (inside) { const y = a <= b || x >= a ? d.getFullYear() : d.getFullYear() - 1; return { s, key: s.id + '-' + y, endTs: endOf(s, y) }; }
+  }
+  return null;
+}
+function endOf(s, y) { const ey = s.to[0] < s.from[0] ? y + 1 : y; return new Date(ey, s.to[0] - 1, s.to[1], 23, 59, 59).getTime(); }
+function season() { if (CLOCK.forceSeason) { const s = SEASONS.find(x => x.id === CLOCK.forceSeason); return { s, key: s.id + '-x', endTs: now() + 864e5 * 10 }; } return seasonAt(now()); }
+function evSync() {
+  const z = season();
+  if (!z) { if (S.ev && !S.ev.ended) { S.ev.ended = 1; emit('evEnd'); } return null; }
+  if (!S.ev || S.ev.key !== z.key) { S.ev = { key: z.key, id: z.s.id, cur: 0, tot: 0, claimed: 0, play: 0 }; S.next.snow = now() + 20000; emit('evStart', z.s.id); }
+  return z;
+}
+function evGain(n) { if (!season() || !S.ev || S.ev.ended) return; n = Math.round(n); S.ev.cur += n; S.ev.tot += n; S.st.snow += n; emit('evGain', n); }
+function spawnSnow() { LIVE.snow = { t0: now(), dur: 9000 }; }
+function catchSnow() { if (!LIVE.snow) return 0; LIVE.snow = null; const n = 1 + Math.floor(rnd() * 3); evGain(n); S.next.snow = now() + rr(35, 70) * 1000; return n; }
+function trackReady(i) { return S.ev && S.ev.claimed === i && i < TRACK.length && S.ev.tot >= TRACK[i].at; }
+function claimTrack(i) {
+  if (!trackReady(i)) return null; const r = TRACK[i].r; S.ev.claimed++;
+  if (r[0] === 'bp') S.bp += r[1];
+  else if (r[0] === 'coins') { const g = Math.max(1000, rate() * r[1]); S.coins += g; S.total += g; S.life += g; }
+  else if (r[0] === 'relic') S.relic += r[1];
+  else if (r[0] === 'seals') { S.seals += r[1]; S.sealsEarned += r[1]; }
+  else if (r[0] === 'skin') gainSkin(S.ev.id + r[1]);
+  emit('track', i); return r;
+}
+
+function bonusAt() { return TRACK[TRACK.length - 1].at + 100 * ((S.ev.bonus || 0) + 1); }
+function bonusReady() { return !!S.ev && S.ev.claimed >= TRACK.length && S.ev.tot >= bonusAt(); }
+function claimBonus() { if (!bonusReady()) return false; S.ev.bonus = (S.ev.bonus || 0) + 1; S.bp += 1; emit('bonus'); return true; }
+
+// ---------- zilnic ----------
+function dayKey(ts) { const d = new Date(ts); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function daySync() {
+  const k = dayKey(now()); if (S.day && S.day.key === k) return;
+  const y = dayKey(now() - 864e5); const streak = S.day && S.day.key === y ? S.day.streak + 1 : 1;
+  const pool = DAILY.slice(); const ch = []; let sd = k.split('-').reduce((a, b) => a * 37 + +b, 7);
+  while (ch.length < 3) { sd = (sd * 1103515245 + 12345) % 2147483648; const d = pool.splice(sd % pool.length, 1)[0]; if (d[0] === 'abil' && S.isl < 3) continue; if (d[0] === 'con' && S.isl < 1) continue; ch.push(d); }
+  S.day = { key: k, streak, login: 1, ch: ch.map(d => ({ k: d[0] === 'earnMin' ? 'earn' : d[0] === 'bld' ? 'buy' : d[0], n: d[0] === 'earnMin' ? Math.max(2000, rate() * 60 * d[1]) : d[1], p: 0, done: 0, got: 0 })) };
+  S.st.streak = Math.max(S.st.streak, streak); emit('day');
+}
+function loginReward() { return LOGIN[(S.day.streak - 1) % LOGIN.length]; }
+function claimLogin() {
+  if (!S.day || !S.day.login) return null; const r = loginReward(); S.day.login = 0;
+  if (r[0] === 'bp') S.bp += r[1]; else if (r[0] === 'ore') S.ore += Math.max(r[1], oreRate() * 300);
+  else if (r[0] === 'seals') { S.seals += r[1]; S.sealsEarned += r[1]; } else { const g = Math.max(r[1], rate() * 300); S.coins += g; S.total += g; S.life += g; }
+  emit('login', r); return r;
+}
+function claimDaily(i) { const d = S.day && S.day.ch[i]; if (!d || !d.done || d.got) return false; d.got = 1; S.bp += 2; evGain(10); emit('dailyGot', i); return true; }
+
+// ---------- buclă ----------
+let acc1 = 0, accSnow = 0;
+function tick(dt) {
+  const t = now(); const r = rate(), o = oreRate();
+  const g = r * dt; S.coins += g; S.total += g; S.life += g; if (g) prog('earn', g);
+  if (o) { const og = o * dt; S.ore += og; S.st.ore += og; prog('ore', og); }
+  S.st.play += dt; if (r > S.st.best) S.st.best = r;
+  if (buffM('tap') >= 10 && S.buffs.some(b => b.src === 'gust' && b.end > t)) { S._ga = (S._ga || 0) + dt * 5; while (S._ga >= 1) { S._ga--; tap(true); } }
+  // corabia aurie
+  if (S.tut >= 3) {
+    if (!S.next.air) schedAir(S.tut === 3);
+    if (LIVE.air && t - LIVE.air.t0 > LIVE.air.dur) { LIVE.air = null; if (S.tut === 3) S.next.air = t + 1500; else schedAir(); }
+    if (!LIVE.air && t >= S.next.air) spawnAir();
+  }
+  // vreme + negustor
+  if (S.isl >= 2) {
+    if (!S.next.wx) schedWx(); if (!S.next.merch) schedMerch();
+    if (S.wx && S.wx.end <= t) { if (S.wx.t === 'storm') wxChoose(1); else S.wx = null, schedWx(); }
+    if (!S.wx && t >= S.next.wx) spawnWx();
+    if (S.merch && S.merch.end <= t) { S.merch = null; schedMerch(); }
+    if (!S.merch && t >= S.next.merch) spawnMerch();
+  }
+  // eveniment de sezon
+  const z = evSync();
+  if (z && S.tut >= 4) {
+    if (LIVE.snow && t - LIVE.snow.t0 > LIVE.snow.dur) { LIVE.snow = null; S.next.snow = t + rr(35, 70) * 1000; }
+    if (!LIVE.snow && t >= S.next.snow) spawnSnow();
+    accSnow += dt; if (accSnow >= 120) { accSnow -= 120; evGain(1); }
+  }
+  acc1 += dt;
+  if (acc1 >= 0.5) {
+    acc1 = 0; S.buffs = S.buffs.filter(b => b.end > t); conTick(); daySync(); checkObj(); checkAch();
+  }
+}
+
+// ---------- offline ----------
+function applyOffline(sec) {
+  if (sec < 60) return null; const eff = Math.min(sec, offCap()); const k = offEff();
+  const saved = S.buffs; S.buffs = []; const r = rate(), o = oreRate(); S.buffs = saved.filter(b => b.end > now());
+  const g = r * eff * k, og = o * eff * k; S.coins += g; S.total += g; S.life += g; S.ore += og; S.st.ore += og; S.st.away++;
+  return { sec, eff, g, og };
+}
+
+// ---------- salvare ----------
+function serialize() { S.last = now(); return JSON.stringify(S); }
+function deserialize(txt) {
+  const d = JSON.parse(txt); if (!d || typeof d !== 'object' || !Array.isArray(d.own)) throw new Error('bad save');
+  const b = newState();
+  for (const k in b) if (!(k in d)) d[k] = b[k];
+  d.st = Object.assign(b.st, d.st); d.opts = Object.assign(b.opts, d.opts); d.next = Object.assign(b.next, d.next);
+  while (d.own.length < BLD.length) d.own.push(0); while (d.bu.length < BLD.length) d.bu.push(0);
+  d.ach_n = d.ach.length; return d;
+}
+function resetState(keepOpts) { const o = S.opts, l = S.lang; S = newState(); if (keepOpts) { S.opts = o; S.lang = l; } }
+
+if (typeof module !== 'undefined') module.exports = { get S() { return S; }, set S(v) { S = v; } };
+
+// ---- audio.js ----
+// ===== sunet: efecte și muzică generată (WebAudio) =====
+const AU = { ctx: null, master: null, sfxG: null, musG: null, nextNote: 0, step: 0, chord: 0 };
+function auInit() {
+  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  AU.ctx = new C(); AU.master = AU.ctx.createGain(); AU.master.connect(AU.ctx.destination);
+  AU.sfxG = AU.ctx.createGain(); AU.sfxG.connect(AU.master); AU.musG = AU.ctx.createGain(); AU.musG.connect(AU.master);
+  const d = AU.ctx.createDelay(); d.delayTime.value = 0.33; const fb = AU.ctx.createGain(); fb.gain.value = 0.32; AU.musG.connect(d); d.connect(fb); fb.connect(d); d.connect(AU.master);
+  auVol();
+}
+function auVol() { if (!AU.ctx) return; AU.master.gain.value = S.opts.vol; AU.sfxG.gain.value = S.opts.sfx ? 0.5 : 0; AU.musG.gain.value = S.opts.mus ? 0.16 : 0; }
+function tone(f, t0, dur, type, g, dest, slide) {
+  const c = AU.ctx, o = c.createOscillator(), a = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur);
+  a.gain.setValueAtTime(0.0001, t0); a.gain.exponentialRampToValueAtTime(g || 0.3, t0 + 0.012); a.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(a); a.connect(dest || AU.sfxG); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+let lastTap = 0;
+function sfx(k) {
+  if (!AU.ctx || !S.opts.sfx) return; const t = AU.ctx.currentTime;
+  if (k === 'tap') { if (t - lastTap < 0.05) return; lastTap = t; tone(660 + Math.random() * 120, t, 0.09, 'triangle', 0.18); }
+  else if (k === 'buy') { tone(523, t, 0.1, 'triangle', 0.25); tone(784, t + 0.07, 0.14, 'triangle', 0.22); }
+  else if (k === 'up') { [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.06, 0.16, 'triangle', 0.2)); }
+  else if (k === 'air') { [880, 1109, 1319, 1760].forEach((f, i) => tone(f, t + i * 0.08, 0.3, 'sine', 0.22)); }
+  else if (k === 'ach') { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.09, 0.35, 'square', 0.08)); }
+  else if (k === 'ev') { tone(1568, t, 0.5, 'sine', 0.2); tone(2093, t + 0.12, 0.6, 'sine', 0.15); }
+  else if (k === 'err') tone(180, t, 0.18, 'sawtooth', 0.12, null, 120);
+  else if (k === 'whistle') { tone(1200, t, 0.25, 'sine', 0.12, null, 1500); }
+  else if (k === 'storm') { tone(70, t, 1.2, 'sawtooth', 0.15, null, 40); }
+  else if (k === 'bridge') { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.12, 0.5, 'triangle', 0.2)); }
+}
+const SCALE = [0, 2, 4, 7, 9, 12, 14, 16];
+const CHORDS = [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]];
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+function musicTick() {
+  if (!AU.ctx || !S.opts.mus) return; const c = AU.ctx; if (AU.nextNote < c.currentTime) AU.nextNote = c.currentTime + 0.05;
+  while (AU.nextNote < c.currentTime + 0.4) {
+    const t = AU.nextNote, s = AU.step++;
+    if (s % 16 === 0) { AU.chord = (AU.chord + 1) % CHORDS.length; for (const m of CHORDS[AU.chord]) tone(mf(m), t, 3.8, 'sine', 0.06, AU.musG); }
+    if (s % 2 === 0 && Math.random() < 0.7) { const root = CHORDS[AU.chord][0] + 24; tone(mf(root + SCALE[Math.floor(Math.random() * SCALE.length)]), t, 0.6, 'triangle', 0.07, AU.musG); }
+    AU.nextNote += 0.25;
+  }
+}
+
+// ---- scene.js ----
+// ===== scena animată pe canvas =====
+const SC = { cv: null, cx: null, w: 1, h: 1, dpr: 1, t: 0, clouds: [], parts: [], floats: [], puffs: [], path: null, pathKey: '', stars: [], flash: 0 };
+const ISL_P = [[0.17, 0.72], [0.42, 0.80], [0.68, 0.70], [0.86, 0.48], [0.62, 0.42], [0.36, 0.45]];
+const ISL_C = [['#7cc965', '#8a6a4a', '#fff3a8'], ['#c98a55', '#6e4a32', '#ffd2a0'], ['#8fb3a8', '#5d6b73', '#e6f3ff'], ['#a6e6f2', '#4c6a9a', '#ffffff'], ['#b3613f', '#3a2622', '#ffb347'], ['#6b70c8', '#262a55', '#f7e27a']];
+function sceneInit() {
+  SC.cv = document.getElementById('sc'); SC.cx = SC.cv.getContext('2d');
+  for (let i = 0; i < 9; i++) SC.clouds.push({ x: Math.random(), y: Math.random() * 0.9, s: 0.5 + Math.random(), v: 0.004 + Math.random() * 0.008 });
+  for (let i = 0; i < 60; i++) SC.stars.push([Math.random(), Math.random() * 0.6, Math.random()]);
+  sceneResize(); addEventListener('resize', sceneResize);
+}
+function sceneResize() {
+  const r = SC.cv.getBoundingClientRect(); SC.dpr = Math.min(2, devicePixelRatio || 1);
+  SC.w = Math.max(1, r.width); SC.h = Math.max(1, r.height); SC.cv.width = SC.w * SC.dpr; SC.cv.height = SC.h * SC.dpr; SC.pathKey = '';
+}
+function kk() { return Math.min(SC.w / 640, SC.h / 400) * 1.0 + 0.25; }
+function islBox(k) { const p = ISL_P[k]; const rx = Math.min(SC.w * 0.125, SC.h * 0.2) * (k === S.isl && !S.won ? 1.12 : 1); return { x: p[0] * SC.w, y: p[1] * SC.h, rx, ry: rx * 0.34 }; }
+
+// ---------- traseul șinelor ----------
+function buildPath() {
+  const key = S.isl + ':' + SC.w + 'x' + SC.h; if (SC.pathKey === key) return; SC.pathKey = key;
+  const pts = []; const n = Math.min(S.isl, 5);
+  if (n === 0) { const b = islBox(0); for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2; pts.push([b.x + Math.cos(a) * b.rx * 0.72, b.y - b.ry * 0.15 + Math.sin(a) * b.ry * 0.62]); } }
+  else {
+    const st = []; for (let k = 0; k <= n; k++) { const b = islBox(k); st.push([b.x, b.y - b.ry * 0.1]); }
+    const seg = (a, b, lift) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 - lift; for (let i = 0; i < 24; i++) { const t = i / 24; pts.push([(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * mx + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * my + t * t * b[1]]); } };
+    for (let k = 0; k < n; k++) seg(st[k], st[k + 1], SC.h * 0.1);
+    for (let k = n; k > 0; k--) seg(st[k], st[k - 1], -SC.h * 0.05);
+    pts.push(pts[0]);
+  }
+  const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  SC.path = { pts, len, L: len[len.length - 1] };
+}
+function at(s) {
+  const P = SC.path; s = ((s % P.L) + P.L) % P.L; let lo = 0, hi = P.len.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P.len[m] <= s) lo = m; else hi = m; }
+  const a = P.pts[lo], b = P.pts[hi], f = (s - P.len[lo]) / Math.max(1e-6, P.len[hi] - P.len[lo]);
+  return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) };
+}
+
+// ---------- cer ----------
+function lerpC(a, b, f) { const p = x => [1, 3, 5].map(i => parseInt(x.substr(i, 2), 16)); const A = p(a), B = p(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * f)).join(',') + ')'; }
+function skyCols() {
+  const d = new Date(now()); const h = d.getHours() + d.getMinutes() / 60;
+  const K = [[0, '#0b1430', '#1d2b5a'], [5.5, '#2a2f66', '#e7907a'], [7.5, '#6fb7f0', '#d6ecff'], [17, '#6fb7f0', '#d6ecff'], [19, '#5a4a8f', '#ff9a6b'], [21, '#0b1430', '#1d2b5a'], [24, '#0b1430', '#1d2b5a']];
+  for (let i = 0; i < K.length - 1; i++) if (h >= K[i][0] && h < K[i + 1][0]) { const f = (h - K[i][0]) / (K[i + 1][0] - K[i][0]); return { top: lerpC(K[i][1], K[i + 1][1], f), bot: lerpC(K[i][2], K[i + 1][2], f), night: h < 6 || h > 20 }; }
+  return { top: '#6fb7f0', bot: '#d6ecff', night: false };
+}
+function buffOn(src) { const t = now(); return S.buffs.some(b => b.src === src && b.end > t); }
+
+// ---------- desen ----------
+function draw(dt) {
+  const c = SC.cx, w = SC.w, h = SC.h, k = kk(); SC.t += dt; const T = SC.t; const mo = S.opts.motion;
+  c.setTransform(SC.dpr, 0, 0, SC.dpr, 0, 0);
+  const sky = skyCols(); const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, sky.top); g.addColorStop(1, sky.bot); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  if (sky.night) { c.fillStyle = '#fff'; for (const s of SC.stars) { c.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(T * 0.8 + s[2] * 9)); c.fillRect(s[0] * w, s[1] * h, 1.6, 1.6); } c.globalAlpha = 1; }
+  // aurora
+  if (buffOn('aurora') || (S.wx && S.wx.t === 'aurora')) for (let b = 0; b < 3; b++) { c.beginPath(); for (let x = 0; x <= w; x += 12) c.lineTo(x, h * (0.12 + b * 0.05) + Math.sin(x * 0.012 + T * (0.6 + b * 0.2)) * 14 * k); c.strokeStyle = ['rgba(120,255,190,.35)', 'rgba(170,120,255,.3)', 'rgba(120,220,255,.25)'][b]; c.lineWidth = 16 * k; c.stroke(); }
+  // nori depărtați
+  for (const cl of SC.clouds) { if (mo) cl.x += cl.v * dt; if (cl.x > 1.2) cl.x = -0.2; cloud(cl.x * w, cl.y * h, 30 * cl.s * k, sky.night ? 'rgba(200,210,255,.1)' : 'rgba(255,255,255,.38)'); }
+  // insule
+  buildPath();
+  for (let i = 5; i >= 0; i--) drawIsland(i, k, T);
+  // șine
+  const P = SC.path; c.lineCap = 'round';
+  c.beginPath(); P.pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.strokeStyle = 'rgba(60,40,30,.75)'; c.lineWidth = 5 * k; c.stroke();
+  c.setLineDash([2 * k, 6 * k]); c.strokeStyle = 'rgba(255,235,200,.8)'; c.lineWidth = 2 * k; c.stroke(); c.setLineDash([]);
+  // trenuri
+  const sk = SKINS.find(s => s.id === S.skin) || SKINS[0]; const nT = 1 + Math.min(9, Math.floor(Math.log2(1 + totalBld()) / 1.1));
+  const speed = 46 * k * (buffM('prod') > 1 ? 1.8 : 1);
+  for (let i = 0; i < nT; i++) { const s0 = (mo ? T * speed : 0) + i * P.L / nT; for (let j = 0; j < 3; j++) { const q = at(s0 - j * 15 * k); car(q.x, q.y, q.ang, j === 0, sk, k); if (j === 0 && mo && Math.random() < dt * 2) SC.puffs.push({ x: q.x, y: q.y - 9 * k, t: 0 }); } }
+  for (let i = SC.puffs.length - 1; i >= 0; i--) { const p = SC.puffs[i]; p.t += dt; p.y -= 14 * dt * k; if (p.t > 1.2) { SC.puffs.splice(i, 1); continue; } c.fillStyle = 'rgba(255,255,255,' + (0.5 * (1 - p.t / 1.2)) + ')'; c.beginPath(); c.arc(p.x, p.y, (3 + p.t * 5) * k, 0, 7); c.fill(); }
+  // dirijabil auriu
+  if (LIVE.air) { const a = airPos(); airship(a.x, a.y, k, T); }
+  // tren de festival
+  if (LIVE.snow) { const a = snowPos(); const z = season(); car(a.x, a.y, Math.PI, true, SKINS.find(s => s.id === (z ? z.s.id : 'frost') + '2') || sk, k * 1.25, true); c.font = (18 * k) + 'px serif'; c.textAlign = 'center'; c.fillText(z ? z.s.ico : '❄️', a.x, a.y - 16 * k + Math.sin(T * 5) * 3); }
+  // vreme
+  if (buffOn('storm') || (S.wx && S.wx.t === 'storm')) { c.fillStyle = 'rgba(20,25,45,.35)'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(180,200,255,.5)'; c.lineWidth = 1.2; c.beginPath(); for (let i = 0; i < 70; i++) { const x = (i * 97 + T * 600) % (w + 40) - 20, y = (i * 53 + T * 900) % h; c.moveTo(x, y); c.lineTo(x - 6, y + 14); } c.stroke(); if (mo && Math.random() < dt * 0.4) SC.flash = 0.25; }
+  if (buffOn('fog') || (S.wx && S.wx.t === 'fog')) { const fg = c.createLinearGradient(0, h * 0.3, 0, h); fg.addColorStop(0, 'rgba(235,240,250,0)'); fg.addColorStop(1, 'rgba(235,240,250,.55)'); c.fillStyle = fg; c.fillRect(0, 0, w, h); }
+  if (buffOn('tail') || buffOn('gust')) { c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i < 14; i++) { const x = (i * 131 + T * 420) % (w + 200) - 100, y = (i * 71) % h; c.moveTo(x, y); c.lineTo(x + 60 * k, y); } c.stroke(); }
+  if (SC.flash > 0) { c.fillStyle = 'rgba(255,255,255,' + SC.flash + ')'; c.fillRect(0, 0, w, h); SC.flash -= dt; }
+  // particule de sezon
+  const z = S.tut >= 4 ? season() : null;
+  if (z && mo) {
+    if (SC.parts.length < 40 && Math.random() < dt * 8) SC.parts.push({ x: Math.random() * w, y: -10, v: 18 + Math.random() * 24, s: Math.random() * 6.28 });
+    for (let i = SC.parts.length - 1; i >= 0; i--) {
+      const p = SC.parts[i]; p.y += p.v * dt * k; p.x += Math.sin(T + p.s) * 12 * dt; if (p.y > h + 10) { SC.parts.splice(i, 1); continue; }
+      const fx = z.s.fx; c.save(); c.translate(p.x, p.y); c.rotate(T + p.s);
+      if (fx === 'snow') { c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(0, 0, 2.2 * k, 0, 7); c.fill(); }
+      else if (fx === 'petal') { c.fillStyle = 'rgba(255,183,208,.9)'; c.beginPath(); c.ellipse(0, 0, 4 * k, 2 * k, 0, 0, 7); c.fill(); }
+      else if (fx === 'leaf') { c.fillStyle = 'rgba(230,130,50,.9)'; c.beginPath(); c.ellipse(0, 0, 4.5 * k, 2.2 * k, 0, 0, 7); c.fill(); }
+      else { c.fillStyle = ['#ffd23f', '#ee4266', '#3bceac'][i % 3]; c.beginPath(); c.moveTo(0, -5 * k); c.lineTo(3.5 * k, 0); c.lineTo(0, 5 * k); c.lineTo(-3.5 * k, 0); c.fill(); }
+      c.restore();
+    }
+  }
+  // texte plutitoare
+  c.textAlign = 'center';
+  for (let i = SC.floats.length - 1; i >= 0; i--) { const f = SC.floats[i]; f.t += dt; if (f.t > 1) { SC.floats.splice(i, 1); continue; } c.globalAlpha = 1 - f.t; c.font = 'bold ' + (15 * k) + 'px Trebuchet MS,sans-serif'; c.fillStyle = f.col || '#fff6dc'; c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 3; c.strokeText(f.s, f.x, f.y - f.t * 40); c.fillText(f.s, f.x, f.y - f.t * 40); }
+  c.globalAlpha = 1;
+}
+function cloud(x, y, r, col) { const c = SC.cx; c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.arc(x + r * 0.9, y + r * 0.15, r * 0.75, 0, 7); c.arc(x - r * 0.9, y + r * 0.2, r * 0.65, 0, 7); c.fill(); }
+function drawIsland(i, k, T) {
+  const c = SC.cx, b = islBox(i), col = ISL_C[i], open = i <= S.isl, bob = S.opts.motion ? Math.sin(T * 0.7 + i) * 3 : 0; const y = b.y + bob;
+  c.save(); if (!open) c.globalAlpha = i === S.isl + 1 ? 0.55 : 0.28;
+  c.fillStyle = col[1]; c.beginPath(); c.moveTo(b.x - b.rx, y);
+  const jag = [0.25, 0.55, 0.4, 0.9, 0.5, 0.7, 0.3]; for (let j = 0; j < jag.length; j++) c.lineTo(b.x - b.rx + (j + 1) * 2 * b.rx / (jag.length + 1), y + b.rx * jag[j] * (j === 3 ? 1.05 : 0.8));
+  c.lineTo(b.x + b.rx, y); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(b.x, y + b.ry * 0.6, b.rx * 0.95, b.ry * 0.7, 0, 0, Math.PI); c.fill();
+  if (i === 4 && open) { c.fillStyle = 'rgba(255,120,40,.5)'; c.beginPath(); c.arc(b.x, y + b.rx * 0.55, b.rx * 0.18, 0, 7); c.fill(); }
+  c.fillStyle = col[0]; c.beginPath(); c.ellipse(b.x, y, b.rx, b.ry, 0, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.ellipse(b.x - b.rx * 0.2, y - b.ry * 0.3, b.rx * 0.6, b.ry * 0.4, 0, 0, 7); c.fill();
+  if (open) {
+    for (let j = 0; j < 3; j++) {
+      const n = Math.min(4, Math.ceil(S.own[i * 3 + j] / 12)); for (let m = 0; m < n; m++) {
+        const ang = -2.6 + (j * 4 + m) * 0.45, px = b.x + Math.cos(ang) * b.rx * 0.78, py = y + Math.sin(ang) * b.ry * 0.5 - 2;
+        sprite(j, px, py, k * 0.9, col, T + m);
+      }
+    }
+    if (i === S.isl && !S.won) { c.fillStyle = '#fff6dc'; c.font = 'bold ' + (11 * k) + 'px Trebuchet MS'; c.textAlign = 'center'; c.fillText('▼', b.x, y - b.ry - 26 * k + Math.sin(T * 3) * 3); }
+  } else { cloud(b.x, y - b.ry * 0.2, b.rx * 0.55, 'rgba(255,255,255,.75)'); c.globalAlpha = 1; c.fillStyle = 'rgba(40,50,80,.8)'; c.font = 'bold ' + (16 * k) + 'px Trebuchet MS'; c.textAlign = 'center'; if (i === S.isl + 1) c.fillText('?', b.x, y); }
+  c.restore();
+}
+function sprite(j, x, y, k, col, T) {
+  const c = SC.cx;
+  if (j === 0) { c.fillStyle = '#f4ead2'; c.fillRect(x - 5 * k, y - 8 * k, 10 * k, 8 * k); c.fillStyle = '#b5473a'; c.beginPath(); c.moveTo(x - 7 * k, y - 8 * k); c.lineTo(x, y - 14 * k); c.lineTo(x + 7 * k, y - 8 * k); c.fill(); }
+  else if (j === 1) { c.fillStyle = '#e8e2d4'; c.fillRect(x - 3 * k, y - 16 * k, 6 * k, 16 * k); c.fillStyle = col[2]; c.fillRect(x - 4.5 * k, y - 19 * k, 9 * k, 4 * k); }
+  else { const yy = y - 22 * k + Math.sin(T * 2) * 2; c.strokeStyle = 'rgba(80,60,40,.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(x, yy + 6 * k); c.stroke(); c.fillStyle = col[2]; c.beginPath(); c.arc(x, yy, 6 * k, 0, 7); c.fill(); c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.arc(x + 2 * k, yy + 1 * k, 4 * k, 0, 7); c.fill(); }
+}
+function car(x, y, ang, eng, sk, k, glow) {
+  const c = SC.cx; c.save(); c.translate(x, y); c.rotate(ang);
+  if (glow || sk.glow) { c.shadowColor = sk.a; c.shadowBlur = 14 * k; }
+  c.fillStyle = sk.b; c.beginPath(); c.roundRect ? c.roundRect(-6.5 * k, -7 * k, 13 * k, 8 * k, 2.5 * k) : c.rect(-6.5 * k, -7 * k, 13 * k, 8 * k); c.fill();
+  c.shadowBlur = 0; c.fillStyle = sk.r; c.fillRect(-6.5 * k, -8.5 * k, 13 * k, 2.2 * k);
+  c.fillStyle = sk.a; c.fillRect(-4 * k, -5 * k, 3 * k, 2.6 * k); c.fillRect(1 * k, -5 * k, 3 * k, 2.6 * k);
+  if (eng) { c.fillStyle = sk.r; c.fillRect(3 * k, -12 * k, 2.6 * k, 4 * k); }
+  c.fillStyle = '#222'; c.beginPath(); c.arc(-3.5 * k, 1.5 * k, 1.8 * k, 0, 7); c.arc(3.5 * k, 1.5 * k, 1.8 * k, 0, 7); c.fill();
+  c.restore();
+}
+function airPos() { const a = LIVE.air, p = (now() - a.t0) / a.dur; return { x: -0.08 * SC.w + p * 1.16 * SC.w, y: a.y * SC.h + 26 + Math.sin(p * 20) * 5, p }; }
+function snowPos() { const a = LIVE.snow, p = (now() - a.t0) / a.dur; return { x: 1.08 * SC.w - p * 1.16 * SC.w, y: SC.h * 0.3 - Math.sin(p * Math.PI) * SC.h * 0.12, p }; }
+function airship(x, y, k, T) {
+  const c = SC.cx; c.save(); c.translate(x, y); c.shadowColor = 'rgba(255,210,90,.9)'; c.shadowBlur = 18 * k;
+  const g = c.createLinearGradient(0, -16 * k, 0, 16 * k); g.addColorStop(0, '#fff0a8'); g.addColorStop(1, '#e0a020'); c.fillStyle = g;
+  c.beginPath(); c.ellipse(0, 0, 32 * k, 14 * k, 0, 0, 7); c.fill(); c.shadowBlur = 0;
+  c.strokeStyle = 'rgba(150,90,10,.6)'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(0, 0, 32 * k, 6 * k, 0, 0, 7); c.stroke();
+  c.fillStyle = '#e0a020'; c.beginPath(); c.moveTo(-30 * k, 0); c.lineTo(-40 * k, -9 * k); c.lineTo(-40 * k, 9 * k); c.fill();
+  c.fillStyle = '#7a4a1a'; c.fillRect(-9 * k, 15 * k, 18 * k, 6 * k);
+  c.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { const a = T * 3 + i * 2.1; c.globalAlpha = 0.6 + 0.4 * Math.sin(a * 2); c.fillRect(Math.cos(a) * 38 * k, Math.sin(a) * 18 * k, 2.5, 2.5); }
+  c.restore();
+}
+function sceneHit(x, y) {
+  const k = kk();
+  if (LIVE.air) { const a = airPos(); if (Math.hypot(x - a.x, y - a.y) < 46 * k) return 'air'; }
+  if (LIVE.snow) { const a = snowPos(); if (Math.hypot(x - a.x, y - a.y) < 36 * k) return 'snow'; }
+  return 'tap';
+}
+
+// ---- ui.js ----
+// ===== interfața =====
+const $ = id => document.getElementById(id);
+let tab = 'build', buyN = 1, playing = false, lastWall = 0, accUi = 0, accSave = 0;
+const LIST = { tab: null, map: {} }; const MQ = []; let modalOpen = false; let bannerH = '';
+const PORT = ['👩‍✈️', '🧑‍🔧', '👩‍✈️', '🧑‍🔧', '🐈', '👩‍✈️'];
+const ICO = { coins: '🪙', ore: '🪨', bp: '📐', seals: '⚜️' };
+const L = () => TX[S.lang] || TX.en;
+function fs(s, ...a) { return String(s).replace(/\{(\d)\}/g, (_, i) => a[i]); }
+function t(k, ...a) { return fs(L()[k], ...a); }
+const SUF = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td', 'Qad', 'Qid'];
+function fmt(n) {
+  if (!isFinite(n)) return '∞'; if (n < 0) return '-' + fmt(-n);
+  if (n < 1000) return n < 10 && n % 1 > 0.05 ? n.toFixed(1) : String(Math.floor(n));
+  if (S.opts.sci && n >= 1e6) return n.toExponential(2).replace('e+', 'e');
+  const e = Math.floor(Math.log10(n) / 3); if (e - 1 >= SUF.length) return n.toExponential(2).replace('e+', 'e');
+  const v = n / Math.pow(10, e * 3); return (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v)) + SUF[e - 1];
+}
+function fmtT(sec) {
+  sec = Math.max(0, Math.ceil(sec)); const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  if (d) return d + L().d + ' ' + h + L().h; if (h) return h + L().h + ' ' + String(m).padStart(2, '0') + L().m; if (m) return m + L().m + ' ' + String(s).padStart(2, '0') + L().s; return s + L().s;
+}
+function costH(c) {
+  let h = '';
+  if (c.c) h += `<span class="cost ${S.coins >= c.c * (1 - 1e-9) ? '' : 'no'}">${ICO.coins} ${fmt(c.c)}</span> `;
+  if (c.ore) h += `<span class="cost ${S.ore >= c.ore * (1 - 1e-9) ? '' : 'no'}">${ICO.ore} ${fmt(c.ore)}</span> `;
+  if (c.bp) h += `<span class="cost ${S.bp >= c.bp ? '' : 'no'}">${ICO.bp} ${c.bp}</span>`;
+  if (c.seals) h += `<span class="cost ${S.seals >= c.seals ? '' : 'no'}">${ICO.seals} ${c.seals}</span>`;
+  return h;
+}
+function effText(e, m) {
+  const E = L().eff;
+  if (e.startsWith('isl')) return fs(E.isl, L().isl[+e.slice(3)], m);
+  if (e === 'tapPct') return fs(E.tapPct, Math.round(m * 100)); if (e === 'airFreq') return fs(E.airFreq, Math.round((m - 1) * 100));
+  return fs(E[e], String(m).replace('.', S.lang === 'en' ? '.' : ','));
+}
+function toast(msg, gold) { const d = document.createElement('div'); d.className = 'toast' + (gold ? ' gold' : ''); d.textContent = msg; $('toasts').appendChild(d); setTimeout(() => d.remove(), 2600); while ($('toasts').children.length > 4) $('toasts').firstChild.remove(); }
+function float(x, y, s, col) { SC.floats.push({ x, y, s, t: 0, col }); if (SC.floats.length > 30) SC.floats.shift(); }
+
+// ---------- listă cu actualizare pe bucăți ----------
+function setList(items) {
+  const Lr = $('list');
+  if (LIST.tab !== tab) { Lr.innerHTML = ''; LIST.map = {}; LIST.tab = tab; Lr.scrollTop = 0; }
+  const seen = {}; let prev = null;
+  for (const it of items) {
+    let e = LIST.map[it.k]; if (!e) { e = document.createElement('div'); e.dataset.k = it.k; LIST.map[it.k] = e; e._h = null; }
+    if (e._h !== it.h) { e.innerHTML = it.h; e._h = it.h; }
+    const nx = prev ? prev.nextSibling : Lr.firstChild; if (nx !== e) Lr.insertBefore(e, nx); prev = e; seen[it.k] = 1;
+  }
+  for (const k in LIST.map) if (!seen[k]) { LIST.map[k].remove(); delete LIST.map[k]; }
+  updateLive(Lr);
+}
+const LV = {
+  obj: j => { const o = CH[S.isl].o[j]; return fmt(Math.min(objVal(o), o[1])) + ' / ' + fmt(o[1]); },
+  objB: j => { const o = CH[S.isl].o[j]; return Math.min(100, objVal(o) / o[1] * 100); },
+  cd: ts => fmtT((+ts - now()) / 1000),
+  con: i => { const c = S.cons[i]; return c ? fmt(Math.min(c.p, c.n)) + ' / ' + fmt(c.n) : ''; },
+  conB: i => { const c = S.cons[i]; return c ? Math.min(100, c.p / c.n * 100) : 0; },
+  day: i => { const d = S.day && S.day.ch[i]; return d ? fmt(Math.min(d.p, d.n)) + ' / ' + fmt(d.n) : ''; },
+  dayB: i => { const d = S.day && S.day.ch[i]; return d ? Math.min(100, d.p / d.n * 100) : 0; },
+  evc: () => S.ev ? fmt(S.ev.cur) : '0', evt: () => S.ev ? fmt(S.ev.tot) : '0',
+  seal: () => fmt(1e10 * Math.pow(sealsFor(S.total) + 1, 5)), sealN: () => fmt(sealsFor(S.total)),
+  bridgeB: () => { const c = bridgeCost(); return Math.min(100, S.coins / c.c * 100); },
+  stat: k => k === 'play' ? fmtT(S.st.play) : k === 'life' ? fmt(S.life) : k === 'best' ? fmt(S.st.best) + L().perSec : fmt(S.st[k])
+};
+function updateLive(root) {
+  for (const e of root.querySelectorAll('[data-lv]')) { const [f, x] = e.dataset.lv.split('|'); const v = LV[f](x); if (e.textContent !== v) e.textContent = v; }
+  for (const e of root.querySelectorAll('[data-bar]')) { const [f, x] = e.dataset.bar.split('|'); e.style.width = LV[f](x).toFixed(1) + '%'; }
+}
+
+// ---------- file ----------
+const TABS = [
+  { id: 'build', ico: '🏗️' }, { id: 'ups', ico: '⬆️' }, { id: 'camp', ico: '📜' },
+  { id: 'con', ico: '📋', show: () => conOpen() }, { id: 'work', ico: '🔧', show: () => resOpen() },
+  { id: 'charter', ico: '⚜️', show: () => treeOpen() }, { id: 'exp', ico: '🎈', show: () => expOpen() },
+  { id: 'event', ico: '📅' }, { id: 'more', ico: '⋯' }
+];
+function badge(id) {
+  if (id === 'ups') return upsAvailable();
+  if (id === 'camp') return canBridge() ? '!' : 0;
+  if (id === 'work') return RES.some(r => !has(S.res, r.id) && S.bp >= r.c) ? '!' : 0;
+  if (id === 'exp') return S.exps.some(x => x && x.end <= now()) ? '!' : S.exps.some(x => !x) ? '+' : 0;
+  if (id === 'event') return (S.ev && !S.ev.ended && (TRACK.some((_, i) => trackReady(i)) || bonusReady())) || (S.day && (S.day.login || S.day.ch.some(d => d.done && !d.got))) ? '!' : 0;
+  if (id === 'charter') return SEAL.some((r, i) => !has(S.tree, r.id) && S.seals >= r.c && (i === 0 || has(S.tree, SEAL[i - 1].id))) ? '!' : 0;
+  return 0;
+}
+let tabsH = '';
+function renderTabs() {
+  const wide = $('panel').clientWidth > 560; const z = season();
+  const h = TABS.filter(x => !x.show || x.show()).map(x => {
+    const ico = x.id === 'event' && z && S.tut >= 4 ? z.s.ico : x.ico; const b = badge(x.id);
+    return `<button data-tab="${x.id}" class="${x.id === tab ? 'on' : ''}${S.tut === 2 && x.id === 'camp' ? ' hl' : ''}">${ico}${wide || x.id === tab ? ' ' + L().tabs[x.id] : ''}${b ? '<em>' + b + '</em>' : ''}</button>`;
+  }).join('');
+  if (h !== tabsH) { $('tabs').innerHTML = h; tabsH = h; }
+}
+function setTab(id) {
+  tab = id; LIST.tab = null; renderTabs(); renderPanel();
+  if (id === 'camp' && S.tut === 2) { S.tut = 3; S.next.air = 0; updateTip(); }
+}
+function renderTools() {
+  const h = tab === 'build' ? `${t('buyX')}: ` + [1, 10, 'max'].map(n => `<button data-a="mode" data-i="${n}" class="${buyN === n ? 'on' : ''}">${n === 'max' ? 'Max' : '×' + n}</button>`).join('') : '';
+  if ($('tools')._h !== h) { $('tools').innerHTML = h; $('tools')._h = h; }
+}
+function renderPanel() {
+  renderTools(); const T = L(), it = [];
+  if (tab === 'build') {
+    for (let i = 0; i < BLD.length; i++) {
+      const isl = Math.floor(i / 3);
+      if (isl > S.isl + 1) break;
+      if (isl === S.isl + 1) { it.push({ k: 'b' + i, h: `<div class="it lock"><div class="ic">🔒</div><div class="tx"><div class="nm">${T.bld[i]}</div><div class="ds">${fs(T.locked, T.isl[isl])}</div></div></div>` }); continue; }
+      let n = buyN === 'max' ? Math.max(1, maxBuy(i, S.own[i], S.coins)) : buyN; const c = costN(i, S.own[i], n); const can = S.coins >= c * (1 - 1e-9);
+      const ore = BLD[i].ore ? ` · ${ICO.ore} ${fmt(BLD[i].ore * Math.pow(1.5, S.bu[i]) * oreM())}${T.perSec}` : '';
+      it.push({ k: 'b' + i, h: `<button class="it ${can ? 'can' : ''}${S.tut === 1 && i === 0 ? ' hl' : ''}" data-a="b" data-i="${i}"><div class="ic">${BLD_ICO[i]}</div><div class="tx"><div class="nm">${T.bld[i]}${n > 1 ? ' <span class="pill">×' + n + '</span>' : ''}</div><div class="ds">+${fmt(BLD[i].r * bldM(i) * globalM())}${T.perSec} ${T.each}${ore}</div></div><div class="rt">${costH({ c })}</div><div class="cnt">${S.own[i]}</div></button>` });
+    }
+  } else if (tab === 'ups') {
+    const ups = [];
+    for (let i = 0; i < BLD.length; i++) if (upReady(i)) { const c = upCost(i); ups.push({ c, h: `<button class="it ${canPay(c) ? 'can' : ''}" data-a="u" data-i="${i}"><div class="ic">${BLD_ICO[i]}</div><div class="tx"><div class="nm">${fs(T.upB, T.bld[i])}</div><div class="ds">${fs(T.upBd, T.bld[i])}</div></div><div class="rt">${costH(c)}</div></button>`, k: 'u' + i }); }
+    GUP.forEach((g, gi) => { if (gupVisible(g)) { const c = { c: g.c * costMul(), ore: g.ore || 0 }; ups.push({ c, k: 'g' + g.id, h: `<button class="it ${canPay(c) ? 'can' : ''}" data-a="g" data-i="${g.id}"><div class="ic">✨</div><div class="tx"><div class="nm">${T.gup[gi]}</div><div class="ds">${effText(g.e, g.m)}</div></div><div class="rt">${costH(c)}</div></button>` }); } });
+    ups.sort((a, b) => a.c.c - b.c.c); for (const u of ups) it.push(u);
+    if (!ups.length) it.push({ k: 'none', h: `<div class="note">${T.noUps}</div>` });
+  } else if (tab === 'camp') renderCamp(it, T);
+  else if (tab === 'con') {
+    it.push({ k: 'info', h: `<div class="note">${T.conInfo}</div>` });
+    S.cons.forEach((c, i) => it.push({ k: 'c' + c.end + c.t, h: `<div class="obj"><div class="ck">📋</div><div class="tx"><div>${fs(T.con[c.t], fmt(c.n))}</div><div class="small"><span data-lv="con|${i}"></span> · ⏳ <span data-lv="cd|${c.end}"></span> · ${T.reward}: ${ICO.coins} ${fmt(c.c * conReward(c))}${c.bp ? ' + ' + ICO.bp + ' ' + Math.round(c.bp * conReward(c)) : ''}</div><div class="bar"><i data-bar="conB|${i}"></i></div></div></div>` }));
+    if (S.cons.length < slots()) it.push({ k: 'wait', h: `<div class="note">${T.conNone} ⏳ <span data-lv="cd|${S.next.con}"></span></div>` });
+  } else if (tab === 'work') {
+    it.push({ k: 'info', h: `<div class="note">${T.workInfo}<br><b>${ICO.bp} ${S.bp}</b></div>` });
+    RES.forEach((r, i) => { const own = has(S.res, r.id); it.push({ k: 'r' + i, h: `<button class="it ${!own && S.bp >= r.c ? 'can' : ''}" data-a="r" data-i="${r.id}" ${own ? 'disabled' : ''}><div class="ic">${own ? '✅' : '🔧'}</div><div class="tx"><div class="nm">${T.res[i][0]}</div><div class="ds">${T.res[i][1]}</div></div><div class="rt">${own ? '' : costH({ bp: r.c })}</div></button>` }); });
+  } else if (tab === 'charter') renderCharter(it, T);
+  else if (tab === 'exp') {
+    it.push({ k: 'info', h: `<div class="note">${T.expInfo}</div>` });
+    S.exps.forEach((x, s) => {
+      if (!x) it.push({ k: 'e' + s, h: `<div class="h3">🎈 ${fs(T.expSlot, s + 1)}</div><div class="card" style="display:flex;gap:6px;flex-wrap:wrap">${EXP.map((e, j) => `<button style="flex:1;min-width:110px" data-a="ex" data-i="${s}:${e.id}"><b>${T.expN[j][0]}</b><br><span class="small">${T.expN[j][1]}</span></button>`).join('')}</div>` });
+      else if (x.end > now()) it.push({ k: 'e' + s + x.end, h: `<div class="h3">🎈 ${fs(T.expSlot, s + 1)}</div><div class="obj"><div class="ck">☁️</div><div class="tx">${T.expN[EXP.findIndex(e => e.id === x.id)][0]} · ${T.expBack} <b data-lv="cd|${x.end}"></b></div></div>` });
+      else it.push({ k: 'e' + s + 'd' + x.end, h: `<div class="h3">🎈 ${fs(T.expSlot, s + 1)}</div><button class="it can" data-a="ec" data-i="${s}"><div class="ic">🎁</div><div class="tx"><div class="nm">${T.expCollect}</div><div class="ds">${ICO.coins} ${fmt(x.c)} · ${ICO.ore} ${fmt(x.ore)} · ${ICO.bp} ${x.bp}</div></div></button>` });
+    });
+  } else if (tab === 'event') renderEvent(it, T);
+  else if (tab === 'more') renderMore(it, T);
+  setList(it);
+}
+function renderCamp(it, T) {
+  if (S.won) {
+    it.push({ k: 'end', h: `<div class="story"><div class="pt">🌉</div><div><b>${T.ending[0]}</b><br>${T.ending[1]}<br><br><b>${fs(T.frontier, frontier())}</b></div></div>` });
+  } else {
+    const k = S.isl, C = CH[k];
+    it.push({ k: 'hd' + k, h: `<div class="h3"><span>${fs(T.chapter, k + 1)}/6 · ${T.isl[k]}</span><button data-a="story" data-i="${k}">💬</button></div><div class="story"><div class="pt">${PORT[k]}</div><div><b>${T.story[k][0]}</b><br>${T.story[k][1]}</div></div>` });
+    C.o.forEach((o, j) => {
+      const d = objDone(k, j); const txt = o[0] === 'own' ? fs(T.obj.own, fmt(o[1]), T.bld[o[2]]) : fs(T.obj[o[0]], fmt(o[1]));
+      it.push({ k: 'o' + k + j + d, h: `<div class="obj ${d ? 'done' : ''}"><div class="ck">${d ? '✅' : '⬜'}</div><div class="tx"><div>${txt}</div>${d ? '' : `<div class="small" data-lv="obj|${j}"></div><div class="bar"><i data-bar="objB|${j}"></i></div>`}</div></div>` });
+    });
+    const bc = bridgeCost(), ready = chObjDone(k);
+    const title = C.sky ? fs(T.skyB, S.sky + 1) : fs(T.bridge, T.isl[k + 1]);
+    it.push({ k: 'br' + k + S.sky + ready + canBridge(), h: `<div class="h3">🌉 ${title}</div><div class="card"><div>${costH(bc)}</div>${ready ? `<div class="bar"><i data-bar="bridgeB|0"></i></div>` : `<div class="small">${T.bridgeNeed}</div>`}<div class="small" style="margin-top:4px">${C.sky ? '' : T.chRew}</div><div class="row"><button class="pri" data-a="br" ${canBridge() ? '' : 'disabled'}>${T.bridgeBtn}</button></div></div>` });
+  }
+  if (S.isl > 0) it.push({ k: 'past' + S.isl, h: `<div class="h3">🗺️</div>` + T.isl.slice(0, S.isl + (S.won ? 1 : 0)).map((n, i) => `<div class="obj done"><div class="ck">✅</div><div class="tx">${fs(T.chapter, i + 1)} · ${n}</div><button data-a="story" data-i="${i}">💬</button></div>`).join('') });
+}
+function renderCharter(it, T) {
+  it.push({ k: 'hd' + S.seals + S.sealsEarned, h: `<div class="h3">⚜️ ${fs(T.sealsHave, S.seals, Math.round(3 * S.sealsEarned))}</div><div class="note">${T.charterInfo}</div>` });
+  const n = sealsFor(S.total);
+  it.push({ k: 'btn' + n, h: `<div class="card">${n >= 1 ? '' : `<div class="small">${fs(T.charterNo, fmt(1e10))}</div>`}<div class="small">${fs(T.charterNext, '')}<span data-lv="seal|0"></span></div><div class="row"><button class="pri" data-a="ch" ${n >= 1 ? '' : 'disabled'}>${fs(T.charterBtn, n)}</button></div></div>` });
+  it.push({ k: 'ph', h: `<div class="h3">${T.perks}</div>` });
+  SEAL.forEach((r, i) => { const own = has(S.tree, r.id), open = i === 0 || has(S.tree, SEAL[i - 1].id); it.push({ k: 's' + i + own + open, h: `<button class="it ${!own && open && S.seals >= r.c ? 'can' : ''} ${open || own ? '' : 'lock'}" data-a="s" data-i="${r.id}" ${own || !open ? 'disabled' : ''}><div class="ic">${own ? '✅' : open ? '⚜️' : '🔒'}</div><div class="tx"><div class="nm">${T.seal[i][0]}</div><div class="ds">${T.seal[i][1]}</div></div><div class="rt">${own ? '' : costH({ seals: r.c })}</div></button>` }); });
+}
+function nextSeasonStart() {
+  const d = new Date(now()); let best = null;
+  for (const s of SEASONS) { let y = d.getFullYear(); let st = new Date(y, s.from[0] - 1, s.from[1]); if (st < d) st = new Date(y + 1, s.from[0] - 1, s.from[1]); if (!best || st < best.st) best = { s, st }; }
+  return best;
+}
+function renderEvent(it, T) {
+  const z = S.tut >= 4 ? season() : null;
+  if (z) {
+    const N = T.sea[z.s.id];
+    it.push({ k: 'eh' + z.key, h: `<div class="h3"><span>${z.s.ico} ${N[0]}</span><span class="small">${fs(T.evEnds, '')}<b data-lv="cd|${z.endTs}"></b></span></div><div class="note">${N[2]}</div><div class="card"><b>${z.s.ico} ${N[1]}: <span data-lv="evt|0"></span></b></div><div class="h3">${T.evTrack}</div>` });
+    TRACK.forEach((tr, i) => {
+      const got = S.ev && S.ev.claimed > i, rd = trackReady(i); const r = tr.r;
+      const txt = r[0] === 'skin' ? fs(T.trk.skin, T.skinN[SKINS.findIndex(s => s.id === z.s.id + r[1])]) : r[0] === 'coins' ? fs(T.trk.coins, r[1] / 60) : r[0] === 'relic' ? fs(T.trk.relic, r[1] * 100) : fs(T.trk[r[0]], r[1]);
+      it.push({ k: 't' + i + got + rd, h: `<div class="trk ${got ? 'got' : ''}"><div class="at">${tr.at}</div><div class="tx">${txt}</div>${got ? '✅' : `<button class="${rd ? 'pri' : ''}" data-a="tr" data-i="${i}" ${rd ? '' : 'disabled'}>${T.claim}</button>`}</div>` });
+    });
+    if (S.ev && S.ev.claimed >= TRACK.length) it.push({ k: 'bo' + bonusReady() + (S.ev.bonus || 0), h: `<div class="trk"><div class="at">${bonusAt()}</div><div class="tx">${T.evBonus}</div><button class="${bonusReady() ? 'pri' : ''}" data-a="bo" ${bonusReady() ? '' : 'disabled'}>${T.claim}</button></div>` });
+  } else { const n = nextSeasonStart(); it.push({ k: 'none', h: `<div class="note">${fs(T.evNone, n.st.toLocaleDateString(S.lang))}</div>` }); }
+  if (S.day) {
+    const r = loginReward();
+    it.push({ k: 'lg' + S.day.key + S.day.login, h: `<div class="h3">📅 ${T.login}<span class="small">${fs(T.streak, S.day.streak)}</span></div><div class="trk ${S.day.login ? '' : 'got'}"><div class="at">${fs(T.loginT, S.day.streak)}</div><div class="tx">${rewText(r)}</div>${S.day.login ? `<button class="pri" data-a="lg">${T.claim}</button>` : '✅'}</div><div class="h3">${T.daily}</div>` });
+    S.day.ch.forEach((d, i) => it.push({ k: 'd' + S.day.key + i + d.done + d.got, h: `<div class="obj ${d.got ? 'done' : ''}"><div class="ck">${d.got ? '✅' : '🎯'}</div><div class="tx"><div>${fs(T.dch[d.k], fmt(d.n))}</div>${d.done ? '' : `<div class="small" data-lv="day|${i}"></div><div class="bar"><i data-bar="dayB|${i}"></i></div>`}</div>${d.done && !d.got ? `<button class="pri" data-a="dl" data-i="${i}">${T.claim} ${T.dailyR}</button>` : ''}</div>` }));
+  }
+  it.push({ k: 'wk' + weekly().id, h: `<div class="note">📆 ${fs(T.week, T.weekN[weekly().id])}</div>` });
+}
+function rewText(r) { const T = L(); if (r[0] === 'bp') return ICO.bp + ' ' + r[1]; if (r[0] === 'seals') return ICO.seals + ' ' + r[1]; if (r[0] === 'ore') return ICO.ore + ' ' + T.ore; return ICO.coins + ' ' + T.coins; }
+function renderMore(it, T) {
+  it.push({ k: 'set', h: `<div class="row" style="display:flex;gap:8px"><button style="flex:1" data-a="set">⚙️ ${T.settings}</button></div>` });
+  it.push({ k: 'achh' + S.ach.length, h: `<div class="h3">🏆 ${T.ach}<span class="small">${fs(T.achInfo, S.ach.length, ACH.length, Math.round(ACH_BONUS * 100 * S.ach.length))}</span></div><div class="grid">${ACH.map((a, i) => `<div class="ach ${has(S.ach, i) ? '' : 'off'}"><div class="i">${has(S.ach, i) ? '🏆' : '🔒'}</div><b>${T.achN[i]}</b>${fs(T.achD[a[0]], fmt(a[1]))}</div>`).join('')}</div>` });
+  it.push({ k: 'sk' + S.skin + S.skins.length, h: `<div class="h3">🚂 ${T.skins}</div>` + SKINS.map((s, i) => has(S.skins, s.id) ? `<div class="trk"><span class="sw" style="background:linear-gradient(90deg,${s.b} 60%,${s.r} 60% 80%,${s.a} 80%)"></span><div class="tx">${T.skinN[i]}</div>${S.skin === s.id ? `<span class="small">${T.inUse}</span>` : `<button data-a="sk" data-i="${s.id}">${T.use}</button>`}</div>` : '').join('') + `<div class="small">${S.skins.length}/${SKINS.length}</div>` });
+  it.push({ k: 'st', h: `<div class="h3">📊 ${T.stats}</div>` + Object.keys(T.st).map(k => `<div class="stat"><span>${T.st[k]}</span><b data-lv="stat|${k}"></b></div>`).join('') });
+}
+
+// ---------- HUD, abilități, banner ----------
+const BUFF_L = { od: '⚡×3', air: '🎈', aurora: '🌌×3', storm: '⛈️×½', fog: '🌫️👆×5', tail: '💨×1.5', gust: '🌀👆×10' };
+function updateHud() {
+  $('coins').textContent = ICO.coins + ' ' + fmt(S.coins); $('rate').textContent = '+' + fmt(rate()) + L().perSec + '  ·  👆 ' + fmt(tapPower());
+  const z = S.tut >= 4 ? season() : null;
+  const r = [(S.isl >= 1 || S.ore > 0) && ICO.ore + ' ' + fmt(S.ore), (S.isl >= 1 || S.bp > 0) && ICO.bp + ' ' + S.bp, S.sealsEarned > 0 && ICO.seals + ' ' + S.seals, z && S.ev && z.s.ico + ' ' + fmt(S.ev.cur)].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+  if ($('res')._h !== r) { $('res').innerHTML = r; $('res')._h = r; }
+  const t0 = now(); const b = S.buffs.filter(x => x.end > t0).map(x => `<span class="${x.m < 1 ? 'neg' : ''}">${x.src === 'air' ? (x.k === 'tap' ? '🎈👆×' : '🎈×') + x.m : BUFF_L[x.src] || ''} ${Math.ceil((x.end - t0) / 1000)}s</span>`).join('');
+  if ($('buffs')._h !== b) { $('buffs').innerHTML = b; $('buffs')._h = b; }
+  const ab = ABIL.filter(abilOpen).map((a, i) => { const j = ABIL.indexOf(a); const cd = (S.cd[a.id] || 0) - t0; const N = L().abil[j]; return `<button data-a="ab" data-i="${a.id}" class="${cd <= 0 ? 'rdy' : ''}" title="${N[0]}: ${N[1]}" aria-label="${N[0]}">${['⚡', '🚄', '🌀'][j]}<i>${cd <= 0 ? L().abilReady : fmtT(cd / 1000)}</i></button>`; }).join('');
+  if ($('abils')._h !== ab) { $('abils').innerHTML = ab; $('abils')._h = ab; }
+  renderBanner();
+}
+function renderBanner() {
+  const T = L(); let h = '';
+  if (S.wx) {
+    const W = T.wx[S.wx.t]; const btn = S.wx.t === 'storm' || S.wx.t === 'aurora' ? `<button class="pri" data-a="wx" data-i="0" ${S.wx.t === 'storm' && S.ore < wxStormCost() ? 'disabled' : ''}>${fs(W[2], fmt(wxStormCost()))}</button><button data-a="wx" data-i="1">${W[3]}</button>` : `<button class="pri" data-a="wx" data-i="0">${W[2]}</button>`;
+    h = `<b>${{ storm: '⛈️', aurora: '🌌', fog: '🌫️', tail: '💨' }[S.wx.t]} ${W[0]}</b> <span class="small">⏳ <span data-lv="cd|${S.wx.end}"></span></span><div class="small">${W[1]}</div><div class="row">${btn}</div>`;
+  } else if (S.merch) {
+    const m = S.merch; const part = o => [o.c && ICO.coins + ' ' + fmt(o.c), o.ore && ICO.ore + ' ' + fmt(o.ore), o.bp && ICO.bp + ' ' + o.bp].filter(Boolean).join(' ');
+    h = `<b>🧳 ${T.merch}</b> <span class="small">${T.merchInfo} <span data-lv="cd|${m.end}"></span></span>` + m.offers.map((o, i) => { const done = m.done.indexOf(i) >= 0; const can = !done && canPay(o.give) && (o.give.bp || 0) <= S.bp; return `<div class="row" style="align-items:center;margin-top:5px"><span style="flex:2;font-size:13px">${part(o.give)} → <b>${part(o.get)}</b></span><button style="flex:1;min-width:80px" data-a="md" data-i="${i}" ${can ? '' : 'disabled'}>${done ? T.traded : T.trade}</button></div>`; }).join('');
+  }
+  if (h !== bannerH) { bannerH = h; $('banner').innerHTML = h; $('banner').classList.toggle('on', !!h); }
+  if (h) updateLive($('banner'));
+}
+function updateTip() {
+  const tip = $('tip'); const on = playing && !modalOpen && S.tut < 4 && !(S.tut === 3 && !LIVE.air);
+  tip.classList.toggle('on', on); if (on) tip.textContent = L().tut[S.tut];
+  tip.style.top = S.tut === 3 ? '62%' : '44%';
+}
+
+// ---------- ferestre ----------
+function openModal(h, onClose) { modalOpen = true; $('mbox').innerHTML = h; $('modal').classList.add('on'); $('modal')._close = onClose; updateTip(); }
+function closeModal() { $('modal').classList.remove('on'); modalOpen = false; const f = $('modal')._close; $('modal')._close = null; if (f) f(); if (MQ.length) MQ.shift()(); updateTip(); }
+function queue(f) { if (modalOpen) MQ.push(f); else f(); }
+function showStory(k) { const T = L(); openModal(`<h2>${fs(T.chapter, k + 1)} · ${T.isl[k]}</h2><div class="story"><div class="pt">${PORT[k]}</div><div><b>${T.story[k][0]}</b><br>${T.story[k][1]}</div></div><div class="row"><button class="pri" data-m="close">${T.ok}</button></div>`, () => { if (S.story < k) S.story = k; }); }
+function showEnding() { const T = L(); openModal(`<h2>🌉 ${T.ending[0]}</h2><div class="story"><div class="pt">🎆</div><div>${T.ending[1]}</div></div><div class="row"><button class="pri" data-m="close">${T.ok}</button></div>`); }
+function showAway(r) { const T = L(); openModal(`<h2>${T.away}</h2><div class="note" style="text-align:center">${fs(T.awayT, fmtT(r.sec))}</div><div style="text-align:center;font-size:24px;font-weight:900;color:var(--acc)">${ICO.coins} ${fmt(r.g)}</div>${r.og ? `<div style="text-align:center;font-size:18px">${ICO.ore} ${fmt(r.og)}</div>` : ''}<div class="small" style="text-align:center">${fs(T.awayCap, fmtT(offCap()), Math.round(offEff() * 100))}</div><div class="row"><button class="pri" data-m="close">${T.ok}</button></div>`); }
+function showLogin() { const T = L(); openModal(`<h2>📅 ${T.login}</h2><div class="note" style="text-align:center">${fs(T.loginT, S.day.streak)}</div><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">${LOGIN.map((r, i) => `<div class="ach ${i === (S.day.streak - 1) % 7 ? '' : 'off'}" style="min-width:52px">${i + 1}<br>${rewText(r).split(' ')[0]}</div>`).join('')}</div><div class="row"><button class="pri" data-m="login">${T.claim}: ${rewText(loginReward())}</button></div>`); }
+function showSettings() {
+  const T = L(), o = S.opts, tg = v => v ? T.on : T.off;
+  openModal(`<h2>⚙️ ${T.settings}</h2>
+  <div class="set"><span>${T.lang}</span><button data-m="lang">🌐 ${S.lang.toUpperCase()}</button></div>
+  <div class="set"><span>${T.sfx}</span><button data-m="sfx">${tg(o.sfx)}</button></div>
+  <div class="set"><span>${T.music}</span><button data-m="mus">${tg(o.mus)}</button></div>
+  <div class="set"><span>${T.vol}</span><input type="range" id="vol" min="0" max="1" step="0.05" value="${o.vol}"></div>
+  <div class="set"><span>${T.sci}</span><button data-m="sci">${tg(o.sci)}</button></div>
+  <div class="set"><span>${T.motion}</span><button data-m="motion">${tg(o.motion)}</button></div>
+  <div class="set"><button data-m="export">${T.exp}</button><button data-m="import">${T.imp}</button></div>
+  <div class="set"><span></span><button data-m="reset" style="color:var(--bad)">${T.reset}</button></div>
+  <div id="ioBox"></div><div class="small" style="text-align:center;margin-top:8px">${fs(T.ver, VERSION)}</div>
+  <div class="row"><button class="pri" data-m="close">${T.close}</button></div>`);
+  $('vol').oninput = e => { S.opts.vol = +e.target.value; auVol(); };
+}
+function confirmBox(q, yes) { const T = L(); openModal(`<h2>❓</h2><div class="note" style="text-align:center">${q}</div><div class="row"><button data-m="close">${T.cancel}</button><button class="pri" data-m="yes">${T.confirm}</button></div>`); $('modal')._yes = yes; }
+
+function modalAct(a) {
+  const T = L();
+  if (a === 'close') return closeModal();
+  if (a === 'yes') { const f = $('modal')._yes; $('modal')._yes = null; closeModal(); if (f) f(); return; }
+  if (a === 'login') { claimLogin(); sfx('up'); return closeModal(); }
+  if (a === 'lang') { S.lang = LANGS[(LANGS.indexOf(S.lang) + 1) % LANGS.length]; applyLang(); return showSettings(); }
+  if (['sfx', 'mus', 'sci', 'motion'].includes(a)) { S.opts[a] = S.opts[a] ? 0 : 1; auVol(); LIST.tab = null; return showSettings(); }
+  if (a === 'export') { const code = btoa(unescape(encodeURIComponent(serialize()))); $('ioBox').innerHTML = `<textarea id="ioT" style="width:100%;height:80px;font-size:11px" readonly>${code}</textarea>`; try { navigator.clipboard.writeText(code).then(() => toast(T.copied)); } catch (e) { } return; }
+  if (a === 'import') { $('ioBox').innerHTML = `<div class="small">${T.impQ}</div><textarea id="ioT" style="width:100%;height:80px;font-size:11px"></textarea><div class="row"><button class="pri" data-m="doImport">${T.imp}</button></div>`; return; }
+  if (a === 'doImport') { try { const d = deserialize(decodeURIComponent(escape(atob($('ioT').value.trim())))); S = d; save(); location.reload(); } catch (e) { toast(T.impBad); sfx('err'); } return; }
+  if (a === 'reset') return confirmBox(T.resetQ, () => { resetState(true); save(); location.reload(); });
+}
+
+// ---------- acțiuni ----------
+function act(a, i, el) {
+  const T = L(); let ok = true;
+  switch (a) {
+    case 'mode': buyN = i === 'max' ? 'max' : +i; break;
+    case 'b': ok = buyBld(+i, buyN) > 0; break;
+    case 'u': ok = buyUp(+i); if (ok) sfx('up'); break;
+    case 'g': ok = buyGup(i); if (ok) sfx('up'); break;
+    case 'r': ok = buyRes(i); if (ok) toast(T.resDone + ': ' + T.res[RES.findIndex(r => r.id === i)][0], true); break;
+    case 's': ok = buySeal(i); if (ok) sfx('up'); break;
+    case 'br': ok = buildBridge(); break;
+    case 'ch': confirmBox(fs(T.charterQ, sealsFor(S.total)), () => { const n = charter(); if (n) { sfx('bridge'); toast('⚜️ +' + n, true); LIST.tab = null; } }); return;
+    case 'ex': { const [s, id] = i.split(':'); ok = sendExp(+s, id); if (ok) sfx('whistle'); break; }
+    case 'ec': { const x = collectExp(+i); ok = !!x; if (ok) { sfx('air'); toast('🎁 ' + ICO.coins + ' ' + fmt(x.c) + ' · ' + ICO.bp + ' ' + x.bp, true); } break; }
+    case 'tr': { const r = claimTrack(+i); ok = !!r; if (ok) sfx('ev'); break; }
+    case 'bo': ok = claimBonus(); if (ok) sfx('ev'); break;
+    case 'lg': ok = !!claimLogin(); if (ok) sfx('up'); break;
+    case 'dl': ok = claimDaily(+i); if (ok) sfx('up'); break;
+    case 'sk': if (has(S.skins, i)) S.skin = i; break;
+    case 'wx': ok = wxChoose(+i); break;
+    case 'md': ok = trade(+i); if (ok) sfx('buy'); break;
+    case 'ab': ok = useAbil(i); break;
+    case 'set': showSettings(); return;
+    case 'story': showStory(+i); return;
+  }
+  if (!ok) sfx('err');
+  renderPanel(); updateHud(); renderTabs();
+}
+
+// ---------- evenimente din motor ----------
+LISTEN.push((k, d) => {
+  const T = L();
+  if (k === 'buy') sfx('buy');
+  else if (k === 'ach') { toast('🏆 ' + fs(T.achGot, T.achN[d]), true); sfx('ach'); }
+  else if (k === 'obj') { toast('✅ ' + T.objDone); sfx('up'); }
+  else if (k === 'chapter') { sfx('bridge'); toast('🌉 ' + fs(T.newCh, T.isl[d]), true); SC.pathKey = ''; queue(() => showStory(d)); }
+  else if (k === 'sky') { sfx('bridge'); toast('🌉 ' + fs(T.skyB, d), true); }
+  else if (k === 'won') { queue(showEnding); }
+  else if (k === 'conDone') { toast('📋 ' + T.conDone); sfx('up'); }
+  else if (k === 'wx') sfx(d.t === 'storm' ? 'storm' : 'ev');
+  else if (k === 'merch') sfx('ev');
+  else if (k === 'skin') toast('🚂 ' + fs(T.skinGot, T.skinN[SKINS.findIndex(s => s.id === d)]), true);
+  else if (k === 'tut') updateTip();
+  else if (k === 'res' || k === 'seal') sfx('up');
+  else if (k === 'abil') sfx('whistle');
+  else if (k === 'charter') SC.pathKey = '';
+});
+
+// ---------- buclă, salvare, pornire ----------
+function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e) { } }
+function loop(ts) {
+  const wall = Date.now(); let dt = lastWall ? (wall - lastWall) / 1000 : 0; lastWall = wall;
+  if (playing) {
+    if (dt > 60) { const r = applyOffline(dt); if (r) queue(() => showAway(r)); dt = 0; }
+    let left = Math.min(dt, 5); while (left > 0) { const s = Math.min(0.25, left); tick(s); left -= s; }
+    accUi += dt; accSave += dt;
+    if (accUi >= 0.25) { accUi = 0; renderTabs(); renderPanel(); updateHud(); updateTip(); if (S.story < S.isl && !modalOpen && S.tut >= 4) queue(() => showStory(S.isl)); }
+    if (accSave >= 5) { accSave = 0; save(); }
+  }
+  draw(Math.min(dt, 0.1)); musicTick();
+  requestAnimationFrame(loop);
+}
+function applyLang() {
+  const T = L(); document.documentElement.lang = S.lang; $('mSub').textContent = T.sub; $('bPlay').textContent = hasSave ? T.cont : T.play;
+  $('bNew').textContent = T.newGame; $('bNew').style.display = hasSave ? '' : 'none'; $('bMSet').textContent = '⚙️ ' + T.settings; $('bLang').textContent = '🌐 ' + S.lang.toUpperCase();
+  $('ver').textContent = fs(T.ver, VERSION); LIST.tab = null; tabsH = ''; bannerH = ''; $('res')._h = ''; $('abils')._h = ''; $('tools')._h = null;
+  if (playing) { renderTabs(); renderPanel(); updateHud(); updateTip(); }
+}
+let hasSave = false, pendingAway = null;
+function boot() {
+  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) { S = deserialize(raw); hasSave = true; } } catch (e) { hasSave = false; }
+  if (!S.lang) { const n = (navigator.language || 'en').slice(0, 2).toLowerCase(); S.lang = LANGS.includes(n) ? n : 'en'; }
+  if (hasSave) pendingAway = applyOffline((now() - S.last) / 1000);
+  sceneInit(); applyLang(); $('menu').classList.add('on');
+  $('bPlay').onclick = start; $('bNew').onclick = () => confirmBox(L().resetQ, () => { resetState(true); hasSave = false; start(); });
+  $('bMSet').onclick = () => { auInit(); showSettings(); }; $('bLang').onclick = () => { S.lang = LANGS[(LANGS.indexOf(S.lang) + 1) % LANGS.length]; applyLang(); };
+  $('bSet').onclick = showSettings;
+  $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { setTab(b.dataset.tab); sfx('tap'); } };
+  const clickAct = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act(b.dataset.a, b.dataset.i, b); };
+  $('list').onclick = clickAct; $('tools').onclick = clickAct; $('banner').onclick = clickAct; $('abils').onclick = clickAct;
+  $('mbox').onclick = e => { const b = e.target.closest('[data-m]'); if (b) modalAct(b.dataset.m); };
+  $('sc').addEventListener('pointerdown', e => {
+    auInit(); if (!playing) return; const r = SC.cv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; const hit = sceneHit(x, y);
+    if (hit === 'air') { const rw = catchAir(); sfx('air'); const T = L(); float(x, y, rw.k === 'coins' ? '+' + fmt(rw.n) : rw.k === 'bp' ? '+' + rw.n + ' ' + ICO.bp : rw.k === 'ore' ? '+' + fmt(rw.n) + ' ' + ICO.ore : rw.k === 'parade' ? '×3!' : '👆×7', '#ffd36b'); toast('🎈 ' + fs(T.airR[rw.k], rw.n ? fmt(rw.n) : '', ''), true); updateTip(); }
+    else if (hit === 'snow') { const n = catchSnow(); const z = season(); sfx('ev'); float(x, y, '+' + n + ' ' + (z ? z.s.ico : ''), '#bfe6ff'); }
+    else { const g = tap(); sfx('tap'); float(x, y, '+' + fmt(g)); }
+  });
+  addEventListener('keydown', e => { if (e.code === 'Space' && playing && !modalOpen) { e.preventDefault(); const g = tap(); sfx('tap'); float(SC.w / 2, SC.h / 2, '+' + fmt(g)); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  addEventListener('pagehide', save);
+  requestAnimationFrame(loop);
+}
+function start() {
+  auInit(); $('menu').classList.remove('on'); playing = true; lastWall = Date.now(); daySync(); sceneResize();
+  if (S.story < 0) queue(() => showStory(0));
+  if (pendingAway) { const r = pendingAway; pendingAway = null; queue(() => showAway(r)); }
+  if (S.day && S.day.login && S.tut >= 4) queue(showLogin);
+  renderTabs(); renderPanel(); updateHud(); updateTip(); save();
+}
+boot();
+
+</script>
+</body>
+</html>
