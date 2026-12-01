@@ -1,0 +1,20 @@
+Markdown Pocket este un atelier Markdown în bara de instrumente. Funcționează offline și nu colectează date: textul tău nu părăsește browserul.
+
+PREVIZUALIZARE
+- Previzualizare alături, în timp ce scrii
+- Titluri, accentuare, linkuri, liste, citate, blocuri de cod, plus tabele GFM, liste de sarcini, text tăiat și linkuri automate
+- Afișare sigură: HTML-ul brut apare ca text, scripturile nu rulează, linkurile javascript: sunt eliminate, imaginile externe nu se încarcă
+
+CONVERSIE
+- Markdown → HTML curat
+- HTML → Markdown: se păstrează titlurile, listele, linkurile, imaginile, codul, citatele și tabelele
+
+GENERATOR DE TABELE
+- Lipește CSV, TSV (din foaia de calcul) sau un tabel Markdown pentru a completa grila
+- Alegi rândurile, coloanele și alinierea fiecărei coloane; coloanele numerice se aliniază automat la dreapta
+
+STRUCTURĂ
+- Cuvinte, caractere, timp de citire, paragrafe, titluri, linkuri, blocuri de cod și sarcini bifate
+- Cuprins cu ancore în stil GitHub, nivelurile dorite, inserat dintr-un clic
+
+Clic dreapta pe textul selectat → „Preview Markdown” sau „Convert table to Markdown”. Scurtătura Alt+Shift+M, mod filă completă, temă luminoasă și întunecată. Gratuit, fără reclame.

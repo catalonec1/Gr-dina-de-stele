@@ -1,0 +1,20 @@
+Markdown Pocket is a Markdown workbench in your toolbar. It works offline and collects no data: your text never leaves the browser.
+
+PREVIEW
+- Live side-by-side preview while you type
+- Headings, emphasis, links, lists, quotes, code blocks, plus GFM tables, task lists, strikethrough and autolinks
+- Safe rendering: raw HTML is shown as text, scripts never run, javascript: links are removed and remote images are not loaded
+
+CONVERT
+- Markdown → clean HTML
+- HTML → Markdown: headings, lists, links, images, code, quotes and tables are kept; scripts and styles are dropped
+
+TABLE GENERATOR
+- Paste CSV, TSV (cells copied from a spreadsheet) or a Markdown table to fill an editable grid
+- Choose rows, columns and alignment per column; numeric columns are right-aligned automatically
+
+OUTLINE
+- Words, characters, reading time, paragraphs, headings, links, code blocks and finished tasks
+- Table of contents with GitHub-style anchors, choice of levels, one click to insert
+
+Right-click selected text → "Preview Markdown" or "Convert table to Markdown". Shortcut Alt+Shift+M, full-tab mode, light and dark theme. Free, no ads, no tracking.
