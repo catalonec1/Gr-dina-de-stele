@@ -116,6 +116,9 @@ button.pri:disabled{box-shadow:none}
 #ver{font-size:12px;color:var(--dim);margin-top:12px;opacity:.75}
 .pill{display:inline-block;background:rgba(170,200,255,.12);border-radius:10px;padding:1px 8px;font-size:12px;margin-left:4px}
 .small{font-size:12px;color:var(--dim)}
+/* meniu derulabil la atingere: centrat, dar accesibil când nu încape */
+.screen{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.screen>:first-child{margin-top:auto!important}.screen>:last-child{margin-bottom:auto!important}
 
 </style>
 </head>

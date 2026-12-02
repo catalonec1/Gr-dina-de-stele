@@ -78,6 +78,7 @@ h2{margin:0 0 12px;text-align:center;font-size:26px}
 .col{display:flex;flex-direction:column;align-items:center}
 #toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;background:rgba(8,20,12,.92);border:1px solid var(--line);padding:10px 16px;border-radius:14px;display:none}
 #toast.on{display:block;animation:pop .3s ease}
+/* meniu derulabil la atingere (GamePix 02.12): conținutul centrat, dar accesibil când nu încape */.screen{justify-content:flex-start!important;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.screen>:first-child{margin-top:auto}.screen>:last-child{margin-bottom:auto}
 </style>
 </head>
 <body>
