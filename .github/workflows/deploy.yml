@@ -88,6 +88,8 @@ jobs:
         run: node rain/tests/run.js
       - name: Teste Cloudrail Isles
         run: node isles/tests/run.js
+      - name: Meniuri derulabile cu degetul (11 jocuri)
+        run: node tests/menu-touch.js
       - name: Teste Grădina de stele v1.7
         run: node tests/v17.js
       - name: Teste Glowcap Grove v1.2
