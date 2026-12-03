@@ -1,0 +1,1490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Starhaven Colony</title>
+<meta name="description" content="Idle space colony game with a story campaign across five planets. Mine ore, smelt alloy, assign your crew, explore unknown sectors, survive solar flares, trade with aliens, relaunch your colony ship for dark matter and join seasonal festivals. Progress continues offline.">
+<meta name="theme-color" content="#05060f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060f'/%3E%3Ccircle cx='32' cy='70' r='36' fill='%23b5533c'/%3E%3Cpath d='M14 26q10-9 34-6v8q-24 3-34-2z' fill='%23d8dee9'/%3E%3Ccircle cx='22' cy='25' r='3' fill='%2378d2ff'/%3E%3Ccircle cx='50' cy='12' r='3' fill='%23ffd36b'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0f1c3a;--panel:#14213f;--panel2:#1c2c52;--card:#22355f;--line:rgba(170,200,255,.16);--ink:#f5f2e8;--dim:#a9b8d8;--acc:#ffcf6b;--acc2:#7fe0d0;--ok:#7bd88f;--bad:#ff7a6b;--ore:#e0965a;--bp:#8fc1ff;--seal:#d7a6ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:rgba(170,200,255,.09);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;transition:transform .08s,background .15s}
+button:hover{background:rgba(170,200,255,.17)}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.42;cursor:default;transform:none}
+button.pri{background:linear-gradient(180deg,#ffe19a,#f2a63d);color:#3b1f00;border:none;font-weight:800;box-shadow:0 4px 0 #a5620f}
+button.pri:active{transform:translateY(2px);box-shadow:0 2px 0 #a5620f}
+button.pri:disabled{box-shadow:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#scene{position:relative;flex:0 0 42%;min-height:220px;overflow:hidden}
+#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+#panel{flex:1;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line);min-height:0;box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+@media (min-width:860px) and (min-aspect-ratio:1/1){#app{flex-direction:row}#scene{flex:1 1 auto;min-height:0}#panel{flex:0 0 440px;border-top:none;border-left:1px solid var(--line)}}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top)) 10px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.75);z-index:3}
+#hud .l{display:flex;flex-direction:column;gap:1px}
+#coins{font-size:28px;font-weight:900;line-height:1.05;color:#fff6dc}
+#rate{font-size:14px;color:var(--acc)}
+#res{display:flex;gap:10px;font-size:13px;margin-top:2px;flex-wrap:wrap}
+#res span{background:rgba(10,18,40,.55);border-radius:10px;padding:1px 8px}
+#hud button{pointer-events:auto;background:rgba(10,18,40,.6);min-width:42px;min-height:40px;font-size:18px;padding:4px 8px}
+#buffs{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+#buffs span{font-size:12px;background:linear-gradient(90deg,#ffe19a,#ff9f5a);color:#3b1f00;border-radius:10px;padding:2px 8px;font-weight:800}
+#buffs span.neg{background:linear-gradient(90deg,#8a9bb8,#5b6a88);color:#fff}
+#abils{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;z-index:3}
+#abils button{width:54px;height:54px;border-radius:16px;font-size:24px;padding:0;position:relative;background:rgba(10,18,40,.72);overflow:hidden}
+#abils button i{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);font-style:normal;font-size:11px;font-weight:800;line-height:16px}
+#abils button.rdy{box-shadow:0 0 0 2px var(--acc),0 0 16px rgba(255,200,100,.5)}
+#banner{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:4;width:min(94%,420px);display:none}
+#banner.on{display:block;animation:pop .3s ease}
+.card{background:rgba(18,30,60,.95);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.card b{color:var(--acc)}
+.card .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.card .row button{flex:1;min-width:110px}
+#banner .row button{padding:6px 8px;font-size:14px}
+@media (max-width:600px){#banner{font-size:13px}#toasts{top:96px}.toast{font-size:13px;padding:5px 10px}}
+#toasts{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:94%}
+.toast{background:rgba(14,24,50,.94);border:1px solid var(--line);border-radius:14px;padding:7px 14px;font-size:14px;font-weight:700;animation:pop .3s ease;box-shadow:0 6px 20px rgba(0,0,0,.4);text-align:center}
+.toast.gold{border-color:var(--acc);color:var(--acc)}
+#tip{position:absolute;left:50%;transform:translateX(-50%);top:44%;z-index:5;background:#fff6dc;color:#3b1f00;border-radius:16px;padding:9px 14px;font-weight:800;font-size:15px;width:min(90%,360px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none;pointer-events:none;animation:bob 1.6s ease-in-out infinite}
+#tip.on{display:block}
+@keyframes bob{0%,100%{margin-top:0}50%{margin-top:-6px}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+#banner.on{animation:none}
+.hl{animation:hl 1.2s ease-in-out infinite!important}
+@keyframes hl{0%,100%{box-shadow:0 0 0 2px var(--acc)}50%{box-shadow:0 0 0 5px rgba(255,207,107,.35),0 0 22px rgba(255,207,107,.6)}}
+#tabs{display:flex;gap:3px;padding:6px 6px 0;overflow-x:auto;scrollbar-width:none;flex:0 0 auto}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:1 0 auto;padding:7px 9px;font-size:13px;border-radius:12px 12px 0 0;border-bottom:none;background:rgba(170,200,255,.05);white-space:nowrap;position:relative}
+#tabs button.on{background:var(--panel2);color:var(--acc);font-weight:800}
+#tabs button em{position:absolute;top:1px;right:2px;background:var(--bad);color:#fff;font-style:normal;font-size:10px;font-weight:800;border-radius:8px;padding:0 4px;line-height:14px;min-width:14px}
+#tools{display:flex;gap:6px;padding:6px 8px;align-items:center;font-size:13px;color:var(--dim);background:var(--panel2);flex:0 0 auto}
+#tools:empty{display:none}
+#tools button{padding:4px 10px;font-size:13px;border-radius:10px}
+#tools button.on{background:var(--acc);color:#3b1f00;border-color:transparent;font-weight:800}
+#list{flex:1;overflow-y:auto;padding:6px 8px calc(12px + env(safe-area-inset-bottom));background:var(--panel2);-webkit-overflow-scrolling:touch}
+.it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:5px 0;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.it.can{border-color:rgba(255,207,107,.55)}
+.it.lock{opacity:.5}
+.it .ic{font-size:26px;width:36px;text-align:center;flex:0 0 36px}
+.it .tx{flex:1;min-width:0}
+.it .nm{font-weight:800;font-size:15px}
+.it .ds{font-size:12px;color:var(--dim);margin-top:1px}
+.it .rt{text-align:right;font-size:13px;white-space:nowrap}
+.it .cnt{font-size:20px;font-weight:900;color:var(--acc2);min-width:34px;text-align:right}
+.cost{font-weight:800;color:var(--acc);white-space:nowrap}
+.cost.no{color:var(--bad)}
+.note{color:var(--dim);font-size:13px;padding:6px 4px;line-height:1.35}
+.h3{font-size:16px;font-weight:900;margin:10px 2px 4px;color:#fff6dc;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar{height:8px;background:rgba(0,0,0,.3);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),#4fb3ff);border-radius:6px}
+.obj{display:flex;gap:8px;align-items:center;padding:7px 10px;margin:4px 0;border-radius:12px;background:var(--card)}
+.obj .ck{font-size:18px;width:22px;text-align:center}
+.obj.done{opacity:.65}
+.obj .tx{flex:1}
+.story{display:flex;gap:10px;align-items:flex-start;background:rgba(255,246,220,.07);border-radius:14px;padding:10px;margin:6px 0;font-size:14px;line-height:1.4}
+.story .pt{font-size:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.ach{background:var(--card);border-radius:12px;padding:8px;text-align:center;font-size:12px;border:1px solid var(--line)}
+.ach b{display:block;font-size:13px;margin-bottom:2px}
+.ach.off{opacity:.38}
+.ach .i{font-size:22px}
+.trk{display:flex;align-items:center;gap:8px;padding:7px 10px;margin:4px 0;background:var(--card);border-radius:12px}
+.trk .at{font-weight:900;color:var(--acc2);min-width:42px}
+.trk .tx{flex:1;font-size:14px}
+.trk.got{opacity:.55}
+.sw{display:inline-block;width:46px;height:20px;border-radius:5px;vertical-align:middle;margin-right:6px;border:2px solid rgba(0,0,0,.3)}
+.stat{display:flex;justify-content:space-between;padding:5px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.stat b{color:var(--acc)}
+.screen{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(5,10,26,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:12px}
+.screen.on{display:flex}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;width:min(94vw,440px);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:pop .3s ease}
+.box h2{margin:0 0 10px;text-align:center;font-size:22px;color:#fff6dc}
+.box .row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.set{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);gap:10px;min-height:46px}
+.set button{min-width:92px}
+.set input[type=range]{width:140px;accent-color:var(--acc)}
+#menu{background:linear-gradient(180deg,rgba(10,20,50,.25),rgba(5,10,26,.75));flex-direction:column;text-align:center}
+#menu h1{margin:0;font-size:clamp(44px,12vw,78px);line-height:.95;color:#fff6dc;font-weight:900;text-shadow:0 4px 0 #b4621c,0 8px 0 rgba(0,0,0,.3),0 0 40px rgba(255,200,100,.5)}
+#menu h1 span{display:block;color:var(--acc2);font-size:.62em;text-shadow:0 4px 0 #1c6a72,0 7px 0 rgba(0,0,0,.3)}
+#menu .sub{color:var(--dim);max-width:380px;margin:12px auto 16px;font-size:15px;line-height:1.35}
+#menu .mb{display:flex;flex-direction:column;gap:8px;align-items:center}
+#menu .mb button{width:min(78vw,280px);font-size:19px;padding:12px 0}
+#ver{font-size:12px;color:var(--dim);margin-top:12px;opacity:.75}
+.pill{display:inline-block;background:rgba(170,200,255,.12);border-radius:10px;padding:1px 8px;font-size:12px;margin-left:4px}
+.small{font-size:12px;color:var(--dim)}
+/* meniu derulabil la atingere: centrat, dar accesibil când nu încape */
+.screen{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.screen>:first-child{margin-top:auto!important}.screen>:last-child{margin-bottom:auto!important}
+
+/* Starhaven Colony: temă spațială */
+:root{--bg:#05060f;--panel:#0e1226;--panel2:#141a36;--card:#1c2448;--line:rgba(150,180,255,.16);--ink:#eef2ff;--dim:#9aa6cc;--acc:#ffcf6b;--acc2:#7fe0ff}
+#menu{background:radial-gradient(circle at 50% 120%,rgba(181,83,60,.55),rgba(5,6,15,.8) 60%)}
+#menu h1{text-shadow:0 4px 0 #6e2a1c,0 8px 0 rgba(0,0,0,.3),0 0 40px rgba(255,180,110,.45)}
+#menu h1 span{text-shadow:0 4px 0 #1c4a72,0 7px 0 rgba(0,0,0,.3)}
+.sec{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sec .sc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:22px;min-height:64px}
+.sec .sc span{font-size:11px;color:var(--dim)}
+.sec button.sc{border-color:rgba(127,224,255,.45)}
+.sec .sc.done{opacity:.6}.sec .sc.go{border-color:var(--acc)}
+.note.warn{color:#ffb37a}
+#res i{font-style:normal}#res i.lowx{color:#ffb37a}
+.obj button{min-width:38px;padding:6px 8px}
+#banner{bottom:70px}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="scene">
+    <canvas id="sc" aria-label="space colony"></canvas>
+    <div id="hud">
+      <div class="l"><span id="coins">0</span><span id="rate"></span><div id="res"></div><div id="buffs"></div></div>
+      <div><button id="bSet" aria-label="settings">⚙️</button></div>
+    </div>
+    <div id="abils"></div>
+    <div id="banner" class="card"></div>
+    <div id="toasts"></div>
+    <div id="tip"></div>
+  </div>
+  <div id="panel">
+    <div id="tabs"></div>
+    <div id="tools"></div>
+    <div id="list"></div>
+  </div>
+</div>
+<div id="menu" class="screen">
+  <h1 id="mTitle">Starhaven<span>Colony</span></h1>
+  <div class="sub" id="mSub"></div>
+  <div class="mb">
+    <button class="pri" id="bPlay"></button>
+    <button id="bNew"></button>
+    <button id="bMSet"></button>
+    <button id="bLang">🌐</button>
+  </div>
+  <div id="ver"></div>
+</div>
+<div id="modal" class="screen"><div class="box" id="mbox"></div></div>
+<script>
+// ---- kit/i18n.js ----
+// ===== kit comun: texte de interfață comune (RO/EN/RU); jocul adaugă TX cu textele proprii =====
+const LANGS = ['en', 'ro', 'ru'];
+const TXC = {
+  en: {
+    play: 'Play', cont: 'Continue', newGame: 'New game', settings: 'Settings', lang: 'Language', sfx: 'Sound effects', music: 'Music', vol: 'Volume',
+    sci: 'Scientific numbers', motion: 'Animations', exp: 'Export save', imp: 'Import save', impQ: 'Paste a save code:', impBad: 'That save code is not valid.', copied: 'Save code copied',
+    reset: 'Delete progress', resetQ: 'Start over? All progress will be lost.', close: 'Close', cancel: 'Cancel', confirm: 'Confirm', ok: 'OK', on: 'On', off: 'Off', ver: 'Version {0}',
+    d: 'd', h: 'h', m: 'm', s: 's', perSec: '/s', claim: 'Claim', each: 'each', buyX: 'Buy',
+    away: 'Welcome back!', awayT: 'You were away for {0}. Your crew kept working:', awayCap: 'Offline earnings: up to {0} at {1}% speed.',
+    login: 'Daily reward', loginT: 'Day {0}', streak: '{0}-day streak', daily: 'Daily challenges', dailyDone: 'Daily challenge complete!',
+    evEnds: 'ends in', evTrack: 'Festival rewards', evBonus: 'Bonus chest', evNone: 'No festival right now. The next one starts on {0}.', week: 'This week: {0}',
+    ach: 'Trophies', achInfo: '{0}/{1} · +{2}% to everything', achGot: 'Trophy: {0}', skins: 'Styles', inUse: 'in use', use: 'Use', skinGot: 'New style: {0}',
+    stats: 'Statistics', chapter: 'Chapter {0}', objDone: 'Goal complete!', abilReady: 'ready'
+  },
+  ro: {
+    play: 'Joacă', cont: 'Continuă', newGame: 'Joc nou', settings: 'Setări', lang: 'Limba', sfx: 'Efecte sonore', music: 'Muzică', vol: 'Volum',
+    sci: 'Numere științifice', motion: 'Animații', exp: 'Exportă salvarea', imp: 'Importă salvarea', impQ: 'Lipește un cod de salvare:', impBad: 'Codul de salvare nu este valid.', copied: 'Codul de salvare a fost copiat',
+    reset: 'Șterge progresul', resetQ: 'O iei de la capăt? Tot progresul se pierde.', close: 'Închide', cancel: 'Renunță', confirm: 'Confirmă', ok: 'Bine', on: 'Pornit', off: 'Oprit', ver: 'Versiunea {0}',
+    d: 'z', h: 'h', m: 'm', s: 's', perSec: '/s', claim: 'Ia', each: 'fiecare', buyX: 'Cumpără',
+    away: 'Bine ai revenit!', awayT: 'Ai lipsit {0}. Echipajul a muncit în continuare:', awayCap: 'Câștig offline: până la {0}, la {1}% din viteză.',
+    login: 'Recompensa zilei', loginT: 'Ziua {0}', streak: '{0} zile la rând', daily: 'Provocările zilei', dailyDone: 'Provocare zilnică îndeplinită!',
+    evEnds: 'se termină în', evTrack: 'Recompensele festivalului', evBonus: 'Cufăr bonus', evNone: 'Acum nu e niciun festival. Următorul începe pe {0}.', week: 'Săptămâna aceasta: {0}',
+    ach: 'Trofee', achInfo: '{0}/{1} · +{2}% la tot', achGot: 'Trofeu: {0}', skins: 'Stiluri', inUse: 'folosit', use: 'Folosește', skinGot: 'Stil nou: {0}',
+    stats: 'Statistici', chapter: 'Capitolul {0}', objDone: 'Obiectiv îndeplinit!', abilReady: 'gata'
+  },
+  ru: {
+    play: 'Играть', cont: 'Продолжить', newGame: 'Новая игра', settings: 'Настройки', lang: 'Язык', sfx: 'Звуки', music: 'Музыка', vol: 'Громкость',
+    sci: 'Научная запись', motion: 'Анимации', exp: 'Экспорт сохранения', imp: 'Импорт сохранения', impQ: 'Вставьте код сохранения:', impBad: 'Код сохранения неверный.', copied: 'Код сохранения скопирован',
+    reset: 'Удалить прогресс', resetQ: 'Начать заново? Весь прогресс будет потерян.', close: 'Закрыть', cancel: 'Отмена', confirm: 'Подтвердить', ok: 'ОК', on: 'Вкл', off: 'Выкл', ver: 'Версия {0}',
+    d: 'д', h: 'ч', m: 'м', s: 'с', perSec: '/с', claim: 'Забрать', each: 'каждый', buyX: 'Купить',
+    away: 'С возвращением!', awayT: 'Вас не было {0}. Команда продолжала работать:', awayCap: 'Офлайн-доход: до {0}, на {1}% скорости.',
+    login: 'Награда дня', loginT: 'День {0}', streak: '{0} дн. подряд', daily: 'Задания дня', dailyDone: 'Задание дня выполнено!',
+    evEnds: 'закончится через', evTrack: 'Награды праздника', evBonus: 'Бонусный сундук', evNone: 'Сейчас праздника нет. Следующий начнётся {0}.', week: 'На этой неделе: {0}',
+    ach: 'Трофеи', achInfo: '{0}/{1} · +{2}% ко всему', achGot: 'Трофей: {0}', skins: 'Стили', inUse: 'выбран', use: 'Выбрать', skinGot: 'Новый стиль: {0}',
+    stats: 'Статистика', chapter: 'Глава {0}', objDone: 'Цель выполнена!', abilReady: 'готово'
+  }
+};
+
+// ---- data.js ----
+// ===== Starhaven Colony — date de joc (fără DOM) =====
+const VERSION = '1.0';
+const GAME_ID = 'starhaven';
+const SAVE_KEY = 'starhaven-colony-v1';
+
+// 15 module, câte 3 pe fiecare din cele 5 planete.
+// r = credite/s; ore = minereu/s; smelt = [minereu consumat/s, aliaj produs/s]; data = date/s
+const BLD = [
+  { c: 15, r: 0.15 }, { c: 120, r: 1, ore: 0.3 }, { c: 1.1e3, r: 8 },
+  { c: 1.3e4, r: 50, ore: 2 }, { c: 1.5e5, r: 260, smelt: [3, 1] }, { c: 1.8e6, r: 1700 },
+  { c: 2.4e7, r: 1.05e4 }, { c: 3.2e8, r: 5e4, data: 0.00008 }, { c: 4.5e9, r: 4.2e5 },
+  { c: 1e11, r: 2.8e6, ore: 60 }, { c: 2.4e12, r: 1.9e7 }, { c: 6e13, r: 1e8, smelt: [80, 30] },
+  { c: 1.5e15, r: 9e8 }, { c: 4e16, r: 6.4e9, data: 0.0004 }, { c: 1.2e18, r: 4.6e10 }
+];
+const BLD_ICO = ['🔆', '⛏️', '📡', '🧊', '🔥', '🏠', '🌱', '🔬', '🚀', '🌪️', '⚡', '🏭', '💠', '🔭', '🌀'];
+const COST_GROW = 1.15;
+const UP_AT = [10, 25, 50, 100, 150, 200];
+const UP_COST = [10, 60, 600, 2e4, 1e6, 1e8];
+const UP_ALLOY = [0, 0, 150, 2500, 5e4, 1.5e6];
+
+// îmbunătățiri globale. e: all, tap, tapPct, ore, alloy, data, comet, cometFreq, pK (planeta k)
+const GUP = [
+  { id: 'gloves', c: 400, e: 'tap', m: 2, req: s => s.st.taps >= 25 },
+  { id: 'grid', c: 6e3, e: 'all', m: 1.5, req: s => s.st.bought >= 20 },
+  { id: 'servo', c: 6e4, e: 'tapPct', m: 0.01, req: s => s.st.taps >= 200 },
+  { id: 'radar', c: 2.5e5, e: 'comet', m: 2, req: s => s.st.comet >= 3 },
+  { id: 'bits', c: 3e5, e: 'ore', m: 2, req: s => s.own[1] >= 25 },
+  { id: 'crucible', c: 5e6, alloy: 200, e: 'alloy', m: 2, req: s => s.ch >= 1 && s.own[4] >= 5 },
+  { id: 'sync0', c: 2e7, e: 'p0', m: 3, req: s => s.own[0] >= 50 && s.own[1] >= 50 && s.own[2] >= 50 },
+  { id: 'array', c: 8e7, alloy: 1e3, e: 'cometFreq', m: 1.3, req: s => s.st.comet >= 10 },
+  { id: 'nav', c: 2e9, alloy: 4e3, e: 'all', m: 2, req: s => s.ch >= 2 },
+  { id: 'sync1', c: 1e10, alloy: 2e4, e: 'p1', m: 3, req: s => s.own[3] >= 50 && s.own[4] >= 50 && s.own[5] >= 50 },
+  { id: 'cortex', c: 4e10, alloy: 3e4, e: 'data', m: 2, req: s => s.own[7] >= 10 },
+  { id: 'exo', c: 5e10, e: 'tapPct', m: 0.02, req: s => s.st.taps >= 2000 },
+  { id: 'ring', c: 2e12, alloy: 1e5, e: 'all', m: 2, req: s => s.ch >= 3 },
+  { id: 'sync2', c: 1e13, alloy: 3e5, e: 'p2', m: 3, req: s => s.own[6] >= 50 && s.own[7] >= 50 && s.own[8] >= 50 },
+  { id: 'fusion', c: 5e14, alloy: 1e6, e: 'alloy', m: 3, req: s => s.own[11] >= 10 },
+  { id: 'halo', c: 1e18, alloy: 3e6, e: 'all', m: 2.5, req: s => s.ch >= 4 },
+  { id: 'sync3', c: 1e19, alloy: 1e7, e: 'p3', m: 3, req: s => s.own[9] >= 50 && s.own[10] >= 50 && s.own[11] >= 50 },
+  { id: 'sync4', c: 5e21, alloy: 5e7, e: 'p4', m: 3, req: s => s.own[12] >= 50 && s.own[13] >= 50 && s.own[14] >= 50 }
+];
+
+// Laborator (cercetare cu date 💾)
+const RES = [
+  { id: 'drills', c: 5, e: 'ore', m: 2 },
+  { id: 'gloves2', c: 10, e: 'tap', m: 3 },
+  { id: 'bunks', c: 20, e: 'crew' },
+  { id: 'hull', c: 35, e: 'scout' },
+  { id: 'cryo', c: 60, e: 'offEff' },
+  { id: 'smelt', c: 90, e: 'alloy', m: 2 },
+  { id: 'shield', c: 130, e: 'flare' },
+  { id: 'xeno', c: 180, e: 'trade' },
+  { id: 'night', c: 250, e: 'offCap' },
+  { id: 'cap', c: 350, e: 'abil' },
+  { id: 'hangar', c: 500, e: 'patrol' },
+  { id: 'theory', c: 700, e: 'grand' }
+];
+
+// Materie întunecată (prestigiu: nava-colonie)
+const PERK = [
+  { id: 'momentum', c: 1, e: 'all', m: 1.25 },
+  { id: 'hands', c: 2, e: 'tap', m: 3 },
+  { id: 'cache', c: 3, e: 'start' },
+  { id: 'veins', c: 5, e: 'ore', m: 2 },
+  { id: 'lure', c: 8, e: 'comet', m: 2 },
+  { id: 'stasis', c: 12, e: 'offCap' },
+  { id: 'crew', c: 18, e: 'crew' },
+  { id: 'thrift', c: 26, e: 'cost' },
+  { id: 'clock', c: 36, e: 'cd' },
+  { id: 'fleet', c: 50, e: 'scout' },
+  { id: 'legacy', c: 70, e: 'all', m: 1.5 },
+  { id: 'crown', c: 100, e: 'all', m: 2 }
+];
+
+// Echipaj: stații
+const STATIONS = ['mine', 'eng', 'lab', 'hangar'];
+const STATION_ICO = { mine: '⛏️', eng: '🔧', lab: '🔬', hangar: '🛰️' };
+
+// Abilități active
+const ABIL = [
+  { id: 'oc', unlock: 1, dur: 30, cd: 300, ico: '⚡' },   // Supraturație: ×3 producție
+  { id: 'drone', unlock: 2, dur: 20, cd: 240, ico: '🤖' }, // Roi de drone: 6 atingeri/s, atingeri ×5
+  { id: 'warp', unlock: 3, dur: 0, cd: 600, ico: '🌀' }    // Puls warp: 120 s de credite imediat
+];
+
+// Sectoare de explorat: 6 pe planetă; tip + durată de bază (s)
+const SECTOR_T = ['nebula', 'asteroid', 'signal', 'derelict', 'pirates', 'ruins'];
+const SECTORS = [
+  ['asteroid', 'nebula', 'signal', 'derelict', 'asteroid', 'ruins'],
+  ['nebula', 'pirates', 'asteroid', 'signal', 'derelict', 'ruins'],
+  ['signal', 'derelict', 'nebula', 'pirates', 'asteroid', 'ruins'],
+  ['pirates', 'asteroid', 'derelict', 'signal', 'nebula', 'ruins'],
+  ['derelict', 'signal', 'pirates', 'asteroid', 'nebula', 'ruins']
+];
+const SECTOR_DUR = [45, 120, 300, 600, 1200, 2400];
+const SECTOR_ICO = { nebula: '🌫️', asteroid: '☄️', signal: '📶', derelict: '🛸', pirates: '🏴‍☠️', ruins: '🗿' };
+// Patrule repetabile după explorarea tuturor sectoarelor (sau de la planeta 4)
+const PATROL = [{ id: 'short', dur: 600, k: 0.6 }, { id: 'long', dur: 3600, k: 0.5 }, { id: 'deep', dur: 14400, k: 0.45 }];
+
+// Campania: 5 capitole (planete). Obiective: [tip, țintă, extra]
+const CH = [
+  { o: [['own', 10, 0], ['life', 2000], ['up', 1], ['comet', 1], ['rate', 25]], gate: { c: 2.5e4 } },
+  { o: [['own', 10, 3], ['alloy', 300], ['crew', 4], ['scan', 3], ['rate', 1e5]], gate: { c: 3e9, alloy: 3e5 } },
+  { o: [['flare', 2], ['trade', 1], ['own', 25, 6], ['res', 3], ['scan', 9], ['rate', 3e7]], gate: { c: 1e13, alloy: 3e7 } },
+  { o: [['own', 25, 9], ['launch', 1], ['abil', 5], ['scan', 15], ['rate', 1e11]], gate: { c: 2e17, alloy: 1e10 } },
+  { o: [['own', 25, 12], ['patrol', 3], ['launch', 2], ['ach', 20], ['rate', 1e16]], beacon: [1e20, 5e20, 2e21, 1e22], beaconAlloy: [3e8, 1e9, 3e9, 1e10] }
+];
+
+// Festivaluri: pictograme; recompense pe pistă (prag cumulativ)
+const SEASON_ICO = { frost: '❄️', bloom: '🌸', sun: '☀️', harvest: '🎃' };
+const TRACK = [
+  { at: 10, r: ['data', 5] }, { at: 25, r: ['skin', 0] }, { at: 50, r: ['cr', 1800] }, { at: 80, r: ['data', 10] },
+  { at: 120, r: ['relic', 0.05] }, { at: 170, r: ['skin', 1] }, { at: 230, r: ['dm', 3] }, { at: 300, r: ['data', 20] },
+  { at: 400, r: ['relic', 0.1] }, { at: 500, r: ['skin', 2] }
+];
+const BONUS_REW = ['data', 4];
+const WEEKLY = [
+  { id: 'oreRush', e: 'ore', m: 2 },
+  { id: 'cometWeek', e: 'cometFreq', m: 2 },
+  { id: 'scanWeek', e: 'scout', m: 2 },
+  { id: 'tapWeek', e: 'tap', m: 3 }
+];
+
+// Stiluri pentru nava-colonie: implicit + 1 pe capitol + 3 pe festival
+const SKINS = [
+  { id: 'classic', b: '#d8dee9', a: '#ff8c42' },
+  { id: 'cinder', b: '#b5533c', a: '#ffcf6b', ch: 0 },
+  { id: 'glacius', b: '#9fd8ef', a: '#ffffff', ch: 1 },
+  { id: 'verdant', b: '#6fcf7f', a: '#fff3a8', ch: 2 },
+  { id: 'tempest', b: '#8a7fd8', a: '#7fe0ff', ch: 3 },
+  { id: 'halo', b: '#f7e27a', a: '#ff6bd5', ch: 4 },
+  { id: 'frost0', b: '#e9f6ff', a: '#6aa8d8' }, { id: 'frost1', b: '#2e7d4f', a: '#ff4d4d' }, { id: 'frost2', b: '#bfe6ff', a: '#ffffff', glow: 1 },
+  { id: 'bloom0', b: '#ffb7d0', a: '#7a3d5c' }, { id: 'bloom1', b: '#b7e3a0', a: '#ffd1e8' }, { id: 'bloom2', b: '#f5f0ff', a: '#ffb7d0', glow: 1 },
+  { id: 'sun0', b: '#ffd23f', a: '#ee4266' }, { id: 'sun1', b: '#3bceac', a: '#ffd23f' }, { id: 'sun2', b: '#ff9f1c', a: '#ffffff', glow: 1 },
+  { id: 'harvest0', b: '#d9822b', a: '#5c3317' }, { id: 'harvest1', b: '#8c2f39', a: '#f4a259' }, { id: 'harvest2', b: '#f2c14e', a: '#fff1c1', glow: 1 }
+];
+
+// Trofee: [tip, prag]
+const ACH = [
+  ['life', 1e3], ['life', 1e6], ['life', 1e9], ['life', 1e12], ['life', 1e15], ['life', 1e18],
+  ['taps', 100], ['taps', 1000], ['taps', 10000],
+  ['comet', 1], ['comet', 10], ['comet', 50], ['meteor', 20], ['meteor', 200],
+  ['bld', 50], ['bld', 250], ['bld', 750],
+  ['ch', 1], ['ch', 3], ['ch', 5],
+  ['crew', 5], ['crew', 15],
+  ['scan', 6], ['scan', 30], ['patrol', 10],
+  ['res', 1], ['res', 12], ['launch', 1], ['launch', 5],
+  ['flare', 10], ['trade', 10], ['alloyT', 1e6],
+  ['streak', 7], ['track', 10], ['away', 1]
+];
+const ACH_BONUS = 0.03;
+
+// Provocări zilnice și recompensa de login
+const DAILY = [['taps', 300], ['comet', 3], ['scan', 2], ['buy', 40], ['abil', 2], ['earn', 15], ['meteor', 10], ['crew', 1]];
+const DAILY_REW = ['data', 3];
+const LOGIN = [['data', 2], ['cr', 600], ['data', 4], ['alloy', 900], ['data', 6], ['cr', 1800], ['dm', 1]];
+
+const MUSIC = { chords: [[45, 52, 60], [41, 48, 57], [43, 50, 59], [40, 47, 55]], scale: [0, 3, 5, 7, 10, 12, 15], step: 0.3, pad: 'sine', lead: 'sine' };
+
+// ---- i18n.js ----
+// ===== Starhaven Colony — texte RO/EN/RU =====
+const TX = {
+  en: {
+    sub: 'Build a colony across five strange planets. Mine ore, smelt alloy, train a crew, scout unknown sectors and light the Starhaven Beacon.',
+    tabs: { main: 'Modules', ups: 'Upgrades', camp: 'Campaign', crew: 'Crew', fleet: 'Fleet', lab: 'Lab', launch: 'Colony ship', event: 'Events', more: 'More' },
+    cr: 'Credits', ore: 'Ore', alloy: 'Alloy', data: 'Data', dm: 'Dark matter',
+    bld: ['Solar Panel', 'Ore Drill', 'Trade Relay', 'Ice Harvester', 'Alloy Smelter', 'Hab Dome', 'Bio Farm', 'Research Lab', 'Spaceport', 'Gas Siphon', 'Storm Turbine', 'Orbital Forge', 'Quantum Core', 'Star Lens', 'Nexus Gate'],
+    bldX: { ore: '+{0} ore/s', smelt: 'uses {0} ore/s → {1} alloy/s', data: '+{0} data/s' },
+    gup: ['Grip Gloves', 'Power Grid', 'Servo Arms', 'Comet Radar', 'Diamond Bits', 'Hot Crucible', 'Cinder Network', 'Sensor Array', 'Jump Navigation', 'Glacius Network', 'Neural Cortex', 'Exosuit', 'Orbital Ring', 'Verdant Network', 'Fusion Smelting', 'Halo Protocol', 'Tempest Network', 'Nexus Network'],
+    eff: { all: 'All credits ×{0}', tap: 'Taps ×{0}', tapPct: 'Each tap also gives {0}% of credits per second', ore: 'Ore ×{0}', alloy: 'Alloy ×{0}', data: 'Data ×{0}', comet: 'Comet rewards ×{0}', cometFreq: 'Comets appear {0}% more often', p: '{0} modules ×{1}' },
+    upB: '{0}: upgrade', upBd: 'Doubles what every {0} makes', noUps: 'No upgrades yet. Build more modules: upgrades appear at 10, 25, 50, 100, 150 and 200 of each module.',
+    locked: 'Opens on {0}', pl: ['Cinder Moon', 'Glacius', 'Verdant Reach', 'Tempest Giant', 'Halo Nexus'],
+    chN: ['Cinder Moon', 'Glacius', 'Verdant Reach', 'Tempest Giant', 'Halo Nexus'],
+    story: [
+      ['Commander, welcome to Cinder Moon.', 'I am ORRIN, the colony AI. Our ship ran out of fuel, so this rusty moon is home now. Tap the sky to send the work drones, build Solar Panels and finish the goals. Then we build a jump gate to Glacius.'],
+      ['Glacius: ice as far as the eye can see.', 'Engineer Bram here. Ice harvesters give us ore, and the smelters turn ore into alloy. Keep the smelters fed, or they stall. We can also hire crew now, and our scout ship is ready to explore the sectors around the planet.'],
+      ['Verdant Reach is alive.', 'Dr. Sefa, xenobiologist. Plants, sky whales, and solar flares that fry our sensors. Raise the shields or ride the flare out. And watch for the alien traders: they love our alloy.'],
+      ['The Tempest Giant.', 'Pilot Juno speaking. Storms here are larger than Earth. Our old colony ship can be relaunched: it carries everything we learned and returns with dark matter. Every launch makes the next colony stronger.'],
+      ['Halo Nexus, the end of the map.', 'ORRIN again. An ancient beacon sleeps in the center of this ring world. Light it in four stages and every lost ship in the galaxy will find the way to Starhaven.']
+    ],
+    ending: ['🌟 The Starhaven Beacon is lit!', 'Lost ships turn toward your light, one after another. The colony is no longer a shipwreck: it is a home. You can keep growing: every Frontier rank gives ×1.25 to everything.'],
+    frontier: 'Frontier rank: {0}',
+    obj: { own: 'Own {0} × {1}', life: 'Earn {0} credits in total', up: 'Buy {0} upgrade', comet: 'Catch {0} golden comet', rate: 'Reach {0} credits/s', alloy: 'Produce {0} alloy', crew: 'Have {0} crew members', scan: 'Explore {0} sectors', flare: 'Survive {0} solar flares', trade: 'Trade with aliens {0} time', res: 'Finish {0} research projects', launch: 'Colony ship launches: {0}', abil: 'Use abilities {0} times', patrol: 'Complete {0} patrols', ach: 'Earn {0} trophies' },
+    gate: 'Jump gate to {0}', beaconB: 'Starhaven Beacon: stage {0}/4', gateNeed: 'Finish all goals to start building.', gateBtn: 'Build', chRew: 'Reward: new planet, 3 new modules, ×1.25 to everything, a new ship style, 💾 5',
+    newCh: 'New planet: {0}', beaconDone: 'Beacon stage {0} complete!',
+    tut: ['1/4 Tap the sky 10 times to send the work drones', '2/4 Build a Solar Panel in the list below', '3/4 Open the Campaign tab', '4/4 Tap the golden comet!'],
+    crewInfo: 'Every crew member works at a station. New crew members start in Engineering.', hire: 'Hire crew member', crewCap: 'Crew: {0}/{1}', idle: 'Free: {0}',
+    stN: { mine: ['Mining', 'Ore +25% each'], eng: ['Engineering', 'Credits +10% each'], lab: ['Science', 'Data +30% each, plus a little data'], hangar: ['Hangar', 'Fleet missions 8% faster each (max 60%)'] },
+    fleetInfo: 'Send scout ships to unknown sectors. Some sectors hide wrecks, pirates or ancient ruins.', slot: 'Scout ship {0}', idleSlot: 'Waiting for orders. Pick a sector below.',
+    scouting: 'Exploring', back: 'returns in', collect: 'Collect', planet: 'Sectors of {0}', explored: '{0}/6 explored', sendBtn: 'Send', noSlot: 'All ships are busy.',
+    secT: { nebula: 'Nebula', asteroid: 'Asteroid field', signal: 'Strange signal', derelict: 'Derelict ship', pirates: 'Pirates', ruins: 'Ancient ruins', patrol: 'Patrol' },
+    secQ: { derelict: ['A derelict ship! Salvage its alloy or rescue the survivors?', 'Salvage', 'Rescue (+1 crew)'], pirates: ['Pirates block the way! Pay them off or fight with alloy shields?', 'Pay', 'Fight ({0} alloy)'] },
+    found: 'Found', relicT: '+5% to everything forever', crewT: '+1 crew member',
+    patrolInfo: 'Patrols: repeatable missions that keep running while you are away.', patrolN: [['Short patrol', '10 min'], ['Long patrol', '1 h'], ['Deep space run', '4 h']],
+    labInfo: 'Research uses 💾 data. You get data from labs, the Science crew, signals, goals and alien traders.', resN: [['Diamond Drills', 'Ore ×2'], ['Power Gloves', 'Taps ×3'], ['Bunk Modules', '+3 crew slots'], ['Second Scout', '+1 scout ship'], ['Cryo Sleep', 'Offline earnings at 75% speed'], ['Plasma Smelting', 'Alloy ×2'], ['Flare Shields', 'Solar flares cost only 25% instead of 50%'], ['Xeno Linguistics', 'Better alien trades (×1.5)'], ['Night Shift', '+4 h offline time'], ['Capacitors', 'Abilities last 50% longer'], ['Long Range Hangar', 'Unlocks patrols early'], ['Unified Theory', '+5% to everything for each research project']], resDone: 'Research complete',
+    dmHave: 'Dark matter: {0} · bonus +{1}%', launchInfo: 'Launch the colony ship: modules, upgrades, credits, ore and alloy reset. Planets, crew, research, explored sectors and trophies stay. Every dark matter gives +4% to everything forever, and you can spend it on perks.',
+    launchNo: 'You need at least {0} credits earned since the last launch.', launchNext: 'Next dark matter at: ', launchBtn: 'Launch (+{0} 🌌)', launchQ: 'Launch the colony ship for {0} dark matter? Modules and upgrades will reset.', perks: 'Dark matter perks',
+    perkN: [['Momentum', 'All credits ×1.25'], ['Strong Hands', 'Taps ×3'], ['Supply Cache', 'Start each launch with 100K credits and 1K alloy'], ['Rich Veins', 'Ore ×2'], ['Comet Lure', 'Comet rewards ×2'], ['Stasis Pods', '+4 h offline time'], ['Veteran Crew', '+3 crew slots'], ['Thrift', 'Everything costs 10% less'], ['Clockwork', 'Ability cooldowns −25%'], ['Fleet Admiral', '+1 scout ship, patrols +25%'], ['Legacy', 'All credits ×1.5'], ['Crown of Stars', 'All credits ×2']],
+    flare: ['☀️ Solar flare!', 'Raise the shields with alloy, or ride it out: production halves for 40 s, but sensors collect more data.', 'Shields ({0} 🔩) +2 💾', 'Ride it out +3 💾'],
+    trader: '👽 Alien trader', traderInfo: 'leaves in', trade: 'Trade', traded: 'Done', shower: '☄️ Meteor shower! Tap the meteors for ore.',
+    cometR: { cr: '+{0} credits', boost: 'Production ×3 for 20 s!', data: '+{0} data', alloy: '+{0} alloy', taps: 'Taps ×7 for 25 s!' },
+    abil: [['Overclock', 'Production ×3 for 30 s'], ['Drone Swarm', 'Taps ×5 and 6 automatic taps per second for 20 s'], ['Warp Pulse', 'Get 2 minutes of credits right now']],
+    sea: { frost: ['Winter Solstice Lights', 'Snow crystals', 'Snow crystals drift past the colony until January 15. Tap them, explore sectors and finish daily challenges for festival rewards.'], bloom: ['Spring Spore Bloom', 'Spores', 'Glowing spores float through space until April 30. Collect them for spring rewards.'], sun: ['Summer Sun Regatta', 'Sun sails', 'Solar sail boats race until July 31. Collect sun sails for summer rewards.'], harvest: ['Harvest Moon Lanterns', 'Lanterns', 'Lantern drones glow until November 5. Collect lanterns for autumn rewards.'] },
+    weekN: { oreRush: 'Ore rush: ore ×2', cometWeek: 'Comet week: twice as many comets', scanWeek: 'Explorer week: fleet missions twice as fast', tapWeek: 'Tap week: taps ×3' },
+    dch: { taps: 'Tap {0} times', comet: 'Catch {0} comets', scan: 'Explore {0} sectors', buy: 'Build {0} modules', abil: 'Use {0} abilities', earn: 'Earn {0} credits', meteor: 'Catch {0} meteors', crew: 'Hire {0} crew member' },
+    achN: ['First Credits', 'Millionaire', 'Billionaire', 'Trillionaire', 'Star Banker', 'Galactic Fortune', 'Busy Fingers', 'Drone Master', 'Tap Legend', 'Comet Spotter', 'Comet Hunter', 'Comet Legend', 'Rock Catcher', 'Meteor Magnet', 'Small Base', 'Big Colony', 'Megacity', 'Off the Moon', 'Halfway There', 'Beacon Keeper', 'Full Crew', 'Big Family', 'Explorer', 'Cartographer', 'Patrol Captain', 'First Discovery', 'Grand Theory', 'Liftoff', 'Fleet Veteran', 'Sun Survivor', 'Friendly Aliens', 'Alloy Tycoon', 'Loyal Commander', 'Festival Star', 'Sleeping Colony'],
+    achD: { life: 'Earn {0} credits in total', taps: 'Tap {0} times', comet: 'Catch {0} comets', meteor: 'Catch {0} meteors', bld: 'Own {0} modules at once', ch: 'Complete {0} chapters', crew: 'Have {0} crew members', scan: 'Explore {0} sectors', patrol: 'Complete {0} patrols', res: 'Finish {0} research projects', launch: 'Launch the colony ship {0} times', flare: 'Survive {0} solar flares', trade: 'Trade {0} times', alloyT: 'Produce {0} alloy', streak: 'Log in {0} days in a row', track: 'Claim {0} festival rewards', away: 'Come back after time away' },
+    skinN: ['Pioneer White', 'Cinder Red', 'Glacier Blue', 'Verdant Green', 'Tempest Violet', 'Halo Gold', 'Snowfield', 'Evergreen', 'Aurora Ice', 'Cherry Bloom', 'Fresh Spore', 'Pearl Blossom', 'Sunflare', 'Lagoon', 'Solar Sail', 'Pumpkin', 'Harvest Wine', 'Moon Lantern'],
+    st: { life: 'Credits earned', best: 'Best production', taps: 'Taps', comet: 'Comets caught', meteor: 'Meteors caught', scan: 'Sectors explored', patrol: 'Patrols', launch: 'Launches', alloyT: 'Alloy produced', play: 'Play time' },
+    smeltLow: 'Smelters short of ore: {0}%', perSec: '/s', away2: 'Offline'
+  },
+  ro: {
+    sub: 'Construiește o colonie pe cinci planete ciudate. Extrage minereu, topește aliaj, formează un echipaj, explorează sectoare necunoscute și aprinde Farul Starhaven.',
+    tabs: { main: 'Module', ups: 'Îmbunătățiri', camp: 'Campanie', crew: 'Echipaj', fleet: 'Flotă', lab: 'Laborator', launch: 'Nava-colonie', event: 'Evenimente', more: 'Mai mult' },
+    cr: 'Credite', ore: 'Minereu', alloy: 'Aliaj', data: 'Date', dm: 'Materie întunecată',
+    bld: ['Panou solar', 'Burghiu de minereu', 'Releu comercial', 'Colector de gheață', 'Topitorie de aliaj', 'Dom locuibil', 'Fermă bio', 'Laborator de cercetare', 'Port spațial', 'Sifon de gaz', 'Turbină de furtună', 'Forjă orbitală', 'Nucleu cuantic', 'Lentilă stelară', 'Poarta Nexus'],
+    bldX: { ore: '+{0} minereu/s', smelt: 'folosește {0} minereu/s → {1} aliaj/s', data: '+{0} date/s' },
+    gup: ['Mănuși aderente', 'Rețea electrică', 'Brațe servo', 'Radar de comete', 'Vârfuri de diamant', 'Creuzet încins', 'Rețeaua Cinder', 'Rețea de senzori', 'Navigație prin salt', 'Rețeaua Glacius', 'Cortex neural', 'Exocostum', 'Inel orbital', 'Rețeaua Verdant', 'Topire prin fuziune', 'Protocolul Halo', 'Rețeaua Tempest', 'Rețeaua Nexus'],
+    eff: { all: 'Toate creditele ×{0}', tap: 'Atingeri ×{0}', tapPct: 'Fiecare atingere dă și {0}% din creditele pe secundă', ore: 'Minereu ×{0}', alloy: 'Aliaj ×{0}', data: 'Date ×{0}', comet: 'Recompensele cometelor ×{0}', cometFreq: 'Cometele apar cu {0}% mai des', p: 'Modulele de pe {0} ×{1}' },
+    upB: '{0}: îmbunătățire', upBd: 'Dublează ce produce fiecare {0}', noUps: 'Încă nu ai îmbunătățiri. Construiește mai multe module: îmbunătățirile apar la 10, 25, 50, 100, 150 și 200 din fiecare modul.',
+    locked: 'Se deschide pe {0}', pl: ['Luna Cinder', 'Glacius', 'Verdant Reach', 'Gigantul Tempest', 'Halo Nexus'],
+    chN: ['Luna Cinder', 'Glacius', 'Verdant Reach', 'Gigantul Tempest', 'Halo Nexus'],
+    story: [
+      ['Comandante, bun venit pe Luna Cinder.', 'Sunt ORRIN, inteligența coloniei. Nava noastră a rămas fără combustibil, așa că luna asta ruginită e acum casa noastră. Atinge cerul ca să trimiți dronele la muncă, construiește Panouri solare și termină obiectivele. Apoi construim o poartă de salt spre Glacius.'],
+      ['Glacius: gheață cât vezi cu ochii.', 'Aici inginerul Bram. Colectoarele de gheață ne dau minereu, iar topitoriile transformă minereul în aliaj. Ține topitoriile hrănite, altfel se opresc. Acum putem angaja echipaj, iar nava de cercetare e gata să exploreze sectoarele din jurul planetei.'],
+      ['Verdant Reach e vie.', 'Dr. Sefa, xenobiolog. Plante, balene de cer și erupții solare care ne ard senzorii. Ridică scuturile sau las-o să treacă. Și fii atent la negustorii extratereștri: le place aliajul nostru.'],
+      ['Gigantul Tempest.', 'Vorbește pilotul Juno. Furtunile de aici sunt mai mari decât Pământul. Vechea noastră navă-colonie poate fi relansată: duce cu ea tot ce am învățat și se întoarce cu materie întunecată. Fiecare lansare face următoarea colonie mai puternică.'],
+      ['Halo Nexus, capătul hărții.', 'Din nou ORRIN. În centrul acestei lumi-inel doarme un far străvechi. Aprinde-l în patru etape și fiecare navă rătăcită din galaxie va găsi drumul spre Starhaven.']
+    ],
+    ending: ['🌟 Farul Starhaven e aprins!', 'Navele rătăcite se întorc spre lumina ta, una după alta. Colonia nu mai e o epavă: e o casă. Poți crește mai departe: fiecare rang de Frontieră dă ×1,25 la tot.'],
+    frontier: 'Rang de Frontieră: {0}',
+    obj: { own: 'Deține {0} × {1}', life: 'Câștigă {0} credite în total', up: 'Cumpără {0} îmbunătățire', comet: 'Prinde {0} cometă aurie', rate: 'Ajungi la {0} credite/s', alloy: 'Produ {0} aliaj', crew: 'Ai {0} membri în echipaj', scan: 'Explorează {0} sectoare', flare: 'Treci prin {0} erupții solare', trade: 'Fă schimb cu extratereștrii de {0} dată', res: 'Termină {0} cercetări', launch: 'Lansări ale navei-colonie: {0}', abil: 'Folosește abilități de {0} ori', patrol: 'Termină {0} patrule', ach: 'Câștigă {0} trofee' },
+    gate: 'Poartă de salt spre {0}', beaconB: 'Farul Starhaven: etapa {0}/4', gateNeed: 'Termină toate obiectivele ca să începi construcția.', gateBtn: 'Construiește', chRew: 'Recompensă: planetă nouă, 3 module noi, ×1,25 la tot, un stil nou de navă, 💾 5',
+    newCh: 'Planetă nouă: {0}', beaconDone: 'Etapa {0} a farului e gata!',
+    tut: ['1/4 Atinge cerul de 10 ori ca să trimiți dronele la muncă', '2/4 Construiește un Panou solar din lista de jos', '3/4 Deschide fila Campanie', '4/4 Atinge cometa aurie!'],
+    crewInfo: 'Fiecare membru al echipajului lucrează la o stație. Membrii noi încep la Inginerie.', hire: 'Angajează un membru', crewCap: 'Echipaj: {0}/{1}', idle: 'Liberi: {0}',
+    stN: { mine: ['Minerit', 'Minereu +25% fiecare'], eng: ['Inginerie', 'Credite +10% fiecare'], lab: ['Știință', 'Date +30% fiecare, plus puține date'], hangar: ['Hangar', 'Misiunile flotei cu 8% mai rapide fiecare (max 60%)'] },
+    fleetInfo: 'Trimite nave de cercetare în sectoare necunoscute. Unele ascund epave, pirați sau ruine străvechi.', slot: 'Nava de cercetare {0}', idleSlot: 'Așteaptă ordine. Alege un sector mai jos.',
+    scouting: 'Explorează', back: 'se întoarce în', collect: 'Ia', planet: 'Sectoarele de pe {0}', explored: '{0}/6 explorate', sendBtn: 'Trimite', noSlot: 'Toate navele sunt ocupate.',
+    secT: { nebula: 'Nebuloasă', asteroid: 'Câmp de asteroizi', signal: 'Semnal ciudat', derelict: 'Navă abandonată', pirates: 'Pirați', ruins: 'Ruine străvechi', patrol: 'Patrulă' },
+    secQ: { derelict: ['O navă abandonată! Îi recuperezi aliajul sau salvezi supraviețuitorii?', 'Recuperează', 'Salvează (+1 echipaj)'], pirates: ['Pirații blochează drumul! Îi plătești sau lupți cu scuturi de aliaj?', 'Plătește', 'Luptă ({0} aliaj)'] },
+    found: 'Găsit', relicT: '+5% la tot, pentru totdeauna', crewT: '+1 membru în echipaj',
+    patrolInfo: 'Patrule: misiuni repetabile care merg și cât lipsești.', patrolN: [['Patrulă scurtă', '10 min'], ['Patrulă lungă', '1 h'], ['Cursă în spațiul adânc', '4 h']],
+    labInfo: 'Cercetarea folosește 💾 date. Primești date de la laboratoare, echipajul de la Știință, semnale, obiective și negustorii extratereștri.', resN: [['Burghie de diamant', 'Minereu ×2'], ['Mănuși de forță', 'Atingeri ×3'], ['Module cu paturi', '+3 locuri în echipaj'], ['A doua navă', '+1 navă de cercetare'], ['Somn criogenic', 'Câștig offline la 75% din viteză'], ['Topire cu plasmă', 'Aliaj ×2'], ['Scuturi solare', 'Erupțiile solare costă doar 25% în loc de 50%'], ['Xenolingvistică', 'Schimburi mai bune cu extratereștrii (×1,5)'], ['Tura de noapte', '+4 h de timp offline'], ['Condensatoare', 'Abilitățile țin cu 50% mai mult'], ['Hangar cu rază lungă', 'Deblochează patrulele mai devreme'], ['Teoria unificată', '+5% la tot pentru fiecare cercetare']], resDone: 'Cercetare terminată',
+    dmHave: 'Materie întunecată: {0} · bonus +{1}%', launchInfo: 'Lansează nava-colonie: modulele, îmbunătățirile, creditele, minereul și aliajul o iau de la zero. Planetele, echipajul, cercetările, sectoarele explorate și trofeele rămân. Fiecare unitate de materie întunecată dă +4% la tot, pentru totdeauna, și o poți cheltui pe avantaje.',
+    launchNo: 'Ai nevoie de cel puțin {0} credite câștigate de la ultima lansare.', launchNext: 'Următoarea materie întunecată la: ', launchBtn: 'Lansează (+{0} 🌌)', launchQ: 'Lansezi nava-colonie pentru {0} materie întunecată? Modulele și îmbunătățirile o iau de la zero.', perks: 'Avantaje din materie întunecată',
+    perkN: [['Avânt', 'Toate creditele ×1,25'], ['Mâini puternice', 'Atingeri ×3'], ['Depozit de rezervă', 'Fiecare lansare începe cu 100K credite și 1K aliaj'], ['Filoane bogate', 'Minereu ×2'], ['Momeală de comete', 'Recompensele cometelor ×2'], ['Capsule de stază', '+4 h de timp offline'], ['Echipaj veteran', '+3 locuri în echipaj'], ['Chibzuință', 'Totul costă cu 10% mai puțin'], ['Mecanism de ceas', 'Reîncărcarea abilităților −25%'], ['Amiral de flotă', '+1 navă de cercetare, patrule +25%'], ['Moștenire', 'Toate creditele ×1,5'], ['Coroana stelelor', 'Toate creditele ×2']],
+    flare: ['☀️ Erupție solară!', 'Ridică scuturile cu aliaj sau las-o să treacă: producția scade la jumătate 40 s, dar senzorii strâng mai multe date.', 'Scuturi ({0} 🔩) +2 💾', 'Las-o să treacă +3 💾'],
+    trader: '👽 Negustor extraterestru', traderInfo: 'pleacă în', trade: 'Schimbă', traded: 'Gata', shower: '☄️ Ploaie de meteoriți! Atinge meteoriții pentru minereu.',
+    cometR: { cr: '+{0} credite', boost: 'Producție ×3 timp de 20 s!', data: '+{0} date', alloy: '+{0} aliaj', taps: 'Atingeri ×7 timp de 25 s!' },
+    abil: [['Supraturație', 'Producție ×3 timp de 30 s'], ['Roi de drone', 'Atingeri ×5 și 6 atingeri automate pe secundă, 20 s'], ['Puls warp', 'Primești acum creditele a 2 minute']],
+    sea: { frost: ['Luminile Solstițiului de Iarnă', 'Cristale de zăpadă', 'Cristale de zăpadă plutesc pe lângă colonie până pe 15 ianuarie. Atinge-le, explorează sectoare și termină provocările zilei pentru recompensele festivalului.'], bloom: ['Înflorirea Sporilor', 'Spori', 'Spori luminoși plutesc prin spațiu până pe 30 aprilie. Strânge-i pentru recompensele de primăvară.'], sun: ['Regata Soarelui', 'Vele solare', 'Bărci cu vele solare se întrec până pe 31 iulie. Strânge vele solare pentru recompensele de vară.'], harvest: ['Felinarele Lunii Recoltei', 'Felinare', 'Drone cu felinare strălucesc până pe 5 noiembrie. Strânge felinare pentru recompensele de toamnă.'] },
+    weekN: { oreRush: 'Goana după minereu: minereu ×2', cometWeek: 'Săptămâna cometelor: de două ori mai multe comete', scanWeek: 'Săptămâna exploratorilor: misiunile flotei de două ori mai rapide', tapWeek: 'Săptămâna atingerilor: atingeri ×3' },
+    dch: { taps: 'Atinge de {0} ori', comet: 'Prinde {0} comete', scan: 'Explorează {0} sectoare', buy: 'Construiește {0} module', abil: 'Folosește {0} abilități', earn: 'Câștigă {0} credite', meteor: 'Prinde {0} meteoriți', crew: 'Angajează {0} membru' },
+    achN: ['Primele credite', 'Milionar', 'Miliardar', 'Trilionar', 'Bancher stelar', 'Avere galactică', 'Degete harnice', 'Stăpânul dronelor', 'Legenda atingerilor', 'Observator de comete', 'Vânător de comete', 'Legenda cometelor', 'Prinzător de pietre', 'Magnet de meteoriți', 'Bază mică', 'Colonie mare', 'Megaoraș', 'Plecat de pe lună', 'La jumătatea drumului', 'Paznicul farului', 'Echipaj complet', 'Familie mare', 'Explorator', 'Cartograf', 'Căpitan de patrulă', 'Prima descoperire', 'Marea teorie', 'Decolare', 'Veteran al flotei', 'Supraviețuitor solar', 'Extratereștri prietenoși', 'Magnat al aliajului', 'Comandant fidel', 'Steaua festivalului', 'Colonia adormită'],
+    achD: { life: 'Câștigă {0} credite în total', taps: 'Atinge de {0} ori', comet: 'Prinde {0} comete', meteor: 'Prinde {0} meteoriți', bld: 'Deține {0} module deodată', ch: 'Termină {0} capitole', crew: 'Ai {0} membri în echipaj', scan: 'Explorează {0} sectoare', patrol: 'Termină {0} patrule', res: 'Termină {0} cercetări', launch: 'Lansează nava-colonie de {0} ori', flare: 'Treci prin {0} erupții solare', trade: 'Fă {0} schimburi', alloyT: 'Produ {0} aliaj', streak: 'Intră în joc {0} zile la rând', track: 'Ia {0} recompense de festival', away: 'Revino după o pauză' },
+    skinN: ['Alb de pionier', 'Roșu Cinder', 'Albastru de ghețar', 'Verde Verdant', 'Violet Tempest', 'Auriu Halo', 'Câmp de zăpadă', 'Brad', 'Gheață de auroră', 'Floare de cireș', 'Spor proaspăt', 'Floare de perlă', 'Flacără solară', 'Lagună', 'Velă solară', 'Dovleac', 'Vin de toamnă', 'Felinar de lună'],
+    st: { life: 'Credite câștigate', best: 'Cea mai bună producție', taps: 'Atingeri', comet: 'Comete prinse', meteor: 'Meteoriți prinși', scan: 'Sectoare explorate', patrol: 'Patrule', launch: 'Lansări', alloyT: 'Aliaj produs', play: 'Timp de joc' },
+    smeltLow: 'Topitoriile duc lipsă de minereu: {0}%', perSec: '/s', away2: 'Offline'
+  },
+  ru: {
+    sub: 'Постройте колонию на пяти странных планетах. Добывайте руду, плавьте сплав, собирайте экипаж, исследуйте неизвестные секторы и зажгите Маяк Стархейвен.',
+    tabs: { main: 'Модули', ups: 'Улучшения', camp: 'Кампания', crew: 'Экипаж', fleet: 'Флот', lab: 'Лаборатория', launch: 'Корабль-колония', event: 'События', more: 'Ещё' },
+    cr: 'Кредиты', ore: 'Руда', alloy: 'Сплав', data: 'Данные', dm: 'Тёмная материя',
+    bld: ['Солнечная панель', 'Рудный бур', 'Торговое реле', 'Сборщик льда', 'Плавильня сплава', 'Жилой купол', 'Биоферма', 'Исследовательская лаборатория', 'Космопорт', 'Газовый сифон', 'Штормовая турбина', 'Орбитальная кузня', 'Квантовое ядро', 'Звёздная линза', 'Врата Нексуса'],
+    bldX: { ore: '+{0} руды/с', smelt: 'берёт {0} руды/с → {1} сплава/с', data: '+{0} данных/с' },
+    gup: ['Цепкие перчатки', 'Энергосеть', 'Сервоприводы', 'Кометный радар', 'Алмазные коронки', 'Раскалённый тигель', 'Сеть Синдера', 'Сенсорная решётка', 'Прыжковая навигация', 'Сеть Гласиуса', 'Нейрокортекс', 'Экзокостюм', 'Орбитальное кольцо', 'Сеть Вердант', 'Термоядерная плавка', 'Протокол Гало', 'Сеть Темпеста', 'Сеть Нексуса'],
+    eff: { all: 'Все кредиты ×{0}', tap: 'Касания ×{0}', tapPct: 'Каждое касание даёт ещё {0}% кредитов в секунду', ore: 'Руда ×{0}', alloy: 'Сплав ×{0}', data: 'Данные ×{0}', comet: 'Награды комет ×{0}', cometFreq: 'Кометы появляются на {0}% чаще', p: 'Модули на {0} ×{1}' },
+    upB: '{0}: улучшение', upBd: 'Удваивает выработку каждого модуля «{0}»', noUps: 'Улучшений пока нет. Стройте больше модулей: улучшения появляются на 10, 25, 50, 100, 150 и 200 штуках.',
+    locked: 'Откроется на {0}', pl: ['Луна Синдер', 'Гласиус', 'Вердант', 'Гигант Темпест', 'Гало Нексус'],
+    chN: ['Луна Синдер', 'Гласиус', 'Вердант', 'Гигант Темпест', 'Гало Нексус'],
+    story: [
+      ['Командир, добро пожаловать на Луну Синдер.', 'Я ОРРИН, ИИ колонии. У нашего корабля кончилось топливо, так что эта ржавая луна теперь наш дом. Касайтесь неба, чтобы отправлять дронов на работу, стройте Солнечные панели и выполняйте цели. Потом построим прыжковые врата на Гласиус.'],
+      ['Гласиус: лёд до горизонта.', 'Инженер Брам на связи. Сборщики льда дают руду, а плавильни превращают её в сплав. Следите, чтобы плавильням хватало руды, иначе они встанут. Теперь можно нанимать экипаж, а разведчик готов исследовать секторы вокруг планеты.'],
+      ['Вердант живой.', 'Доктор Сефа, ксенобиолог. Растения, небесные киты и солнечные вспышки, которые жгут наши датчики. Поднимите щиты или переждите вспышку. И следите за инопланетными торговцами: они любят наш сплав.'],
+      ['Гигант Темпест.', 'Говорит пилот Джуно. Бури здесь больше Земли. Наш старый корабль-колонию можно запустить снова: он увезёт всё, чему мы научились, и вернётся с тёмной материей. Каждый запуск делает следующую колонию сильнее.'],
+      ['Гало Нексус, край карты.', 'Снова ОРРИН. В центре этого мира-кольца спит древний маяк. Зажгите его в четыре этапа, и каждый потерянный корабль в галактике найдёт дорогу к Стархейвену.']
+    ],
+    ending: ['🌟 Маяк Стархейвен зажжён!', 'Потерянные корабли один за другим поворачивают к вашему свету. Колония больше не обломок крушения: это дом. Можно расти дальше: каждый ранг Фронтира даёт ×1,25 ко всему.'],
+    frontier: 'Ранг Фронтира: {0}',
+    obj: { own: 'Иметь {0} × {1}', life: 'Заработать всего {0} кредитов', up: 'Купить {0} улучшение', comet: 'Поймать {0} золотую комету', rate: 'Достичь {0} кредитов/с', alloy: 'Произвести {0} сплава', crew: 'Иметь {0} членов экипажа', scan: 'Исследовать {0} секторов', flare: 'Пережить {0} солнечные вспышки', trade: 'Поторговать с пришельцами {0} раз', res: 'Завершить {0} исследования', launch: 'Запусков корабля-колонии: {0}', abil: 'Использовать способности {0} раз', patrol: 'Завершить {0} патрулей', ach: 'Получить {0} трофеев' },
+    gate: 'Прыжковые врата на {0}', beaconB: 'Маяк Стархейвен: этап {0}/4', gateNeed: 'Выполните все цели, чтобы начать стройку.', gateBtn: 'Построить', chRew: 'Награда: новая планета, 3 новых модуля, ×1,25 ко всему, новый стиль корабля, 💾 5',
+    newCh: 'Новая планета: {0}', beaconDone: 'Этап маяка {0} готов!',
+    tut: ['1/4 Коснитесь неба 10 раз, чтобы отправить дронов на работу', '2/4 Постройте Солнечную панель в списке ниже', '3/4 Откройте вкладку «Кампания»', '4/4 Коснитесь золотой кометы!'],
+    crewInfo: 'Каждый член экипажа работает на станции. Новички начинают в Инженерной.', hire: 'Нанять члена экипажа', crewCap: 'Экипаж: {0}/{1}', idle: 'Свободны: {0}',
+    stN: { mine: ['Добыча', 'Руда +25% за каждого'], eng: ['Инженерная', 'Кредиты +10% за каждого'], lab: ['Наука', 'Данные +30% за каждого и немного данных'], hangar: ['Ангар', 'Миссии флота быстрее на 8% за каждого (макс. 60%)'] },
+    fleetInfo: 'Отправляйте разведчиков в неизвестные секторы. В некоторых прячутся обломки, пираты или древние руины.', slot: 'Разведчик {0}', idleSlot: 'Ждёт приказа. Выберите сектор ниже.',
+    scouting: 'Исследует', back: 'вернётся через', collect: 'Забрать', planet: 'Секторы: {0}', explored: 'исследовано {0}/6', sendBtn: 'Отправить', noSlot: 'Все корабли заняты.',
+    secT: { nebula: 'Туманность', asteroid: 'Поле астероидов', signal: 'Странный сигнал', derelict: 'Брошенный корабль', pirates: 'Пираты', ruins: 'Древние руины', patrol: 'Патруль' },
+    secQ: { derelict: ['Брошенный корабль! Разобрать его на сплав или спасти выживших?', 'Разобрать', 'Спасти (+1 экипаж)'], pirates: ['Пираты перекрыли путь! Откупиться или драться со щитами из сплава?', 'Заплатить', 'Драться ({0} сплава)'] },
+    found: 'Найдено', relicT: '+5% ко всему навсегда', crewT: '+1 член экипажа',
+    patrolInfo: 'Патрули: повторяемые миссии, которые идут и пока вас нет.', patrolN: [['Короткий патруль', '10 мин'], ['Долгий патруль', '1 ч'], ['Рейс в глубокий космос', '4 ч']],
+    labInfo: 'Исследования стоят 💾 данных. Данные дают лаборатории, научный экипаж, сигналы, цели и инопланетные торговцы.', resN: [['Алмазные буры', 'Руда ×2'], ['Силовые перчатки', 'Касания ×3'], ['Спальные модули', '+3 места в экипаже'], ['Второй разведчик', '+1 разведчик'], ['Криосон', 'Офлайн-доход на 75% скорости'], ['Плазменная плавка', 'Сплав ×2'], ['Солнечные щиты', 'Вспышки отнимают 25% вместо 50%'], ['Ксенолингвистика', 'Выгоднее торговля с пришельцами (×1,5)'], ['Ночная смена', '+4 ч офлайн'], ['Конденсаторы', 'Способности длятся на 50% дольше'], ['Дальний ангар', 'Патрули открываются раньше'], ['Единая теория', '+5% ко всему за каждое исследование']], resDone: 'Исследование завершено',
+    dmHave: 'Тёмная материя: {0} · бонус +{1}%', launchInfo: 'Запуск корабля-колонии: модули, улучшения, кредиты, руда и сплав обнуляются. Планеты, экипаж, исследования, исследованные секторы и трофеи остаются. Каждая единица тёмной материи даёт +4% ко всему навсегда, а ещё её можно тратить на перки.',
+    launchNo: 'Нужно заработать хотя бы {0} кредитов с последнего запуска.', launchNext: 'Следующая тёмная материя на: ', launchBtn: 'Запуск (+{0} 🌌)', launchQ: 'Запустить корабль-колонию за {0} тёмной материи? Модули и улучшения обнулятся.', perks: 'Перки тёмной материи',
+    perkN: [['Импульс', 'Все кредиты ×1,25'], ['Сильные руки', 'Касания ×3'], ['Запасной склад', 'Каждый запуск начинается со 100K кредитов и 1K сплава'], ['Богатые жилы', 'Руда ×2'], ['Приманка комет', 'Награды комет ×2'], ['Стазис-капсулы', '+4 ч офлайн'], ['Опытный экипаж', '+3 места в экипаже'], ['Бережливость', 'Всё дешевле на 10%'], ['Часовой механизм', 'Перезарядка способностей −25%'], ['Адмирал флота', '+1 разведчик, патрули +25%'], ['Наследие', 'Все кредиты ×1,5'], ['Звёздная корона', 'Все кредиты ×2']],
+    flare: ['☀️ Солнечная вспышка!', 'Поднимите щиты за сплав или переждите: выработка падает вдвое на 40 с, зато датчики соберут больше данных.', 'Щиты ({0} 🔩) +2 💾', 'Переждать +3 💾'],
+    trader: '👽 Инопланетный торговец', traderInfo: 'улетит через', trade: 'Обменять', traded: 'Готово', shower: '☄️ Метеоритный дождь! Касайтесь метеоритов ради руды.',
+    cometR: { cr: '+{0} кредитов', boost: 'Выработка ×3 на 20 с!', data: '+{0} данных', alloy: '+{0} сплава', taps: 'Касания ×7 на 25 с!' },
+    abil: [['Разгон', 'Выработка ×3 на 30 с'], ['Рой дронов', 'Касания ×5 и 6 автокасаний в секунду на 20 с'], ['Варп-импульс', 'Сразу получить кредиты за 2 минуты']],
+    sea: { frost: ['Огни зимнего солнцестояния', 'Снежные кристаллы', 'Снежные кристаллы проплывают мимо колонии до 15 января. Касайтесь их, исследуйте секторы и выполняйте задания дня ради наград праздника.'], bloom: ['Весеннее цветение спор', 'Споры', 'Светящиеся споры плывут в космосе до 30 апреля. Собирайте их ради весенних наград.'], sun: ['Летняя солнечная регата', 'Солнечные паруса', 'Лодки под солнечными парусами гоняются до 31 июля. Собирайте паруса ради летних наград.'], harvest: ['Фонари урожайной луны', 'Фонари', 'Дроны с фонарями светятся до 5 ноября. Собирайте фонари ради осенних наград.'] },
+    weekN: { oreRush: 'Рудная лихорадка: руда ×2', cometWeek: 'Неделя комет: вдвое больше комет', scanWeek: 'Неделя исследователя: миссии флота вдвое быстрее', tapWeek: 'Неделя касаний: касания ×3' },
+    dch: { taps: 'Коснуться {0} раз', comet: 'Поймать {0} кометы', scan: 'Исследовать {0} сектора', buy: 'Построить {0} модулей', abil: 'Использовать {0} способности', earn: 'Заработать {0} кредитов', meteor: 'Поймать {0} метеоритов', crew: 'Нанять {0} члена экипажа' },
+    achN: ['Первые кредиты', 'Миллионер', 'Миллиардер', 'Триллионер', 'Звёздный банкир', 'Галактическое состояние', 'Ловкие пальцы', 'Повелитель дронов', 'Легенда касаний', 'Наблюдатель комет', 'Охотник за кометами', 'Легенда комет', 'Ловец камней', 'Магнит метеоритов', 'Маленькая база', 'Большая колония', 'Мегаполис', 'Прочь с луны', 'Полпути', 'Хранитель маяка', 'Полный экипаж', 'Большая семья', 'Исследователь', 'Картограф', 'Капитан патруля', 'Первое открытие', 'Великая теория', 'Взлёт', 'Ветеран флота', 'Переживший вспышки', 'Дружные пришельцы', 'Магнат сплава', 'Верный командир', 'Звезда праздника', 'Спящая колония'],
+    achD: { life: 'Заработать всего {0} кредитов', taps: 'Коснуться {0} раз', comet: 'Поймать {0} комет', meteor: 'Поймать {0} метеоритов', bld: 'Иметь {0} модулей одновременно', ch: 'Пройти {0} глав', crew: 'Иметь {0} членов экипажа', scan: 'Исследовать {0} секторов', patrol: 'Завершить {0} патрулей', res: 'Завершить {0} исследований', launch: 'Запусков корабля-колонии: {0}', flare: 'Пережить {0} вспышек', trade: 'Поторговать {0} раз', alloyT: 'Произвести {0} сплава', streak: 'Заходить {0} дней подряд', track: 'Забрать {0} наград праздника', away: 'Вернуться после перерыва' },
+    skinN: ['Белый пионер', 'Красный Синдер', 'Ледниковый синий', 'Зелёный Вердант', 'Фиолетовый Темпест', 'Золото Гало', 'Снежное поле', 'Ёлочный', 'Лёд сияния', 'Вишнёвый цвет', 'Свежая спора', 'Жемчужный цвет', 'Солнечная вспышка', 'Лагуна', 'Солнечный парус', 'Тыква', 'Осеннее вино', 'Лунный фонарь'],
+    st: { life: 'Заработано кредитов', best: 'Лучшая выработка', taps: 'Касания', comet: 'Поймано комет', meteor: 'Поймано метеоритов', scan: 'Исследовано секторов', patrol: 'Патрули', launch: 'Запуски', alloyT: 'Произведено сплава', play: 'Время в игре' },
+    smeltLow: 'Плавильням не хватает руды: {0}%', perSec: '/с', away2: 'Офлайн'
+  }
+};
+
+// ---- kit/meta.js ----
+// ===== kit comun pentru jocurile idle complexe (fără DOM; rulează și în Node) =====
+// Jocul definește înainte: VERSION, SAVE_KEY, newState(), WEEKLY, TRACK, DAILY, LOGIN, ACH, ACH_BONUS,
+// iar în engine: giveReward(r), achVal(a), dailyOk(d), dailyN(d), tickGame(dt), offlineGain(sec,k), rate().
+const CLOCK = { skew: 0, fake: null, forceSeason: null };
+function now() { return CLOCK.fake != null ? CLOCK.fake : Date.now() + CLOCK.skew; }
+const LISTEN = [];
+function emit(k, d) { for (const f of LISTEN) f(k, d); }
+const has = (arr, id) => arr.indexOf(id) >= 0;
+let S = null;
+function rnd() { let t = (S.seed = (S.seed + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+function rr(a, b) { return a + rnd() * (b - a); }
+function pick(a) { return a[Math.floor(rnd() * a.length)]; }
+
+// ---------- săptămâna și efecte temporare ----------
+function isoWeek(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); }
+function weekly() { return WEEKLY[isoWeek(new Date(now())) % WEEKLY.length]; }
+function weekM(e) { const w = weekly(); return w.e === e ? w.m : 1; }
+function buffM(k) { let m = 1; const t = now(); for (const b of S.buffs) if (b.k === k && b.end > t) m *= b.m; return m; }
+function addBuff(k, m, sec, src) { S.buffs.push({ k, m, end: now() + sec * 1000, src }); emit('buff', src); }
+function achM() { return 1 + ACH_BONUS * S.ach.length; }
+
+// ---------- festivaluri după calendarul real ----------
+const SEASONS = [
+  { id: 'frost', from: [12, 1], to: [1, 15] },
+  { id: 'bloom', from: [3, 15], to: [4, 30] },
+  { id: 'sun', from: [6, 15], to: [7, 31] },
+  { id: 'harvest', from: [9, 20], to: [11, 5] }
+];
+function md(d) { return (d.getMonth() + 1) * 100 + d.getDate(); }
+function endOf(s, y) { const ey = s.to[0] < s.from[0] ? y + 1 : y; return new Date(ey, s.to[0] - 1, s.to[1], 23, 59, 59).getTime(); }
+function seasonAt(ts) {
+  const d = new Date(ts), x = md(d);
+  for (const s of SEASONS) {
+    const a = s.from[0] * 100 + s.from[1], b = s.to[0] * 100 + s.to[1];
+    if (a <= b ? x >= a && x <= b : x >= a || x <= b) { const y = a <= b || x >= a ? d.getFullYear() : d.getFullYear() - 1; return { s, key: s.id + '-' + y, endTs: endOf(s, y) }; }
+  }
+  return null;
+}
+function season() { if (CLOCK.forceSeason) { const s = SEASONS.find(x => x.id === CLOCK.forceSeason); return { s, key: s.id + '-x', endTs: now() + 864e5 * 10 }; } return seasonAt(now()); }
+function nextSeasonStart() {
+  const d = new Date(now()); let best = null;
+  for (const s of SEASONS) { let st = new Date(d.getFullYear(), s.from[0] - 1, s.from[1]); if (st < d) st = new Date(d.getFullYear() + 1, s.from[0] - 1, s.from[1]); if (!best || st < best.st) best = { s, st }; }
+  return best;
+}
+function evSync() {
+  const z = season();
+  if (!z) { if (S.ev && !S.ev.ended) { S.ev.ended = 1; emit('evEnd'); } return null; }
+  if (!S.ev || S.ev.key !== z.key) { S.ev = { key: z.key, id: z.s.id, cur: 0, tot: 0, claimed: 0, bonus: 0 }; S.next.tok = now() + 20000; emit('evStart', z.s.id); }
+  return z;
+}
+function evGain(n) { if (!season() || !S.ev || S.ev.ended) return; n = Math.round(n); if (n <= 0) return; S.ev.cur += n; S.ev.tot += n; S.st.tok = (S.st.tok || 0) + n; emit('evGain', n); }
+function spawnTok() { LIVE.tok = { t0: now(), dur: 9000, x: rr(0.15, 0.85) }; }
+function catchTok() { if (!LIVE.tok) return 0; LIVE.tok = null; const n = 1 + Math.floor(rnd() * 3); evGain(n); S.next.tok = now() + rr(35, 70) * 1000; return n; }
+function trackReady(i) { return !!S.ev && !S.ev.ended && S.ev.claimed === i && i < TRACK.length && S.ev.tot >= TRACK[i].at; }
+function claimTrack(i) { if (!trackReady(i)) return null; const r = TRACK[i].r; S.ev.claimed++; if (r[0] === 'skin') gainSkin(S.ev.id + r[1]); else giveReward(r); emit('track', i); return r; }
+function bonusAt() { return TRACK[TRACK.length - 1].at + 100 * ((S.ev.bonus || 0) + 1); }
+function bonusReady() { return !!S.ev && !S.ev.ended && S.ev.claimed >= TRACK.length && S.ev.tot >= bonusAt(); }
+function claimBonus() { if (!bonusReady()) return false; S.ev.bonus = (S.ev.bonus || 0) + 1; giveReward(BONUS_REW); emit('bonus'); return true; }
+let accTok = 0;
+function seasonTick(dt) {
+  const z = evSync(); if (!z || S.tut < 4) return; const t = now();
+  if (LIVE.tok && t - LIVE.tok.t0 > LIVE.tok.dur) { LIVE.tok = null; S.next.tok = t + rr(35, 70) * 1000; }
+  if (!LIVE.tok && t >= S.next.tok) spawnTok();
+  accTok += dt; if (accTok >= 120) { accTok -= 120; evGain(1); }
+}
+function gainSkin(id) { if (!has(S.skins, id)) { S.skins.push(id); emit('skin', id); } }
+
+// ---------- zilnic ----------
+function dayKey(ts) { const d = new Date(ts); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function daySync() {
+  const k = dayKey(now()); if (S.day && S.day.key === k) return;
+  const y = dayKey(now() - 864e5); const streak = S.day && S.day.key === y ? S.day.streak + 1 : 1;
+  const pool = DAILY.filter(dailyOk); const ch = []; let sd = k.split('-').reduce((a, b) => a * 37 + +b, 7);
+  while (ch.length < 3 && pool.length) { sd = (sd * 1103515245 + 12345) % 2147483648; const d = pool.splice(sd % pool.length, 1)[0]; ch.push({ k: d[0], n: dailyN(d), p: 0, done: 0, got: 0 }); }
+  S.day = { key: k, streak, login: 1, ch }; S.st.streak = Math.max(S.st.streak || 0, streak); emit('day');
+}
+function loginReward() { return LOGIN[(S.day.streak - 1) % LOGIN.length]; }
+function claimLogin() { if (!S.day || !S.day.login) return null; const r = loginReward(); S.day.login = 0; giveReward(r); emit('login', r); return r; }
+function claimDaily(i) { const d = S.day && S.day.ch[i]; if (!d || !d.done || d.got) return false; d.got = 1; giveReward(DAILY_REW); evGain(10); emit('dailyGot', i); return true; }
+function dayProg(k, n) { if (S.day) for (const d of S.day.ch) if (d.k === k && !d.done) { d.p += n; if (d.p >= d.n) { d.done = 1; emit('dailyDone', d); } } }
+
+// ---------- trofee ----------
+function checkAch() { for (let i = 0; i < ACH.length; i++) if (!has(S.ach, i) && achVal(ACH[i]) >= ACH[i][1]) { S.ach.push(i); emit('ach', i); } }
+
+// ---------- buclă comună, offline, salvare ----------
+let accMeta = 0;
+function tick(dt) {
+  tickGame(dt); S.st.play += dt; seasonTick(dt);
+  accMeta += dt; if (accMeta >= 0.5) { accMeta = 0; const t = now(); S.buffs = S.buffs.filter(b => b.end > t); daySync(); tickSlow(); checkAch(); }
+}
+function applyOffline(sec) {
+  if (sec < 60) return null; const t = now(); const saved = S.buffs; S.buffs = [];
+  const r = offlineGain(sec); S.buffs = saved.filter(b => b.end > t); S.st.away++; return r;
+}
+function serialize() { S.last = now(); return JSON.stringify(S); }
+function deserialize(txt) {
+  const d = JSON.parse(txt); if (!d || typeof d !== 'object' || d.game !== GAME_ID) throw new Error('bad save');
+  const b = newState();
+  for (const k in b) if (!(k in d)) d[k] = b[k];
+  for (const k of ['st', 'opts', 'next']) d[k] = Object.assign(b[k], d[k]);
+  if (typeof fixSave === 'function') fixSave(d, b);
+  return d;
+}
+function resetState(keepOpts) { const o = S && S.opts, l = S && S.lang; S = newState(); if (keepOpts && o) { S.opts = o; S.lang = l; } }
+
+// ---- engine.js ----
+// ===== Starhaven Colony — motorul jocului (fără DOM, rulează și în Node pentru simulări) =====
+function newState() {
+  return {
+    game: GAME_ID, v: VERSION, lang: null, created: now(), last: now(), seed: (Math.random() * 2 ** 31) | 0,
+    cr: 0, total: 0, life: 0, ore: 0, alloy: 0, data: 0, dm: 0, dmEarned: 0, relic: 0, smeltEff: 1,
+    own: BLD.map(() => 0), bu: BLD.map(() => 0), gup: [], res: [], perk: [],
+    ch: 0, obj: [0, 0, 0, 0, 0], beacon: 0, won: 0,
+    crew: { n: 0, free: 0, mine: 0, eng: 0, lab: 0, hangar: 0 },
+    sec: SECTORS.map(r => r.map(() => 0)), fleet: [null, null, null],
+    st: { taps: 0, comet: 0, bought: 0, ups: 0, meteor: 0, scan: 0, patrol: 0, flare: 0, trade: 0, abil: 0, launch: 0, streak: 0, away: 0, play: 0, best: 0, alloyT: 0, tok: 0 },
+    buffs: [], cd: {}, flare: null, trader: null, shower: null,
+    next: { comet: 0, flare: 0, trader: 0, shower: 0, tok: 0 },
+    ach: [], ev: null, day: null, skin: 'classic', skins: ['classic'],
+    tut: 0, story: -1, opts: { sfx: 1, mus: 1, vol: 0.6, sci: 0, motion: 1 }
+  };
+}
+const LIVE = { comet: null, tok: null, mets: [] };
+
+// ---------- multiplicatori ----------
+function resM(e) { let m = 1; for (const r of RES) if (r.e === e && r.m && has(S.res, r.id)) m *= r.m; return m; }
+function resHas(e) { return RES.some(r => r.e === e && has(S.res, r.id)); }
+function perkM(e) { let m = 1; for (const r of PERK) if (r.e === e && r.m && has(S.perk, r.id)) m *= r.m; return m; }
+function perkHas(e) { return PERK.some(r => r.e === e && has(S.perk, r.id)); }
+function gupM(e) { let m = 1; for (const g of GUP) if (g.e === e && has(S.gup, g.id)) m *= g.m; return m; }
+function gupSum(e) { let m = 0; for (const g of GUP) if (g.e === e && has(S.gup, g.id)) m += g.m; return m; }
+function frontier() { return S.won ? Math.max(0, Math.floor(Math.log10(Math.max(1, S.life))) - 21) : 0; }
+function globalM() {
+  return achM() * (1 + 0.04 * S.dmEarned) * gupM('all') * resM('all') * perkM('all') * Math.pow(1.25, S.ch) * (1 + S.relic)
+    * (has(S.res, 'theory') ? 1 + 0.05 * S.res.length : 1) * Math.pow(1.25, frontier()) * (1 + 0.1 * S.crew.eng) * buffM('prod');
+}
+function bldM(i) { return Math.pow(2, S.bu[i]) * gupM('p' + Math.floor(i / 3)); }
+function bldRate(i) { return BLD[i].r * S.own[i] * bldM(i) * globalM(); }
+function rate() { let r = 0; for (let i = 0; i < BLD.length; i++) if (S.own[i]) r += BLD[i].r * S.own[i] * bldM(i); return r * globalM(); }
+const lv = i => S.own[i] * Math.pow(1.5, S.bu[i]);
+function oreM() { return gupM('ore') * resM('ore') * perkM('ore') * weekM('ore') * (1 + 0.25 * S.crew.mine); }
+function oreRate() { let r = 0; for (let i = 0; i < BLD.length; i++) if (BLD[i].ore) r += BLD[i].ore * lv(i); return r * oreM(); }
+function smeltNeed() { let r = 0; for (let i = 0; i < BLD.length; i++) if (BLD[i].smelt) r += BLD[i].smelt[0] * lv(i); return r; }
+function alloyMax() { let r = 0; for (let i = 0; i < BLD.length; i++) if (BLD[i].smelt) r += BLD[i].smelt[1] * lv(i); return r * gupM('alloy') * resM('alloy'); }
+function alloyRate() { return alloyMax() * S.smeltEff; }
+function dataRate() { let r = 0.001 * S.crew.lab; for (let i = 0; i < BLD.length; i++) if (BLD[i].data) r += BLD[i].data * S.own[i] * (1 + S.bu[i] * 0.5); return r * gupM('data') * (1 + 0.3 * S.crew.lab); }
+function tapPower() { return (gupM('tap') * resM('tap') * perkM('tap') * weekM('tap') * achM() + gupSum('tapPct') * rate()) * buffM('tap'); }
+function cometFreq() { return gupM('cometFreq') * weekM('cometFreq'); }
+function offCap() { return 3600 * (4 + (resHas('offCap') ? 4 : 0) + (perkHas('offCap') ? 4 : 0)); }
+function offEff() { return resHas('offEff') ? 0.75 : 0.5; }
+function costMul() { return perkHas('cost') ? 0.9 : 1; }
+function earn(g) { S.cr += g; S.total += g; S.life += g; if (g) prog('earn', g); }
+
+// ---------- module ----------
+function costOf(i, k) { return BLD[i].c * Math.pow(COST_GROW, k) * costMul(); }
+function costN(i, k, n) { return BLD[i].c * costMul() * Math.pow(COST_GROW, k) * (Math.pow(COST_GROW, n) - 1) / (COST_GROW - 1); }
+function maxBuy(i, k, money) { const c = BLD[i].c * costMul() * Math.pow(COST_GROW, k); return Math.max(0, Math.floor(Math.log(money * (COST_GROW - 1) / c + 1) / Math.log(COST_GROW) + 1e-9)); }
+function bldOpen(i) { return Math.floor(i / 3) <= S.ch; }
+function buyBld(i, n) {
+  if (!bldOpen(i)) return 0;
+  if (n === 'max') n = maxBuy(i, S.own[i], S.cr);
+  if (n < 1) return 0;
+  const c = costN(i, S.own[i], n); if (c > S.cr * (1 + 1e-9)) return 0;
+  S.cr = Math.max(0, S.cr - c); S.own[i] += n; S.st.bought += n; prog('buy', n);
+  if (S.tut === 1 && i === 0) { S.tut = 2; emit('tut'); }
+  emit('buy', i); return n;
+}
+function totalBld() { return S.own.reduce((a, b) => a + b, 0); }
+function upCost(i) { const k = S.bu[i]; return { c: BLD[i].c * UP_COST[k] * costMul(), alloy: UP_ALLOY[k] * (1 + Math.floor(i / 3)) }; }
+function upReady(i) { const k = S.bu[i]; return k < UP_AT.length && S.own[i] >= UP_AT[k]; }
+function canPay(c) { return S.cr >= (c.c || 0) * (1 - 1e-9) && S.alloy >= (c.alloy || 0) * (1 - 1e-9) && S.ore >= (c.ore || 0) * (1 - 1e-9) && S.data >= (c.data || 0); }
+function pay(c) { S.cr = Math.max(0, S.cr - (c.c || 0)); S.alloy = Math.max(0, S.alloy - (c.alloy || 0)); S.ore = Math.max(0, S.ore - (c.ore || 0)); S.data -= c.data || 0; }
+function buyUp(i) { if (!upReady(i)) return false; const c = upCost(i); if (!canPay(c)) return false; pay(c); S.bu[i]++; S.st.ups++; emit('up', i); return true; }
+function gupCost(g) { return { c: g.c * costMul(), alloy: g.alloy || 0 }; }
+function gupVisible(g) { return !has(S.gup, g.id) && g.req(S); }
+function buyGup(id) { const g = GUP.find(x => x.id === id); if (!g || !gupVisible(g)) return false; const c = gupCost(g); if (!canPay(c)) return false; pay(c); S.gup.push(id); S.st.ups++; emit('up', id); return true; }
+function upsAvailable() { let n = 0; for (let i = 0; i < BLD.length; i++) if (upReady(i) && canPay(upCost(i))) n++; for (const g of GUP) if (gupVisible(g) && canPay(gupCost(g))) n++; return n; }
+
+// ---------- laborator și materie întunecată ----------
+function resOpen() { return S.ch >= 1; }
+function buyRes(id) { const r = RES.find(x => x.id === id); if (!r || !resOpen() || has(S.res, id) || S.data < r.c) return false; S.data -= r.c; S.res.push(id); if (r.e === 'scout') S.fleet.length < fleetN() && S.fleet.push(null); emit('res', id); return true; }
+function launchOpen() { return S.ch >= 3; }
+function buyPerk(id) { const r = PERK.find(x => x.id === id); const i = PERK.indexOf(r); if (!r || has(S.perk, id) || S.dm < r.c) return false; if (i > 0 && !has(S.perk, PERK[i - 1].id)) return false; S.dm -= r.c; S.perk.push(id); emit('perk', id); return true; }
+
+// ---------- echipaj ----------
+function crewOpen() { return S.ch >= 1; }
+function crewCap() { return 2 + 2 * S.ch + (resHas('crew') ? 3 : 0) + (perkHas('crew') ? 3 : 0); }
+function crewCost() { return 500 * Math.pow(8, S.crew.n - S.crew.free) * costMul(); }
+function crewIdle() { return S.crew.n - STATIONS.reduce((a, k) => a + S.crew[k], 0); }
+function hireCrew() { if (!crewOpen() || S.crew.n >= crewCap()) return false; const c = crewCost(); if (S.cr < c) return false; S.cr -= c; S.crew.n++; S.crew.eng++; prog('crew', 1); emit('crew'); return true; }
+function assign(k, d) { if (!STATIONS.includes(k)) return false; if (d > 0 && crewIdle() <= 0) return false; if (d < 0 && S.crew[k] <= 0) return false; S.crew[k] += d > 0 ? 1 : -1; return true; }
+
+// ---------- atingere ----------
+function tap(auto) {
+  const g = tapPower(); earn(g);
+  if (!auto) { S.st.taps++; prog('taps', 1); if (S.tut === 0 && S.st.taps >= 10) { S.tut = 1; emit('tut'); } }
+  return g;
+}
+
+// ---------- prestigiu: lansează nava-colonie ----------
+function dmFor(t) { return Math.floor(Math.pow(t / 1e10, 0.2)); }
+function canLaunch() { return launchOpen() && dmFor(S.total) >= 1; }
+function launch() {
+  if (!canLaunch()) return 0;
+  const n = dmFor(S.total); S.dm += n; S.dmEarned += n; S.st.launch++;
+  S.cr = perkHas('start') ? 1e5 : 0; S.total = 0; S.ore = 0; S.alloy = perkHas('start') ? 1e3 : 0;
+  S.own = BLD.map(() => 0); S.bu = BLD.map(() => 0); S.gup = []; S.buffs = [];
+  emit('launch', n); return n;
+}
+
+// ---------- abilități ----------
+function abilOpen(a) { return S.ch >= a.unlock; }
+function abilCd(a) { return a.cd * (perkHas('cd') ? 0.75 : 1) * 1000; }
+function abilReady(id) { const a = ABIL.find(x => x.id === id); return abilOpen(a) && (S.cd[id] || 0) <= now(); }
+function useAbil(id) {
+  const a = ABIL.find(x => x.id === id); if (!a || !abilReady(id)) return false;
+  S.cd[id] = now() + abilCd(a); const dur = a.dur * (resHas('abil') ? 1.5 : 1);
+  if (id === 'oc') addBuff('prod', 3, dur, 'oc');
+  if (id === 'drone') addBuff('tap', 5, dur, 'drone');
+  if (id === 'warp') earn(rate() * 120);
+  S.st.abil++; prog('abil', 1); emit('abil', id); return true;
+}
+
+// ---------- cometa aurie ----------
+function schedComet(first) { S.next.comet = now() + (first ? 4000 : rr(55, 140) * 1000 / cometFreq()); }
+function spawnComet() { LIVE.comet = { t0: now(), dur: 14000, y: rr(0.12, 0.32) }; emit('comet'); }
+function catchComet() {
+  if (!LIVE.comet) return null; LIVE.comet = null; S.st.comet++; prog('comet', 1);
+  const m = gupM('comet') * perkM('comet'); const x = rnd(); let r;
+  if (S.tut === 3) { S.tut = 4; emit('tut'); }
+  if (x < 0.42) { const g = Math.max(40, rate() * 75 + tapPower() * 30) * m; earn(g); r = { k: 'cr', n: g }; }
+  else if (x < 0.75) { addBuff('prod', 3, 20 * Math.sqrt(m), 'comet'); r = { k: 'boost' }; }
+  else if (x < 0.88 && S.ch >= 1) { const n = 2; S.data += n; r = { k: 'data', n }; }
+  else if (S.ch >= 1) { const g = Math.max(30, alloyMax() * 240) * m; S.alloy += g; S.st.alloyT += g; r = { k: 'alloy', n: g }; }
+  else { addBuff('tap', 7, 25, 'comet'); r = { k: 'taps' }; }
+  schedComet(); emit('cometCaught', r); return r;
+}
+
+// ---------- ploaie de meteoriți (planeta 2+) ----------
+function schedShower() { S.next.shower = now() + rr(180, 320) * 1000; }
+function startShower() { S.shower = { end: now() + 20000, next: now() }; emit('shower'); }
+function meteorTick(t) {
+  if (!S.shower) return;
+  if (t >= S.shower.end) { S.shower = null; schedShower(); return; }
+  if (t >= S.shower.next) { LIVE.mets.push({ x: rr(0.08, 0.92), t0: t, dur: rr(3200, 4800), r: rr(0.8, 1.3) }); S.shower.next = t + rr(450, 900); }
+  LIVE.mets = LIVE.mets.filter(m => t - m.t0 < m.dur);
+}
+function meteorGain() { return Math.max(25, oreRate() * 25 + smeltNeed() * 10) * perkM('ore'); }
+function catchMeteor(k) {
+  const m = LIVE.mets[k]; if (!m) return 0; LIVE.mets.splice(k, 1);
+  const g = meteorGain(); S.ore += g; S.st.meteor++; prog('meteor', 1); if (rnd() < 0.1) { S.data += 1; } emit('meteor'); return g;
+}
+
+// ---------- erupție solară și negustor extraterestru (planeta 3+) ----------
+function schedFlare() { S.next.flare = now() + rr(220, 380) * 1000; }
+function spawnFlare() { S.flare = { end: now() + 30000 }; emit('flare'); }
+function flareCost() { return Math.max(50, alloyMax() * 60); }
+function flareChoose(c) {
+  if (!S.flare) return false;
+  if (c === 0) { const k = flareCost(); if (S.alloy < k) return false; S.alloy -= k; S.data += 1; }
+  else { addBuff('prod', resHas('flare') ? 0.75 : 0.5, 40, 'flare'); S.data += 2; }
+  S.flare = null; S.st.flare++; prog('flare', 1); schedFlare(); emit('flareDone', c); return true;
+}
+function schedTrader() { S.next.trader = now() + rr(380, 600) * 1000; }
+function spawnTrader() {
+  const r = rate(), a = Math.max(1, alloyMax()), o = Math.max(1, oreRate()), k = resHas('trade') ? 1.5 : 1;
+  const all = [
+    { give: { alloy: Math.max(80, a * 300) }, get: { data: Math.round(6 * k) } },
+    { give: { c: Math.max(500, r * 180) }, get: { alloy: Math.max(100, a * 420 * k) } },
+    { give: { data: 3 }, get: { c: Math.max(1000, r * 600 * k) } },
+    { give: { c: Math.max(800, r * 300) }, get: { data: Math.round(3 * k) } },
+    { give: { ore: Math.max(60, o * 200) }, get: { c: Math.max(1000, r * 400 * k) } }
+  ];
+  const offers = []; while (offers.length < 3) { const x = pick(all); if (offers.indexOf(x) < 0) offers.push(x); }
+  S.trader = { offers, end: now() + 90000, done: [] }; emit('trader');
+}
+function trade(i) {
+  const m = S.trader; if (!m || m.done.indexOf(i) >= 0) return false; const o = m.offers[i];
+  if (!canPay(o.give)) return false;
+  pay(o.give); earn(o.get.c || 0); S.alloy += o.get.alloy || 0; S.data += o.get.data || 0;
+  m.done.push(i); S.st.trade++; prog('trade', 1); emit('trade', i); return true;
+}
+
+// ---------- flota: explorarea sectoarelor și patrule ----------
+function fleetOpen() { return S.ch >= 1; }
+function fleetN() { return 1 + (resHas('scout') ? 1 : 0) + (perkHas('scout') ? 1 : 0); }
+function hangarM() { return Math.max(0.4, 1 - 0.08 * S.crew.hangar) / weekM('scout'); }
+function secDur(ch, i) { return SECTOR_DUR[i] * (1 + 0.25 * ch) * hangarM(); }
+function patrolOpen() { return S.ch >= 4 || resHas('patrol'); }
+function sendScout(slot, ch, i) {
+  if (!fleetOpen() || slot >= fleetN() || S.fleet[slot] || ch > S.ch || S.sec[ch][i] !== 0) return false;
+  S.sec[ch][i] = 1; S.fleet[slot] = { ch, i, end: now() + secDur(ch, i) * 1000 }; emit('scout', slot); return true;
+}
+function sendPatrol(slot, id) {
+  if (!patrolOpen() || slot >= fleetN() || S.fleet[slot]) return false; const p = PATROL.find(x => x.id === id); if (!p) return false;
+  const k = perkHas('scout') ? 1.25 : 1;
+  S.fleet[slot] = { pid: id, end: now() + p.dur * 1000 * hangarM(), c: rate() * p.dur * p.k * k, alloy: alloyMax() * p.dur * 0.3 * k, data: Math.round((p.dur / 900 + 2) * k), ev: Math.round(p.dur / 600) + 1 };
+  emit('scout', slot); return true;
+}
+function scoutType(x) { return SECTORS[x.ch][x.i]; }
+function needsChoice(x) { return x && !x.pid && ['derelict', 'pirates'].includes(scoutType(x)); }
+function fightCost() { return Math.max(50, alloyMax() * 120); }
+function collectScout(slot, c) {
+  const x = S.fleet[slot]; if (!x || x.end > now()) return null; const out = { t: x.pid ? 'patrol' : scoutType(x) };
+  if (x.pid) { earn(x.c); S.alloy += x.alloy; S.st.alloyT += x.alloy; S.data += x.data; evGain(x.ev); S.st.patrol++; prog('patrol', 1); Object.assign(out, { c: x.c, alloy: x.alloy, data: x.data }); }
+  else {
+    const t = out.t, k = 1 + x.ch * 0.5;
+    if (t === 'nebula') { out.c = Math.max(500, rate() * 240); earn(out.c); }
+    else if (t === 'asteroid') { out.ore = Math.max(300, oreRate() * 600); S.ore += out.ore; out.alloy = Math.max(20, alloyMax() * 60); S.alloy += out.alloy; }
+    else if (t === 'signal') { out.data = Math.round(4 + 3 * x.ch); S.data += out.data; }
+    else if (t === 'ruins') { S.relic += 0.05; out.relic = 0.05; out.data = Math.round(5 * k); S.data += out.data; }
+    else if (t === 'derelict') { if (c === 1) { S.crew.n++; S.crew.free++; S.crew.eng++; out.crew = 1; } else { out.alloy = Math.max(100, alloyMax() * 600); S.alloy += out.alloy; S.st.alloyT += out.alloy; } }
+    else if (t === 'pirates') {
+      if (c === 1) { const f = fightCost(); if (S.alloy < f) return null; S.alloy -= f; out.c = Math.max(800, rate() * 600); earn(out.c); out.data = Math.round(3 * k); S.data += out.data; }
+      else { const p = Math.min(S.cr, Math.max(200, rate() * 90)); S.cr -= p; out.data = Math.round(5 * k); S.data += out.data; }
+    }
+    S.sec[x.ch][x.i] = 2; S.st.scan++; evGain(3); prog('scan', 1);
+  }
+  S.fleet[slot] = null; emit('scoutDone', out); return out;
+}
+function scanned(ch) { return S.sec[ch].filter(v => v === 2).length; }
+
+// ---------- campania ----------
+function objVal(o) {
+  switch (o[0]) {
+    case 'own': return S.own[o[2]]; case 'life': return S.life; case 'up': return S.st.ups; case 'comet': return S.st.comet;
+    case 'rate': return rate(); case 'alloy': return S.st.alloyT; case 'crew': return S.crew.n; case 'scan': return S.st.scan;
+    case 'flare': return S.st.flare; case 'trade': return S.st.trade; case 'res': return S.res.length; case 'launch': return S.st.launch;
+    case 'abil': return S.st.abil; case 'patrol': return S.st.patrol; case 'ach': return S.ach.length;
+  }
+  return 0;
+}
+function objDone(ch, j) { return !!(S.obj[ch] & (1 << j)); }
+function chObjDone(ch) { return CH[ch].o.every((_, j) => objDone(ch, j)); }
+function checkObj() {
+  if (S.won) return; const ch = S.ch;
+  CH[ch].o.forEach((o, j) => { if (!objDone(ch, j) && objVal(o) >= o[1]) { S.obj[ch] |= 1 << j; if (ch >= 1) S.data += 2; emit('obj', { ch, j }); } });
+}
+function gateCost() { const C = CH[S.ch]; return C.beacon ? { c: C.beacon[S.beacon], alloy: C.beaconAlloy[S.beacon] } : C.gate; }
+function canGate() { return !S.won && chObjDone(S.ch) && canPay(gateCost()); }
+function buildGate() {
+  if (!canGate()) return false; pay(gateCost()); const C = CH[S.ch];
+  if (C.beacon) { S.beacon++; emit('beacon', S.beacon); if (S.beacon >= C.beacon.length) { S.won = 1; S.data += 30; gainSkin('halo'); emit('won'); } return true; }
+  gainSkin(SKINS.find(s => s.ch === S.ch).id); S.data += 5; S.ch++;
+  if (S.ch === 1) schedShower(); if (S.ch === 2) { schedFlare(); schedTrader(); }
+  emit('chapter', S.ch); return true;
+}
+
+// ---------- recompense, trofee, zilnic (pentru kit) ----------
+function giveReward(r) {
+  const [k, n] = r;
+  if (k === 'data') S.data += n;
+  else if (k === 'cr') earn(Math.max(n, rate() * n));
+  else if (k === 'alloy') { const g = Math.max(n, alloyMax() * n); S.alloy += g; S.st.alloyT += g; }
+  else if (k === 'dm') { S.dm += n; S.dmEarned += n; }
+  else if (k === 'relic') S.relic += n;
+}
+function achVal(a) {
+  switch (a[0]) {
+    case 'life': return S.life; case 'taps': return S.st.taps; case 'comet': return S.st.comet; case 'meteor': return S.st.meteor; case 'bld': return totalBld();
+    case 'ch': return S.ch + (S.won ? 1 : 0); case 'crew': return S.crew.n; case 'scan': return S.st.scan; case 'patrol': return S.st.patrol;
+    case 'res': return S.res.length; case 'launch': return S.st.launch; case 'flare': return S.st.flare; case 'trade': return S.st.trade;
+    case 'alloyT': return S.st.alloyT; case 'streak': return S.st.streak; case 'track': return S.ev ? S.ev.claimed : 0; case 'away': return S.st.away;
+  }
+  return 0;
+}
+function dailyOk(d) { return !(['scan', 'abil', 'meteor', 'crew'].includes(d[0]) && S.ch < 1); }
+function dailyN(d) { return d[0] === 'earn' ? Math.max(2000, rate() * 60 * d[1]) : d[1]; }
+function prog(k, n) { dayProg(k, n); }
+
+// ---------- buclă ----------
+function smeltStep(dt) {
+  const need = smeltNeed() * dt; const oi = oreRate() * dt; S.ore += oi;
+  if (need > 0) { const eff = Math.min(1, S.ore / need); S.smeltEff = eff; S.ore -= need * eff; const a = alloyMax() * eff * dt; S.alloy += a; S.st.alloyT += a; } else S.smeltEff = 1;
+}
+function tickGame(dt) {
+  const t = now(); const r = rate();
+  earn(r * dt); smeltStep(dt); S.data += dataRate() * dt;
+  if (r > S.st.best) S.st.best = r;
+  if (S.buffs.some(b => b.src === 'drone' && b.end > t)) { S._da = (S._da || 0) + dt * 6; while (S._da >= 1) { S._da--; tap(true); } }
+  if (S.tut >= 3) {
+    if (!S.next.comet) schedComet(S.tut === 3);
+    if (LIVE.comet && t - LIVE.comet.t0 > LIVE.comet.dur) { LIVE.comet = null; if (S.tut === 3) S.next.comet = t + 1500; else schedComet(); }
+    if (!LIVE.comet && t >= S.next.comet) spawnComet();
+  }
+  if (S.ch >= 1) { if (!S.next.shower) schedShower(); if (!S.shower && t >= S.next.shower) startShower(); meteorTick(t); }
+  if (S.ch >= 2) {
+    if (!S.next.flare) schedFlare(); if (!S.next.trader) schedTrader();
+    if (S.flare && S.flare.end <= t) flareChoose(1);
+    if (!S.flare && t >= S.next.flare) spawnFlare();
+    if (S.trader && S.trader.end <= t) { S.trader = null; schedTrader(); }
+    if (!S.trader && t >= S.next.trader) spawnTrader();
+  }
+}
+function tickSlow() { while (S.fleet.length < fleetN()) S.fleet.push(null); checkObj(); }
+
+// ---------- offline ----------
+function offlineGain(sec) {
+  const eff = Math.min(sec, offCap()), k = offEff();
+  const need = smeltNeed(), oi = oreRate(); const se = need > 0 ? Math.min(1, oi / need) : 1; S.smeltEff = se;
+  const g = rate() * eff * k, og = Math.max(0, oi - need * se) * eff * k, ag = alloyMax() * se * eff * k, dg = dataRate() * eff * k;
+  earn(g); S.ore += og; S.alloy += ag; S.st.alloyT += ag; S.data += dg;
+  return { sec, cap: offCap(), eff: k, g, og, ag, dg };
+}
+
+function fixSave(d, b) {
+  while (d.own.length < BLD.length) d.own.push(0); while (d.bu.length < BLD.length) d.bu.push(0);
+  d.crew = Object.assign(b.crew, d.crew);
+}
+if (typeof module !== 'undefined') module.exports = {};
+
+// ---- kit/audio.js ----
+// ===== kit comun: sunet (WebAudio). Jocul definește MUSIC = { chords, scale, step, pad?, lead? } =====
+const AU = { ctx: null, master: null, sfxG: null, musG: null, nextNote: 0, step: 0, chord: 0 };
+function auInit() {
+  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  AU.ctx = new C(); AU.master = AU.ctx.createGain(); AU.master.connect(AU.ctx.destination);
+  AU.sfxG = AU.ctx.createGain(); AU.sfxG.connect(AU.master); AU.musG = AU.ctx.createGain(); AU.musG.connect(AU.master);
+  const d = AU.ctx.createDelay(); d.delayTime.value = 0.33; const fb = AU.ctx.createGain(); fb.gain.value = 0.32; AU.musG.connect(d); d.connect(fb); fb.connect(d); d.connect(AU.master);
+  auVol();
+}
+function auVol() { if (!AU.ctx) return; AU.master.gain.value = S.opts.vol; AU.sfxG.gain.value = S.opts.sfx ? 0.5 : 0; AU.musG.gain.value = S.opts.mus ? 0.16 : 0; }
+function tone(f, t0, dur, type, g, dest, slide) {
+  const c = AU.ctx, o = c.createOscillator(), a = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur);
+  a.gain.setValueAtTime(0.0001, t0); a.gain.exponentialRampToValueAtTime(g || 0.3, t0 + 0.012); a.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(a); a.connect(dest || AU.sfxG); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+let lastTap = 0;
+function sfx(k) {
+  if (!AU.ctx || !S.opts.sfx) return; const t = AU.ctx.currentTime;
+  if (k === 'tap') { if (t - lastTap < 0.05) return; lastTap = t; tone(660 + Math.random() * 120, t, 0.09, 'triangle', 0.18); }
+  else if (k === 'buy') { tone(523, t, 0.1, 'triangle', 0.25); tone(784, t + 0.07, 0.14, 'triangle', 0.22); }
+  else if (k === 'up') { [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.06, 0.16, 'triangle', 0.2)); }
+  else if (k === 'bonus' || k === 'air') { [880, 1109, 1319, 1760].forEach((f, i) => tone(f, t + i * 0.08, 0.3, 'sine', 0.22)); }
+  else if (k === 'ach') { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.09, 0.35, 'square', 0.08)); }
+  else if (k === 'ev') { tone(1568, t, 0.5, 'sine', 0.2); tone(2093, t + 0.12, 0.6, 'sine', 0.15); }
+  else if (k === 'err') tone(180, t, 0.18, 'sawtooth', 0.12, null, 120);
+  else if (k === 'abil' || k === 'whistle') { tone(1200, t, 0.25, 'sine', 0.12, null, 1500); }
+  else if (k === 'bad' || k === 'storm') { tone(70, t, 1.2, 'sawtooth', 0.15, null, 40); }
+  else if (k === 'big' || k === 'bridge') { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.12, 0.5, 'triangle', 0.2)); }
+}
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+function musicTick() {
+  if (!AU.ctx || !S.opts.mus) return; const c = AU.ctx; if (AU.nextNote < c.currentTime) AU.nextNote = c.currentTime + 0.05;
+  while (AU.nextNote < c.currentTime + 0.4) {
+    const t = AU.nextNote, s = AU.step++;
+    if (s % 16 === 0) { AU.chord = (AU.chord + 1) % MUSIC.chords.length; for (const m of MUSIC.chords[AU.chord]) tone(mf(m), t, MUSIC.step * 15, MUSIC.pad || 'sine', 0.06, AU.musG); }
+    if (s % 2 === 0 && Math.random() < 0.7) { const root = MUSIC.chords[AU.chord][0] + 24; tone(mf(root + MUSIC.scale[Math.floor(Math.random() * MUSIC.scale.length)]), t, MUSIC.step * 2.4, MUSIC.lead || 'triangle', 0.07, AU.musG); }
+    AU.nextNote += MUSIC.step;
+  }
+}
+
+// ---- scene.js ----
+// ===== Starhaven Colony — scena animată pe canvas =====
+const SC = { cv: null, cx: null, w: 1, h: 1, dpr: 1, t: 0, stars: [], parts: [], floats: [], trail: [], flash: 0 };
+const PLANET_C = [['#b5533c', '#6e2a1c', '#ffb37a'], ['#9fd8ef', '#4a7fa8', '#ffffff'], ['#5fbf6f', '#2c6a3c', '#d8ff9a'], ['#8a7fd8', '#3f357a', '#bfe9ff'], ['#e8c25a', '#7a4a8a', '#fff2b0']];
+function sceneInit() {
+  SC.cv = document.getElementById('sc'); SC.cx = SC.cv.getContext('2d');
+  for (let i = 0; i < 140; i++) SC.stars.push([Math.random(), Math.random(), Math.random(), Math.random() < 0.08]);
+  sceneResize(); addEventListener('resize', sceneResize);
+}
+function sceneResize() { const r = SC.cv.getBoundingClientRect(); SC.dpr = Math.min(2, devicePixelRatio || 1); SC.w = Math.max(1, r.width); SC.h = Math.max(1, r.height); SC.cv.width = SC.w * SC.dpr; SC.cv.height = SC.h * SC.dpr; }
+function kk() { return Math.min(SC.w / 640, SC.h / 400) + 0.25; }
+function planetBox() { const w = SC.w, h = SC.h; const R = Math.max(w * 0.62, h * 0.9); return { x: w * 0.5, y: h + R * 0.62, R }; }
+function cometPos() { const a = LIVE.comet, p = Math.min(1, (now() - a.t0) / a.dur); return { x: SC.w * (1.1 - 1.2 * p), y: SC.h * (a.y + 0.12 * p) + Math.sin(p * 9) * 6 }; }
+function metPos(m) { const p = (now() - m.t0) / m.dur; return { x: SC.w * m.x - 40 * p, y: -20 + p * (SC.h * 0.78) }; }
+function tokPos() { const a = LIVE.tok, p = (now() - a.t0) / a.dur; return { x: SC.w * a.x + Math.sin(p * 6) * 30, y: SC.h * (0.18 + 0.1 * Math.sin(p * 3)) }; }
+function sceneHit(x, y) {
+  const k = kk();
+  if (LIVE.comet) { const a = cometPos(); if (Math.hypot(x - a.x, y - a.y) < 34 * k) return { t: 'comet' }; }
+  if (LIVE.tok) { const a = tokPos(); if (Math.hypot(x - a.x, y - a.y) < 30 * k) return { t: 'tok' }; }
+  for (let i = LIVE.mets.length - 1; i >= 0; i--) { const a = metPos(LIVE.mets[i]); if (Math.hypot(x - a.x, y - a.y) < 30 * k * LIVE.mets[i].r) return { t: 'met', i }; }
+  return null;
+}
+function draw(dt) {
+  const c = SC.cx, w = SC.w, h = SC.h, k = kk(); SC.t += dt; const T = SC.t, mo = S.opts.motion;
+  c.setTransform(SC.dpr, 0, 0, SC.dpr, 0, 0);
+  const ch = Math.min(S.ch, 4), col = PLANET_C[ch];
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#05060f'); g.addColorStop(1, '#141a3a'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  // nebuloasă
+  const ng = c.createRadialGradient(w * 0.75, h * 0.25, 0, w * 0.75, h * 0.25, w * 0.5); ng.addColorStop(0, col[0] + '44'); ng.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = ng; c.fillRect(0, 0, w, h);
+  const ng2 = c.createRadialGradient(w * 0.15, h * 0.4, 0, w * 0.15, h * 0.4, w * 0.35); ng2.addColorStop(0, 'rgba(120,80,220,.22)'); ng2.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = ng2; c.fillRect(0, 0, w, h);
+  for (const s of SC.stars) { const x = ((s[0] + (mo ? T * 0.004 * (0.5 + s[2]) : 0)) % 1) * w; c.globalAlpha = 0.3 + 0.6 * Math.abs(Math.sin(T * (0.5 + s[2]) + s[2] * 9)); c.fillStyle = s[3] ? '#ffe9b0' : '#fff'; c.fillRect(x, s[1] * h, s[3] ? 2.4 : 1.4, s[3] ? 2.4 : 1.4); }
+  c.globalAlpha = 1;
+  // planete îndepărtate (următoarele)
+  for (let i = ch + 1; i < 5; i++) { const px = w * (0.12 + 0.2 * (i - ch)), py = h * (0.16 + 0.07 * (i % 2)), r = 8 * k + i * 1.5 * k; c.globalAlpha = 0.5; c.fillStyle = PLANET_C[i][0]; c.beginPath(); c.arc(px, py, r, 0, 7); c.fill(); c.globalAlpha = 1; c.fillStyle = 'rgba(255,255,255,.7)'; c.font = (9 * k) + 'px sans-serif'; c.textAlign = 'center'; c.fillText('?', px, py + 3 * k); }
+  // planeta curentă
+  const P = planetBox(); const pg = c.createRadialGradient(P.x - P.R * 0.3, P.y - P.R * 0.5, P.R * 0.1, P.x, P.y, P.R); pg.addColorStop(0, col[2]); pg.addColorStop(0.35, col[0]); pg.addColorStop(1, col[1]);
+  c.shadowColor = col[0]; c.shadowBlur = 30 * k; c.fillStyle = pg; c.beginPath(); c.arc(P.x, P.y, P.R, 0, 7); c.fill(); c.shadowBlur = 0;
+  c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 2; for (let b = 1; b < 4; b++) { c.beginPath(); c.arc(P.x, P.y, P.R * (1 - b * 0.06), Math.PI * 1.15, Math.PI * 1.85); c.stroke(); }
+  if (ch === 3) { c.strokeStyle = 'rgba(200,190,255,.35)'; c.lineWidth = 6 * k; c.beginPath(); c.ellipse(P.x, P.y - P.R * 0.98, P.R * 0.9, P.R * 0.07, 0, Math.PI, 0); c.stroke(); }
+  // colonie pe orizont
+  const n = Math.min(26, 3 + Math.floor(Math.log2(1 + totalBld()) * 2.2));
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.034 * (w / P.R) * 1.6; const x = P.x + Math.cos(a) * P.R, y = P.y + Math.sin(a) * P.R;
+    c.save(); c.translate(x, y); c.rotate(a + Math.PI / 2); building(i % 5, k, T + i, col); c.restore();
+  }
+  // nava-colonie pe orbită
+  const sk = SKINS.find(s => s.id === S.skin) || SKINS[0]; const oa = (mo ? T * 0.25 : 0.6) % (Math.PI * 2);
+  const sx = w * 0.5 + Math.cos(oa) * w * 0.38, sy = h * 0.36 + Math.sin(oa) * h * 0.12; const front = Math.sin(oa) > 0;
+  ship(sx, sy, k * (front ? 1 : 0.75), sk, Math.cos(oa) < 0 ? 1 : -1, buffM('prod') > 1);
+  // cometa aurie
+  if (LIVE.comet) {
+    const a = cometPos(); SC.trail.push({ x: a.x, y: a.y, t: 0 });
+    for (let i = SC.trail.length - 1; i >= 0; i--) { const p = SC.trail[i]; p.t += dt; if (p.t > 0.8) { SC.trail.splice(i, 1); continue; } c.fillStyle = 'rgba(255,210,110,' + (0.5 * (1 - p.t / 0.8)) + ')'; c.beginPath(); c.arc(p.x + p.t * 30, p.y - p.t * 4, (7 - p.t * 7) * k, 0, 7); c.fill(); }
+    c.shadowColor = '#ffd36b'; c.shadowBlur = 22 * k; c.fillStyle = '#fff3c4'; c.beginPath(); c.arc(a.x, a.y, 10 * k, 0, 7); c.fill(); c.shadowBlur = 0;
+    c.strokeStyle = 'rgba(255,211,107,.8)'; c.lineWidth = 2; c.beginPath(); c.arc(a.x, a.y, (16 + Math.sin(T * 8) * 3) * k, 0, 7); c.stroke();
+  } else SC.trail.length = 0;
+  // meteoriți
+  for (const m of LIVE.mets) {
+    const a = metPos(m), r = 9 * k * m.r; c.strokeStyle = 'rgba(255,140,60,.55)'; c.lineWidth = r * 0.9; c.lineCap = 'round'; c.beginPath(); c.moveTo(a.x + r * 2.2, a.y - r * 4); c.lineTo(a.x, a.y); c.stroke();
+    c.fillStyle = '#8a6a5a'; c.beginPath(); c.arc(a.x, a.y, r, 0, 7); c.fill(); c.fillStyle = '#5a4238'; c.beginPath(); c.arc(a.x - r * 0.3, a.y - r * 0.2, r * 0.3, 0, 7); c.arc(a.x + r * 0.35, a.y + r * 0.25, r * 0.22, 0, 7); c.fill();
+  }
+  // simbol de festival
+  if (LIVE.tok) { const a = tokPos(), z = season(); c.shadowColor = '#bfe6ff'; c.shadowBlur = 18 * k; c.font = (26 * k) + 'px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(z ? SEASON_ICO[z.s.id] : '❄️', a.x, a.y); c.shadowBlur = 0; c.textBaseline = 'alphabetic'; }
+  // erupție solară
+  if (S.flare || S.buffs.some(b => b.src === 'flare' && b.end > now())) { const fg = c.createRadialGradient(w, 0, 0, w, 0, w * 0.9); fg.addColorStop(0, 'rgba(255,170,60,.55)'); fg.addColorStop(1, 'rgba(255,90,40,0)'); c.fillStyle = fg; c.fillRect(0, 0, w, h); if (mo && Math.random() < dt * 0.5) SC.flash = 0.18; }
+  if (SC.flash > 0) { c.fillStyle = 'rgba(255,230,190,' + SC.flash + ')'; c.fillRect(0, 0, w, h); SC.flash -= dt; }
+  // particule de sezon
+  const z = S.tut >= 4 ? season() : null;
+  if (z && mo) {
+    if (SC.parts.length < 36 && Math.random() < dt * 7) SC.parts.push({ x: Math.random() * w, y: -10, v: 16 + Math.random() * 22, s: Math.random() * 6.28 });
+    for (let i = SC.parts.length - 1; i >= 0; i--) {
+      const p = SC.parts[i]; p.y += p.v * dt * k; p.x += Math.sin(T + p.s) * 10 * dt; if (p.y > h + 10) { SC.parts.splice(i, 1); continue; }
+      c.fillStyle = { frost: 'rgba(255,255,255,.85)', bloom: 'rgba(255,183,208,.9)', sun: 'rgba(255,220,90,.9)', harvest: 'rgba(240,140,50,.9)' }[z.s.id];
+      c.beginPath(); c.arc(p.x, p.y, 2 * k, 0, 7); c.fill();
+    }
+  }
+  // texte plutitoare
+  c.textAlign = 'center';
+  for (let i = SC.floats.length - 1; i >= 0; i--) { const f = SC.floats[i]; f.t += dt; if (f.t > 1) { SC.floats.splice(i, 1); continue; } c.globalAlpha = 1 - f.t; c.font = 'bold ' + (15 * k) + 'px Trebuchet MS,sans-serif'; c.fillStyle = f.col || '#e8f4ff'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 3; c.strokeText(f.s, f.x, f.y - f.t * 40); c.fillText(f.s, f.x, f.y - f.t * 40); }
+  c.globalAlpha = 1;
+}
+function building(j, k, T, col) {
+  const c = SC.cx;
+  if (j === 0) { c.fillStyle = '#d8e4f0'; c.beginPath(); c.arc(0, 0, 9 * k, Math.PI, 0); c.fill(); c.fillStyle = 'rgba(120,200,255,.6)'; c.beginPath(); c.arc(0, 0, 6 * k, Math.PI, 0); c.fill(); }
+  else if (j === 1) { c.fillStyle = '#8a95a8'; c.fillRect(-2 * k, -20 * k, 4 * k, 20 * k); c.fillStyle = (Math.sin(T * 3) > 0) ? '#ff5a5a' : '#5a2020'; c.beginPath(); c.arc(0, -21 * k, 2.2 * k, 0, 7); c.fill(); }
+  else if (j === 2) { c.fillStyle = '#c0c8d8'; c.fillRect(-6 * k, -8 * k, 12 * k, 8 * k); c.fillStyle = col[2]; c.fillRect(-4 * k, -6 * k, 3 * k, 3 * k); c.fillRect(1 * k, -6 * k, 3 * k, 3 * k); }
+  else if (j === 3) { c.strokeStyle = '#c0c8d8'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -12 * k); c.stroke(); c.save(); c.translate(0, -13 * k); c.rotate(Math.sin(T * 0.6) * 0.5); c.fillStyle = '#e8eef8'; c.beginPath(); c.ellipse(0, 0, 6 * k, 2.5 * k, 0, 0, Math.PI); c.fill(); c.restore(); }
+  else { c.fillStyle = '#4a5a78'; c.fillRect(-7 * k, -5 * k, 14 * k, 5 * k); c.fillStyle = 'rgba(255,200,90,.85)'; c.fillRect(-6 * k, -4 * k, 12 * k, 1.5 * k); }
+}
+function ship(x, y, k, sk, dir, boost) {
+  const c = SC.cx; c.save(); c.translate(x, y); c.scale(dir, 1);
+  if (sk.glow || boost) { c.shadowColor = boost ? '#ffd36b' : sk.a; c.shadowBlur = 16 * k; }
+  c.fillStyle = 'rgba(255,160,60,.85)'; c.beginPath(); c.moveTo(20 * k, -4 * k); c.lineTo((30 + Math.random() * 8) * k, 0); c.lineTo(20 * k, 4 * k); c.fill();
+  c.fillStyle = sk.b; c.beginPath(); c.moveTo(-24 * k, 0); c.quadraticCurveTo(-10 * k, -11 * k, 20 * k, -7 * k); c.lineTo(20 * k, 7 * k); c.quadraticCurveTo(-10 * k, 11 * k, -24 * k, 0); c.fill();
+  c.shadowBlur = 0; c.fillStyle = sk.a; c.fillRect(2 * k, -11 * k, 10 * k, 4 * k); c.fillRect(2 * k, 7 * k, 10 * k, 4 * k);
+  c.fillStyle = 'rgba(120,210,255,.9)'; c.beginPath(); c.arc(-10 * k, -1 * k, 3.5 * k, 0, 7); c.fill();
+  c.restore();
+}
+
+// ---- kit/ui.js ----
+// ===== kit comun: interfața (meniu, file, listă, ferestre, setări, salvare, buclă) =====
+// Jocul definește în ui.js: TABS, badge(id), RENDER{tab:(it,T)}, toolsHtml(), ACT{a:(i,el)}, hudUpdate(), bannerHtml(),
+// tipState(), sceneTap(x,y), keyTap(), onStart(), ICO, rewText(r), skinSwatch(s), statVal(k), PORT, onEmit(k,d).
+const $ = id => document.getElementById(id);
+for (const l of LANGS) TX[l] = Object.assign({}, TXC[l], TX[l]);
+let tab = 'main', buyN = 1, playing = false, lastWall = 0, accUi = 0, accSave = 0;
+const LIST = { tab: null, map: {} }; const MQ = []; let modalOpen = false; let bannerH = '';
+const L = () => TX[S.lang] || TX.en;
+function fs(s, ...a) { return String(s).replace(/\{(\d)\}/g, (_, i) => a[i]); }
+const SUF = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td', 'Qad', 'Qid'];
+function fmt(n) {
+  if (!isFinite(n)) return '∞'; if (n < 0) return '-' + fmt(-n);
+  if (n < 1000) return n < 10 && n % 1 > 0.05 ? n.toFixed(1) : String(Math.floor(n));
+  if (S.opts.sci && n >= 1e6) return n.toExponential(2).replace('e+', 'e');
+  const e = Math.floor(Math.log10(n) / 3); if (e - 1 >= SUF.length) return n.toExponential(2).replace('e+', 'e');
+  const v = n / Math.pow(10, e * 3); return (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v)) + SUF[e - 1];
+}
+function fmtT(sec) {
+  sec = Math.max(0, Math.ceil(sec)); const T = L(), d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  if (d) return d + T.d + ' ' + h + T.h; if (h) return h + T.h + ' ' + String(m).padStart(2, '0') + T.m; if (m) return m + T.m + ' ' + String(s).padStart(2, '0') + T.s; return s + T.s;
+}
+function toast(msg, gold) { const d = document.createElement('div'); d.className = 'toast' + (gold ? ' gold' : ''); d.textContent = msg; $('toasts').appendChild(d); setTimeout(() => d.remove(), 2600); while ($('toasts').children.length > 4) $('toasts').firstChild.remove(); }
+function float(x, y, s, col) { SC.floats.push({ x, y, s, t: 0, col }); if (SC.floats.length > 30) SC.floats.shift(); }
+const btn = (a, i, inner, cls, dis) => `<button class="${cls || ''}" data-a="${a}"${i != null ? ` data-i="${i}"` : ''}${dis ? ' disabled' : ''}>${inner}</button>`;
+
+// ---------- listă cu actualizare pe bucăți ----------
+function setList(items) {
+  const Lr = $('list');
+  if (LIST.tab !== tab) { Lr.innerHTML = ''; LIST.map = {}; LIST.tab = tab; Lr.scrollTop = 0; }
+  const seen = {}; let prev = null;
+  for (const it of items) {
+    let e = LIST.map[it.k]; if (!e) { e = document.createElement('div'); e.dataset.k = it.k; LIST.map[it.k] = e; e._h = null; }
+    if (e._h !== it.h) { e.innerHTML = it.h; e._h = it.h; }
+    const nx = prev ? prev.nextSibling : Lr.firstChild; if (nx !== e) Lr.insertBefore(e, nx); prev = e; seen[it.k] = 1;
+  }
+  for (const k in LIST.map) if (!seen[k]) { LIST.map[k].remove(); delete LIST.map[k]; }
+  updateLive(Lr);
+}
+const LV = {
+  cd: ts => fmtT((+ts - now()) / 1000),
+  day: i => { const d = S.day && S.day.ch[i]; return d ? fmt(Math.min(d.p, d.n)) + ' / ' + fmt(d.n) : ''; },
+  dayB: i => { const d = S.day && S.day.ch[i]; return d ? Math.min(100, d.p / d.n * 100) : 0; },
+  evt: () => S.ev ? fmt(S.ev.tot) : '0',
+  stat: k => statVal(k)
+};
+function updateLive(root) {
+  for (const e of root.querySelectorAll('[data-lv]')) { const [f, x] = e.dataset.lv.split('|'); const v = String(LV[f](x)); if (e.textContent !== v) e.textContent = v; }
+  for (const e of root.querySelectorAll('[data-bar]')) { const [f, x] = e.dataset.bar.split('|'); e.style.width = Math.max(0, Math.min(100, LV[f](x))).toFixed(1) + '%'; }
+}
+
+// ---------- file ----------
+let tabsH = '';
+function renderTabs() {
+  const wide = $('panel').clientWidth > 560; const z = S.tut >= 4 ? season() : null;
+  const h = TABS.filter(x => !x.show || x.show()).map(x => {
+    const ico = x.id === 'event' && z ? SEASON_ICO[z.s.id] : x.ico; const b = x.id === 'event' ? eventBadge() : badge(x.id);
+    return `<button data-tab="${x.id}" class="${x.id === tab ? 'on' : ''}${tabHl(x.id) ? ' hl' : ''}">${ico}${wide || x.id === tab ? ' ' + L().tabs[x.id] : ''}${b ? '<em>' + b + '</em>' : ''}</button>`;
+  }).join('');
+  if (h !== tabsH) { $('tabs').innerHTML = h; tabsH = h; }
+}
+function eventBadge() { return (S.ev && !S.ev.ended && (TRACK.some((_, i) => trackReady(i)) || bonusReady())) || (S.day && (S.day.login || S.day.ch.some(d => d.done && !d.got))) ? '!' : 0; }
+function setTab(id) { tab = id; LIST.tab = null; renderTabs(); renderPanel(); if (typeof onTab === 'function') onTab(id); }
+function renderPanel() {
+  const th = toolsHtml(); if ($('tools')._h !== th) { $('tools').innerHTML = th; $('tools')._h = th; }
+  const it = []; const f = RENDER[tab]; if (f) f(it, L()); setList(it);
+}
+function renderEvent(it, T) {
+  const z = S.tut >= 4 ? season() : null;
+  if (z) {
+    const N = T.sea[z.s.id], ico = SEASON_ICO[z.s.id];
+    it.push({ k: 'eh' + z.key, h: `<div class="h3"><span>${ico} ${N[0]}</span><span class="small">${T.evEnds} <b data-lv="cd|${z.endTs}"></b></span></div><div class="note">${N[2]}</div><div class="card"><b>${ico} ${N[1]}: <span data-lv="evt|0"></span></b></div><div class="h3">${T.evTrack}</div>` });
+    TRACK.forEach((tr, i) => {
+      const got = S.ev && S.ev.claimed > i, rd = trackReady(i), r = tr.r;
+      const txt = r[0] === 'skin' ? '🎨 ' + T.skinN[SKINS.findIndex(s => s.id === z.s.id + r[1])] : rewText(r);
+      it.push({ k: 't' + i + got + rd, h: `<div class="trk ${got ? 'got' : ''}"><div class="at">${tr.at}</div><div class="tx">${txt}</div>${got ? '✅' : btn('tr', i, T.claim, rd ? 'pri' : '', !rd)}</div>` });
+    });
+    if (S.ev && S.ev.claimed >= TRACK.length) it.push({ k: 'bo' + bonusReady() + (S.ev.bonus || 0), h: `<div class="trk"><div class="at">${bonusAt()}</div><div class="tx">${T.evBonus}: ${rewText(BONUS_REW)}</div>${btn('bo', null, T.claim, bonusReady() ? 'pri' : '', !bonusReady())}</div>` });
+  } else { const n = nextSeasonStart(); it.push({ k: 'none', h: `<div class="note">${fs(T.evNone, n.st.toLocaleDateString(S.lang))}</div>` }); }
+  if (S.day) {
+    it.push({ k: 'lg' + S.day.key + S.day.login, h: `<div class="h3">📅 ${T.login}<span class="small">${fs(T.streak, S.day.streak)}</span></div><div class="trk ${S.day.login ? '' : 'got'}"><div class="at">${fs(T.loginT, S.day.streak)}</div><div class="tx">${rewText(loginReward())}</div>${S.day.login ? btn('lg', null, T.claim, 'pri') : '✅'}</div><div class="h3">${T.daily}</div>` });
+    S.day.ch.forEach((d, i) => it.push({ k: 'd' + S.day.key + i + d.done + d.got, h: `<div class="obj ${d.got ? 'done' : ''}"><div class="ck">${d.got ? '✅' : '🎯'}</div><div class="tx"><div>${fs(T.dch[d.k], fmt(d.n))}</div>${d.done ? '' : `<div class="small" data-lv="day|${i}"></div><div class="bar"><i data-bar="dayB|${i}"></i></div>`}</div>${d.done && !d.got ? btn('dl', i, T.claim + ' ' + rewText(DAILY_REW), 'pri') : ''}</div>` }));
+  }
+  it.push({ k: 'wk' + weekly().id, h: `<div class="note">📆 ${fs(T.week, T.weekN[weekly().id])}</div>` });
+}
+function renderMore(it, T) {
+  it.push({ k: 'set', h: `<div class="row" style="display:flex;gap:8px">${btn('set', null, '⚙️ ' + T.settings, '', 0).replace('<button', '<button style="flex:1"')}</div>` });
+  it.push({ k: 'achh' + S.ach.length, h: `<div class="h3">🏆 ${T.ach}<span class="small">${fs(T.achInfo, S.ach.length, ACH.length, Math.round(ACH_BONUS * 100 * S.ach.length))}</span></div><div class="grid">${ACH.map((a, i) => `<div class="ach ${has(S.ach, i) ? '' : 'off'}"><div class="i">${has(S.ach, i) ? '🏆' : '🔒'}</div><b>${T.achN[i]}</b>${fs(T.achD[a[0]], fmt(a[1]))}</div>`).join('')}</div>` });
+  it.push({ k: 'sk' + S.skin + S.skins.length, h: `<div class="h3">🎨 ${T.skins}</div>` + SKINS.map((s, i) => has(S.skins, s.id) ? `<div class="trk">${skinSwatch(s)}<div class="tx">${T.skinN[i]}</div>${S.skin === s.id ? `<span class="small">${T.inUse}</span>` : btn('sk', s.id, T.use)}</div>` : '').join('') + `<div class="small">${S.skins.length}/${SKINS.length}</div>` });
+  it.push({ k: 'st', h: `<div class="h3">📊 ${T.stats}</div>` + Object.keys(T.st).map(k => `<div class="stat"><span>${T.st[k]}</span><b data-lv="stat|${k}"></b></div>`).join('') });
+}
+function renderBanner() {
+  const h = bannerHtml() || '';
+  if (h !== bannerH) { bannerH = h; $('banner').innerHTML = h; $('banner').classList.toggle('on', !!h); }
+  if (h) updateLive($('banner'));
+}
+function updateTip() {
+  const s = tipState(); const tip = $('tip'); const on = playing && !modalOpen && !!s;
+  tip.classList.toggle('on', on); if (on) { tip.textContent = s.text; tip.style.top = s.top || '44%'; }
+}
+
+// ---------- ferestre ----------
+function openModal(h, onClose) { modalOpen = true; $('mbox').innerHTML = h; $('modal').classList.add('on'); $('modal')._close = onClose; $('modal').scrollTop = 0; updateTip(); }
+function closeModal() { $('modal').classList.remove('on'); modalOpen = false; const f = $('modal')._close; $('modal')._close = null; if (f) f(); if (MQ.length) MQ.shift()(); updateTip(); }
+function queue(f) { if (modalOpen) MQ.push(f); else f(); }
+function showStory(k) { const T = L(); openModal(`<h2>${fs(T.chapter, k + 1)} · ${T.chN[k]}</h2><div class="story"><div class="pt">${PORT[k]}</div><div><b>${T.story[k][0]}</b><br>${T.story[k][1]}</div></div><div class="row"><button class="pri" data-m="close">${T.ok}</button></div>`, () => { if (S.story < k) S.story = k; }); }
+function showEnding() { const T = L(); openModal(`<h2>${T.ending[0]}</h2><div class="story"><div class="pt">🎆</div><div>${T.ending[1]}</div></div><div class="row"><button class="pri" data-m="close">${T.ok}</button></div>`); }
+function showAway(r) { const T = L(); openModal(`<h2>${T.away}</h2><div class="note" style="text-align:center">${fs(T.awayT, fmtT(r.sec))}</div><div style="text-align:center;font-size:22px;font-weight:900;color:var(--acc)">${(r.lines || awayLines(r)).join('<br>')}</div><div class="small" style="text-align:center">${fs(T.awayCap, fmtT(r.cap), Math.round(r.eff * 100))}</div><div class="row"><button class="pri" data-m="close">${T.ok}</button></div>`); }
+function showLogin() { const T = L(); openModal(`<h2>📅 ${T.login}</h2><div class="note" style="text-align:center">${fs(T.loginT, S.day.streak)}</div><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">${LOGIN.map((r, i) => `<div class="ach ${i === (S.day.streak - 1) % LOGIN.length ? '' : 'off'}" style="min-width:52px">${i + 1}<br>${rewText(r).split(' ')[0]}</div>`).join('')}</div><div class="row"><button class="pri" data-m="login">${T.claim}: ${rewText(loginReward())}</button></div>`); }
+function showSettings() {
+  const T = L(), o = S.opts, tg = v => v ? T.on : T.off;
+  openModal(`<h2>⚙️ ${T.settings}</h2>
+  <div class="set"><span>${T.lang}</span><button data-m="lang">🌐 ${S.lang.toUpperCase()}</button></div>
+  <div class="set"><span>${T.sfx}</span><button data-m="sfx">${tg(o.sfx)}</button></div>
+  <div class="set"><span>${T.music}</span><button data-m="mus">${tg(o.mus)}</button></div>
+  <div class="set"><span>${T.vol}</span><input type="range" id="vol" min="0" max="1" step="0.05" value="${o.vol}"></div>
+  <div class="set"><span>${T.sci}</span><button data-m="sci">${tg(o.sci)}</button></div>
+  <div class="set"><span>${T.motion}</span><button data-m="motion">${tg(o.motion)}</button></div>
+  <div class="set"><button data-m="export">${T.exp}</button><button data-m="import">${T.imp}</button></div>
+  <div class="set"><span></span><button data-m="reset" style="color:var(--bad)">${T.reset}</button></div>
+  <div id="ioBox"></div><div class="small" style="text-align:center;margin-top:8px">${fs(T.ver, VERSION)}</div>
+  <div class="row"><button class="pri" data-m="close">${T.close}</button></div>`);
+  $('vol').oninput = e => { S.opts.vol = +e.target.value; auVol(); };
+}
+function confirmBox(q, yes) { const T = L(); openModal(`<h2>❓</h2><div class="note" style="text-align:center">${q}</div><div class="row"><button data-m="close">${T.cancel}</button><button class="pri" data-m="yes">${T.confirm}</button></div>`); $('modal')._yes = yes; }
+function modalAct(a) {
+  const T = L();
+  if (a === 'close') return closeModal();
+  if (a === 'yes') { const f = $('modal')._yes; $('modal')._yes = null; closeModal(); if (f) f(); return; }
+  if (a === 'login') { claimLogin(); sfx('up'); return closeModal(); }
+  if (a === 'lang') { S.lang = LANGS[(LANGS.indexOf(S.lang) + 1) % LANGS.length]; applyLang(); return showSettings(); }
+  if (['sfx', 'mus', 'sci', 'motion'].includes(a)) { S.opts[a] = S.opts[a] ? 0 : 1; auVol(); LIST.tab = null; return showSettings(); }
+  if (a === 'export') { const code = btoa(unescape(encodeURIComponent(serialize()))); $('ioBox').innerHTML = `<textarea id="ioT" style="width:100%;height:80px;font-size:11px" readonly>${code}</textarea>`; try { navigator.clipboard.writeText(code).then(() => toast(T.copied), () => { }); } catch (e) { } return; }
+  if (a === 'import') { $('ioBox').innerHTML = `<div class="small">${T.impQ}</div><textarea id="ioT" style="width:100%;height:80px;font-size:11px"></textarea><div class="row"><button class="pri" data-m="doImport">${T.imp}</button></div>`; return; }
+  if (a === 'doImport') { try { S = deserialize(decodeURIComponent(escape(atob($('ioT').value.trim())))); save(); location.reload(); } catch (e) { toast(T.impBad); sfx('err'); } return; }
+  if (a === 'reset') return confirmBox(T.resetQ, () => { resetState(true); save(); location.reload(); });
+}
+
+// ---------- acțiuni ----------
+const ACT_COMMON = {
+  mode: i => { buyN = i === 'max' ? 'max' : +i; return true; },
+  tr: i => { const ok = !!claimTrack(+i); if (ok) sfx('ev'); return ok; },
+  bo: () => { const ok = claimBonus(); if (ok) sfx('ev'); return ok; },
+  lg: () => { const ok = !!claimLogin(); if (ok) sfx('up'); return ok; },
+  dl: i => { const ok = claimDaily(+i); if (ok) sfx('up'); return ok; },
+  sk: i => { if (has(S.skins, i)) S.skin = i; return true; },
+  set: () => { showSettings(); return null; },
+  story: i => { showStory(+i); return null; }
+};
+function act(a, i, el) {
+  const f = ACT[a] || ACT_COMMON[a]; if (!f) return; const ok = f(i, el);
+  if (ok === null) return; if (!ok) sfx('err');
+  renderPanel(); hudUpdate(); renderBanner(); renderTabs();
+}
+LISTEN.push((k, d) => {
+  const T = L();
+  if (k === 'ach') { toast('🏆 ' + fs(T.achGot, T.achN[d]), true); sfx('ach'); }
+  else if (k === 'skin') toast('🎨 ' + fs(T.skinGot, T.skinN[SKINS.findIndex(s => s.id === d)]), true);
+  else if (k === 'dailyDone') { toast('🎯 ' + T.dailyDone); sfx('up'); }
+  else if (k === 'won') queue(showEnding);
+  if (typeof onEmit === 'function') onEmit(k, d);
+});
+
+// ---------- buclă, salvare, pornire ----------
+function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e) { } }
+function refresh() { renderTabs(); renderPanel(); hudUpdate(); renderBanner(); updateTip(); }
+function loop() {
+  const wall = Date.now(); let dt = lastWall ? (wall - lastWall) / 1000 : 0; lastWall = wall;
+  if (playing) {
+    if (dt > 60) { const r = applyOffline(dt); if (r) queue(() => showAway(r)); dt = 0; }
+    let left = Math.min(dt, 5); while (left > 0) { const s = Math.min(0.25, left); tick(s); left -= s; }
+    accUi += dt; accSave += dt;
+    if (accUi >= 0.25) { accUi = 0; refresh(); if (S.story < S.ch && !S.won && !modalOpen && S.tut >= 4) queue(() => showStory(S.ch)); }
+    if (accSave >= 5) { accSave = 0; save(); }
+  }
+  draw(Math.min(dt, 0.1)); musicTick();
+  requestAnimationFrame(loop);
+}
+function applyLang() {
+  const T = L(); document.documentElement.lang = S.lang; $('mSub').textContent = T.sub; $('bPlay').textContent = hasSave ? T.cont : T.play;
+  $('bNew').textContent = T.newGame; $('bNew').style.display = hasSave ? '' : 'none'; $('bMSet').textContent = '⚙️ ' + T.settings; $('bLang').textContent = '🌐 ' + S.lang.toUpperCase();
+  $('ver').textContent = fs(T.ver, VERSION); LIST.tab = null; tabsH = ''; bannerH = ''; for (const id of ['res', 'abils', 'tools']) $(id)._h = null;
+  if (playing) refresh();
+}
+let hasSave = false, pendingAway = null;
+function boot() {
+  S = newState();
+  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) { S = deserialize(raw); hasSave = true; } } catch (e) { hasSave = false; S = newState(); }
+  if (!S.lang) { const n = (navigator.language || 'en').slice(0, 2).toLowerCase(); S.lang = LANGS.includes(n) ? n : 'en'; }
+  if (hasSave) pendingAway = applyOffline((now() - S.last) / 1000);
+  sceneInit(); applyLang(); $('menu').classList.add('on');
+  $('bPlay').onclick = start; $('bNew').onclick = () => confirmBox(L().resetQ, () => { resetState(true); hasSave = false; start(); });
+  $('bMSet').onclick = () => { auInit(); showSettings(); }; $('bLang').onclick = () => { S.lang = LANGS[(LANGS.indexOf(S.lang) + 1) % LANGS.length]; applyLang(); };
+  $('bSet').onclick = showSettings;
+  $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { setTab(b.dataset.tab); sfx('tap'); } };
+  const clickAct = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act(b.dataset.a, b.dataset.i, b); };
+  for (const id of ['list', 'tools', 'banner', 'abils']) $(id).onclick = clickAct;
+  $('mbox').onclick = e => { const b = e.target.closest('[data-m]'); if (b) modalAct(b.dataset.m); };
+  $('sc').addEventListener('pointerdown', e => { auInit(); if (!playing) return; const r = SC.cv.getBoundingClientRect(); sceneTap(e.clientX - r.left, e.clientY - r.top); refresh(); });
+  addEventListener('keydown', e => { if (e.code === 'Space' && playing && !modalOpen) { e.preventDefault(); sceneTap(SC.w / 2, SC.h / 2, true); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  addEventListener('pagehide', save);
+  requestAnimationFrame(loop);
+}
+function start() {
+  auInit(); $('menu').classList.remove('on'); playing = true; lastWall = Date.now(); daySync(); sceneResize();
+  if (S.story < 0) queue(() => showStory(0));
+  if (pendingAway) { const r = pendingAway; pendingAway = null; queue(() => showAway(r)); }
+  if (S.day && S.day.login && S.tut >= 4) queue(showLogin);
+  onStart(); refresh(); save();
+}
+
+// ---- ui.js ----
+// ===== Starhaven Colony — interfața proprie jocului (peste kit/ui.js) =====
+const ICO = { cr: '💠', ore: '🪨', alloy: '🔩', data: '💾', dm: '🌌' };
+const PORT = ['🤖', '👨‍🔧', '👩‍🔬', '👩‍🚀', '🤖'];
+tab = 'main';
+const TABS = [
+  { id: 'main', ico: '🏗️' }, { id: 'ups', ico: '⬆️' }, { id: 'camp', ico: '📜' },
+  { id: 'crew', ico: '👩‍🚀', show: () => crewOpen() }, { id: 'fleet', ico: '🛰️', show: () => fleetOpen() },
+  { id: 'lab', ico: '🔬', show: () => resOpen() }, { id: 'launch', ico: '🌌', show: () => launchOpen() },
+  { id: 'event', ico: '📅' }, { id: 'more', ico: '⋯' }
+];
+let fleetPl = null;
+function costH(c) {
+  const p = (k, v, okv) => `<span class="cost ${okv ? '' : 'no'}">${ICO[k]} ${fmt(v)}</span> `;
+  let h = '';
+  if (c.c) h += p('cr', c.c, S.cr >= c.c * (1 - 1e-9)); if (c.ore) h += p('ore', c.ore, S.ore >= c.ore * (1 - 1e-9));
+  if (c.alloy) h += p('alloy', c.alloy, S.alloy >= c.alloy * (1 - 1e-9)); if (c.data) h += p('data', c.data, S.data >= c.data); if (c.dm) h += p('dm', c.dm, S.dm >= c.dm);
+  return h;
+}
+function rewText(r) {
+  const T = L(); const [k, n] = r;
+  if (k === 'data') return ICO.data + ' ' + n; if (k === 'dm') return ICO.dm + ' ' + n; if (k === 'relic') return '🗿 +' + Math.round(n * 100) + '%';
+  if (k === 'alloy') return ICO.alloy + ' ' + T.alloy; return ICO.cr + ' ' + T.cr;
+}
+function skinSwatch(s) { return `<span class="sw" style="background:linear-gradient(90deg,${s.b} 70%,${s.a} 70%)"></span>`; }
+function statVal(k) { return k === 'play' ? fmtT(S.st.play) : k === 'life' ? fmt(S.life) : k === 'best' ? fmt(S.st.best) + L().perSec : fmt(S.st[k] || 0); }
+function effText(e, m) {
+  const E = L().eff; if (e[0] === 'p' && e.length === 2) return fs(E.p, L().pl[+e[1]], m);
+  if (e === 'tapPct') return fs(E.tapPct, Math.round(m * 100)); if (e === 'cometFreq') return fs(E.cometFreq, Math.round((m - 1) * 100));
+  return fs(E[e], String(m).replace('.', S.lang === 'en' ? '.' : ','));
+}
+function awayLines(r) { return [ICO.cr + ' ' + fmt(r.g), r.ag > 0.5 && ICO.alloy + ' ' + fmt(r.ag), r.og > 0.5 && ICO.ore + ' ' + fmt(r.og), r.dg >= 1 && ICO.data + ' ' + fmt(r.dg)].filter(Boolean); }
+Object.assign(LV, {
+  obj: j => { const o = CH[S.ch].o[j]; return fmt(Math.min(objVal(o), o[1])) + ' / ' + fmt(o[1]); },
+  objB: j => { const o = CH[S.ch].o[j]; return objVal(o) / o[1] * 100; },
+  gateB: () => { const c = gateCost(); return Math.min(S.cr / c.c, c.alloy ? S.alloy / c.alloy : 1) * 100; },
+  dmNext: () => fmt(1e10 * Math.pow(dmFor(S.total) + 1, 5)),
+  fl: s => { const x = S.fleet[s]; return x ? fmtT((x.end - now()) / 1000) : ''; }
+});
+function badge(id) {
+  if (id === 'ups') return upsAvailable();
+  if (id === 'camp') return canGate() ? '!' : 0;
+  if (id === 'lab') return RES.some(r => !has(S.res, r.id) && S.data >= r.c) ? '!' : 0;
+  if (id === 'crew') return crewIdle() > 0 || (S.crew.n < crewCap() && S.cr >= crewCost()) ? '!' : 0;
+  if (id === 'fleet') return S.fleet.some(x => x && x.end <= now()) ? '!' : S.fleet.slice(0, fleetN()).some(x => !x) && (S.sec.some((r, c) => c <= S.ch && r.includes(0)) || patrolOpen()) ? '+' : 0;
+  if (id === 'launch') return PERK.some((r, i) => !has(S.perk, r.id) && S.dm >= r.c && (i === 0 || has(S.perk, PERK[i - 1].id))) ? '!' : 0;
+  return 0;
+}
+function tabHl(id) { return S.tut === 2 && id === 'camp'; }
+function onTab(id) { if (id === 'camp' && S.tut === 2) { S.tut = 3; S.next.comet = 0; updateTip(); } }
+function toolsHtml() {
+  if (tab === 'main') return `${L().buyX}: ` + [1, 10, 'max'].map(n => btn('mode', n, n === 'max' ? 'Max' : '×' + n, buyN === n ? 'on' : '')).join('');
+  if (tab === 'fleet') { const p = fleetPl == null ? S.ch : fleetPl; return S.ch ? L().pl.slice(0, S.ch + 1).map((n, i) => btn('pl', i, n, i === p ? 'on' : '')).join('') : ''; }
+  return '';
+}
+const RENDER = {
+  main(it, T) {
+    if (S.smeltEff < 0.98 && smeltNeed() > 0) it.push({ k: 'warn', h: `<div class="note warn">⚠️ ${fs(T.smeltLow, Math.round(S.smeltEff * 100))}</div>` });
+    for (let i = 0; i < BLD.length; i++) {
+      const p = Math.floor(i / 3), B = BLD[i];
+      if (p > S.ch + 1) break;
+      if (p === S.ch + 1) { it.push({ k: 'b' + i, h: `<div class="it lock"><div class="ic">🔒</div><div class="tx"><div class="nm">${T.bld[i]}</div><div class="ds">${fs(T.locked, T.pl[p])}</div></div></div>` }); continue; }
+      const n = buyN === 'max' ? Math.max(1, maxBuy(i, S.own[i], S.cr)) : buyN; const c = costN(i, S.own[i], n); const can = S.cr >= c * (1 - 1e-9);
+      const m = Math.pow(1.5, S.bu[i]); let x = '';
+      if (B.ore) x = ' · ' + fs(T.bldX.ore, fmt(B.ore * m * oreM()));
+      if (B.smelt) x = ' · ' + fs(T.bldX.smelt, fmt(B.smelt[0] * m), fmt(B.smelt[1] * m * gupM('alloy') * resM('alloy')));
+      if (B.data) x = ' · ' + fs(T.bldX.data, (B.data * m * gupM('data') * (1 + 0.3 * S.crew.lab)).toFixed(2));
+      it.push({ k: 'b' + i, h: `<button class="it ${can ? 'can' : ''}${S.tut === 1 && i === 0 ? ' hl' : ''}" data-a="b" data-i="${i}"><div class="ic">${BLD_ICO[i]}</div><div class="tx"><div class="nm">${T.bld[i]}${n > 1 ? ' <span class="pill">×' + n + '</span>' : ''}</div><div class="ds">+${fmt(B.r * bldM(i) * globalM())}${T.perSec} ${T.each}${x}</div></div><div class="rt">${costH({ c })}</div><div class="cnt">${S.own[i]}</div></button>` });
+    }
+  },
+  ups(it, T) {
+    const ups = [];
+    for (let i = 0; i < BLD.length; i++) if (upReady(i)) { const c = upCost(i); ups.push({ c, k: 'u' + i, h: `<button class="it ${canPay(c) ? 'can' : ''}" data-a="u" data-i="${i}"><div class="ic">${BLD_ICO[i]}</div><div class="tx"><div class="nm">${fs(T.upB, T.bld[i])}</div><div class="ds">${fs(T.upBd, T.bld[i])}</div></div><div class="rt">${costH(c)}</div></button>` }); }
+    GUP.forEach((g, gi) => { if (gupVisible(g)) { const c = gupCost(g); ups.push({ c, k: 'g' + g.id, h: `<button class="it ${canPay(c) ? 'can' : ''}" data-a="g" data-i="${g.id}"><div class="ic">✨</div><div class="tx"><div class="nm">${T.gup[gi]}</div><div class="ds">${effText(g.e, g.m)}</div></div><div class="rt">${costH(c)}</div></button>` }); } });
+    ups.sort((a, b) => a.c.c - b.c.c); for (const u of ups) it.push(u);
+    if (!ups.length) it.push({ k: 'none', h: `<div class="note">${T.noUps}</div>` });
+  },
+  camp(it, T) {
+    if (S.won) it.push({ k: 'end', h: `<div class="story"><div class="pt">🌟</div><div><b>${T.ending[0]}</b><br>${T.ending[1]}<br><br><b>${fs(T.frontier, frontier())}</b></div></div>` });
+    else {
+      const k = S.ch, C = CH[k];
+      it.push({ k: 'hd' + k, h: `<div class="h3"><span>${fs(T.chapter, k + 1)}/5 · ${T.pl[k]}</span>${btn('story', k, '💬')}</div><div class="story"><div class="pt">${PORT[k]}</div><div><b>${T.story[k][0]}</b><br>${T.story[k][1]}</div></div>` });
+      C.o.forEach((o, j) => {
+        const d = objDone(k, j); const txt = o[0] === 'own' ? fs(T.obj.own, fmt(o[1]), T.bld[o[2]]) : fs(T.obj[o[0]], fmt(o[1]));
+        it.push({ k: 'o' + k + j + d, h: `<div class="obj ${d ? 'done' : ''}"><div class="ck">${d ? '✅' : '⬜'}</div><div class="tx"><div>${txt}</div>${d ? '' : `<div class="small" data-lv="obj|${j}"></div><div class="bar"><i data-bar="objB|${j}"></i></div>`}</div></div>` });
+      });
+      const gc = gateCost(), ready = chObjDone(k), title = C.beacon ? fs(T.beaconB, S.beacon + 1) : fs(T.gate, T.pl[k + 1]);
+      it.push({ k: 'gt' + k + S.beacon + ready + canGate(), h: `<div class="h3">${C.beacon ? '🗼' : '🌀'} ${title}</div><div class="card"><div>${costH(gc)}</div>${ready ? `<div class="bar"><i data-bar="gateB|0"></i></div>` : `<div class="small">${T.gateNeed}</div>`}<div class="small" style="margin-top:4px">${C.beacon ? '' : T.chRew}</div><div class="row">${btn('gate', null, T.gateBtn, 'pri', !canGate())}</div></div>` });
+    }
+    if (S.ch > 0) it.push({ k: 'past' + S.ch + S.won, h: `<div class="h3">🗺️</div>` + T.pl.slice(0, S.ch + (S.won ? 1 : 0)).map((n, i) => `<div class="obj done"><div class="ck">✅</div><div class="tx">${fs(T.chapter, i + 1)} · ${n}</div>${btn('story', i, '💬')}</div>`).join('') });
+  },
+  crew(it, T) {
+    const full = S.crew.n >= crewCap(), c = crewCost();
+    it.push({ k: 'ci', h: `<div class="note">${T.crewInfo}</div>` });
+    it.push({ k: 'hire' + full, h: `<button class="it ${!full && S.cr >= c ? 'can' : ''}" data-a="hire" ${full ? 'disabled' : ''}><div class="ic">🧑‍🚀</div><div class="tx"><div class="nm">${T.hire}</div><div class="ds">${fs(T.crewCap, S.crew.n, crewCap())} · ${fs(T.idle, crewIdle())}</div></div><div class="rt">${full ? '' : costH({ c })}</div></button>` });
+    for (const k of STATIONS) {
+      const N = T.stN[k];
+      it.push({ k: 's' + k + S.crew[k] + crewIdle(), h: `<div class="obj"><div class="ck">${STATION_ICO[k]}</div><div class="tx"><b>${N[0]}</b><div class="small">${N[1]}</div></div>${btn('as', k + ':-1', '−', '', S.crew[k] <= 0)}<b class="cnt" style="min-width:28px;text-align:center">${S.crew[k]}</b>${btn('as', k + ':1', '+', crewIdle() > 0 ? 'pri' : '', crewIdle() <= 0)}</div>` });
+    }
+  },
+  fleet(it, T) {
+    it.push({ k: 'fi', h: `<div class="note">${T.fleetInfo}</div>` });
+    for (let s = 0; s < fleetN(); s++) {
+      const x = S.fleet[s];
+      if (!x) { it.push({ k: 'f' + s, h: `<div class="obj"><div class="ck">🛰️</div><div class="tx"><b>${fs(T.slot, s + 1)}</b><div class="small">${T.idleSlot}</div></div></div>` }); continue; }
+      const nm = x.pid ? T.patrolN[PATROL.findIndex(p => p.id === x.pid)][0] : T.pl[x.ch] + ' · ' + (x.i + 1);
+      if (x.end > now()) { it.push({ k: 'f' + s + x.end, h: `<div class="obj"><div class="ck">🚀</div><div class="tx"><b>${fs(T.slot, s + 1)}</b><div class="small">${T.scouting}: ${nm} · ${T.back} <b data-lv="fl|${s}"></b></div></div></div>` }); continue; }
+      if (needsChoice(x)) {
+        const t = scoutType(x), Q = T.secQ[t]; const fc = fightCost();
+        it.push({ k: 'f' + s + 'q' + x.end, h: `<div class="card"><b>${SECTOR_ICO[t]} ${T.secT[t]}</b><div class="small">${Q[0]}</div><div class="row">${btn('fc', s + ':0', Q[1], 'pri')}${btn('fc', s + ':1', fs(Q[2], fmt(fc)), '', t === 'pirates' && S.alloy < fc)}</div></div>` });
+      } else it.push({ k: 'f' + s + 'd' + x.end, h: `<button class="it can" data-a="fc" data-i="${s}:0"><div class="ic">🎁</div><div class="tx"><div class="nm">${T.collect}: ${x.pid ? T.secT.patrol : T.secT[scoutType(x)]}</div><div class="ds">${nm}</div></div></button>` });
+    }
+    const p = fleetPl == null ? S.ch : fleetPl, free = S.fleet.slice(0, fleetN()).some(x => !x);
+    it.push({ k: 'map' + p, h: `<div class="h3">${fs(T.planet, T.pl[p])}<span class="small">${fs(T.explored, scanned(p))}</span></div>` });
+    it.push({ k: 'grid' + p + S.sec[p].join('') + free, h: `<div class="sec">${S.sec[p].map((v, i) => { const t = SECTORS[p][i]; return v === 2 ? `<div class="sc done">${SECTOR_ICO[t]}<br><span>${T.secT[t]}</span></div>` : v === 1 ? `<div class="sc go">🚀<br><span>${T.scouting}</span></div>` : `<button class="sc" data-a="go" data-i="${p}:${i}" ${free ? '' : 'disabled'}>❔<br><span>${fmtT(secDur(p, i))}</span></button>`; }).join('')}</div>${free ? '' : `<div class="small">${T.noSlot}</div>`}` });
+    if (patrolOpen()) {
+      it.push({ k: 'ph', h: `<div class="h3">🛡️ ${T.secT.patrol}</div><div class="note">${T.patrolInfo}</div>` });
+      it.push({ k: 'pt' + free, h: `<div class="card" style="display:flex;gap:6px;flex-wrap:wrap">${PATROL.map((x, j) => `<button style="flex:1;min-width:100px" data-a="pa" data-i="${x.id}" ${free ? '' : 'disabled'}><b>${T.patrolN[j][0]}</b><br><span class="small">${fmtT(x.dur * hangarM())}</span></button>`).join('')}</div>` });
+    }
+  },
+  lab(it, T) {
+    it.push({ k: 'info' + Math.floor(S.data), h: `<div class="note">${T.labInfo}<br><b>${ICO.data} ${fmt(Math.floor(S.data))}</b> · +${dataRate().toFixed(3)}${T.perSec}</div>` });
+    RES.forEach((r, i) => { const own = has(S.res, r.id); it.push({ k: 'r' + i + own, h: `<button class="it ${!own && S.data >= r.c ? 'can' : ''}" data-a="r" data-i="${r.id}" ${own ? 'disabled' : ''}><div class="ic">${own ? '✅' : '🔬'}</div><div class="tx"><div class="nm">${T.resN[i][0]}</div><div class="ds">${T.resN[i][1]}</div></div><div class="rt">${own ? '' : costH({ data: r.c })}</div></button>` }); });
+  },
+  launch(it, T) {
+    it.push({ k: 'hd' + S.dm + S.dmEarned, h: `<div class="h3">🌌 ${fs(T.dmHave, S.dm, 4 * S.dmEarned)}</div><div class="note">${T.launchInfo}</div>` });
+    const n = dmFor(S.total);
+    it.push({ k: 'btn' + n, h: `<div class="card">${n >= 1 ? '' : `<div class="small">${fs(T.launchNo, fmt(1e10))}</div>`}<div class="small">${T.launchNext}<span data-lv="dmNext|0"></span></div><div class="row">${btn('la', null, fs(T.launchBtn, n), 'pri', n < 1)}</div></div>` });
+    it.push({ k: 'ph', h: `<div class="h3">${T.perks}</div>` });
+    PERK.forEach((r, i) => { const own = has(S.perk, r.id), open = i === 0 || has(S.perk, PERK[i - 1].id); it.push({ k: 'p' + i + own + open, h: `<button class="it ${!own && open && S.dm >= r.c ? 'can' : ''} ${open || own ? '' : 'lock'}" data-a="pk" data-i="${r.id}" ${own || !open ? 'disabled' : ''}><div class="ic">${own ? '✅' : open ? '🌌' : '🔒'}</div><div class="tx"><div class="nm">${T.perkN[i][0]}</div><div class="ds">${T.perkN[i][1]}</div></div><div class="rt">${own ? '' : costH({ dm: r.c })}</div></button>` }); });
+  },
+  event: renderEvent, more: renderMore
+};
+const ACT = {
+  b: i => buyBld(+i, buyN) > 0,
+  u: i => { const ok = buyUp(+i); if (ok) sfx('up'); return ok; },
+  g: i => { const ok = buyGup(i); if (ok) sfx('up'); return ok; },
+  r: i => { const ok = buyRes(i); if (ok) toast(L().resDone + ': ' + L().resN[RES.findIndex(r => r.id === i)][0], true); return ok; },
+  pk: i => { const ok = buyPerk(i); if (ok) sfx('up'); return ok; },
+  gate: () => buildGate(),
+  la: () => { confirmBox(fs(L().launchQ, dmFor(S.total)), () => { const n = launch(); if (n) { sfx('big'); toast('🌌 +' + n, true); LIST.tab = null; refresh(); } }); return null; },
+  hire: () => { const ok = hireCrew(); if (ok) sfx('buy'); return ok; },
+  as: i => { const [k, d] = i.split(':'); return assign(k, +d); },
+  pl: i => { fleetPl = +i; LIST.tab = null; return true; },
+  go: i => { const [p, j] = i.split(':').map(Number); const s = S.fleet.slice(0, fleetN()).findIndex(x => !x); const ok = s >= 0 && sendScout(s, p, j); if (ok) sfx('abil'); return ok; },
+  pa: i => { const s = S.fleet.slice(0, fleetN()).findIndex(x => !x); const ok = s >= 0 && sendPatrol(s, i); if (ok) sfx('abil'); return ok; },
+  fc: i => { const [s, c] = i.split(':').map(Number); const r = collectScout(s, c); if (r) { sfx('bonus'); toast(foundText(r), true); } return !!r; },
+  fl: i => flareChoose(+i),
+  td: i => { const ok = trade(+i); if (ok) sfx('buy'); return ok; },
+  ab: i => useAbil(i)
+};
+function foundText(r) {
+  const T = L(); const p = [];
+  if (r.c) p.push(ICO.cr + ' ' + fmt(r.c)); if (r.ore) p.push(ICO.ore + ' ' + fmt(r.ore)); if (r.alloy) p.push(ICO.alloy + ' ' + fmt(r.alloy)); if (r.data) p.push(ICO.data + ' ' + r.data);
+  if (r.relic) p.push('🗿 ' + T.relicT); if (r.crew) p.push('🧑‍🚀 ' + T.crewT);
+  return (SECTOR_ICO[r.t] || '🛡️') + ' ' + T.found + ': ' + p.join(' · ');
+}
+const BUFF_L = { oc: '⚡×3', comet: '☄️×3', flare: '☀️×½', drone: '🤖👆×5' };
+function hudUpdate() {
+  const T = L(); $('coins').textContent = ICO.cr + ' ' + fmt(S.cr); $('rate').textContent = '+' + fmt(rate()) + T.perSec + '  ·  👆 ' + fmt(tapPower());
+  const z = S.tut >= 4 ? season() : null;
+  const r = [(S.ch >= 1 || S.ore > 0) && `${ICO.ore} ${fmt(S.ore)}`, (S.ch >= 1 || S.alloy > 0) && `<i class="${S.smeltEff < 0.98 && smeltNeed() > 0 ? 'lowx' : ''}">${ICO.alloy} ${fmt(S.alloy)}</i>`, (S.ch >= 1 || S.data > 0) && `${ICO.data} ${fmt(Math.floor(S.data))}`, S.dmEarned > 0 && `${ICO.dm} ${S.dm}`, z && S.ev && `${SEASON_ICO[z.s.id]} ${fmt(S.ev.cur)}`].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+  if ($('res')._h !== r) { $('res').innerHTML = r; $('res')._h = r; }
+  const t0 = now(); const b = S.buffs.filter(x => x.end > t0).map(x => `<span class="${x.m < 1 ? 'neg' : ''}">${x.src === 'comet' && x.k === 'tap' ? '☄️👆×7' : BUFF_L[x.src] || ''} ${Math.ceil((x.end - t0) / 1000)}s</span>`).join('');
+  if ($('buffs')._h !== b) { $('buffs').innerHTML = b; $('buffs')._h = b; }
+  const ab = ABIL.filter(abilOpen).map(a => { const j = ABIL.indexOf(a); const cd = (S.cd[a.id] || 0) - t0; const N = T.abil[j]; return `<button data-a="ab" data-i="${a.id}" class="${cd <= 0 ? 'rdy' : ''}" title="${N[0]}: ${N[1]}" aria-label="${N[0]}">${a.ico}<i>${cd <= 0 ? T.abilReady : Math.floor(Math.ceil(cd / 1000) / 60) + ':' + String(Math.ceil(cd / 1000) % 60).padStart(2, '0')}</i></button>`; }).join('');
+  if ($('abils')._h !== ab) { $('abils').innerHTML = ab; $('abils')._h = ab; }
+}
+function bannerHtml() {
+  const T = L();
+  if (S.flare) { const W = T.flare, fc = flareCost(); return `<b>${W[0]}</b> <span class="small">⏳ <span data-lv="cd|${S.flare.end}"></span></span><div class="small">${W[1]}</div><div class="row">${btn('fl', 0, fs(W[2], fmt(fc)), 'pri', S.alloy < fc)}${btn('fl', 1, W[3])}</div>`; }
+  if (S.trader) {
+    const m = S.trader; const part = o => [o.c && ICO.cr + ' ' + fmt(o.c), o.ore && ICO.ore + ' ' + fmt(o.ore), o.alloy && ICO.alloy + ' ' + fmt(o.alloy), o.data && ICO.data + ' ' + o.data].filter(Boolean).join(' ');
+    return `<b>${T.trader}</b> <span class="small">${T.traderInfo} <span data-lv="cd|${m.end}"></span></span>` + m.offers.map((o, i) => { const done = m.done.indexOf(i) >= 0; return `<div class="row" style="align-items:center;margin-top:5px"><span style="flex:2;font-size:13px">${part(o.give)} → <b>${part(o.get)}</b></span>${btn('td', i, done ? T.traded : T.trade, '', done || !canPay(o.give)).replace('<button', '<button style="flex:1;min-width:80px"')}</div>`; }).join('');
+  }
+  if (S.shower && S.tut >= 4) return `<b>${T.shower}</b> <span class="small">⏳ <span data-lv="cd|${S.shower.end}"></span></span>`;
+  return '';
+}
+function tipState() { if (S.tut >= 4 || (S.tut === 3 && !LIVE.comet)) return null; return { text: L().tut[S.tut], top: S.tut === 3 ? '62%' : '44%' }; }
+function sceneTap(x, y, key) {
+  const T = L(); const hit = key ? null : sceneHit(x, y);
+  if (hit && hit.t === 'comet') { const rw = catchComet(); sfx('bonus'); float(x, y, rw.k === 'cr' ? '+' + fmt(rw.n) : rw.k === 'data' ? '+' + rw.n + ' ' + ICO.data : rw.k === 'alloy' ? '+' + fmt(rw.n) + ' ' + ICO.alloy : rw.k === 'boost' ? '×3!' : '👆×7', '#ffd36b'); toast('☄️ ' + fs(T.cometR[rw.k], rw.n ? fmt(rw.n) : ''), true); updateTip(); }
+  else if (hit && hit.t === 'met') { const g = catchMeteor(hit.i); sfx('buy'); float(x, y, '+' + fmt(g) + ' ' + ICO.ore, '#ffb37a'); }
+  else if (hit && hit.t === 'tok') { const n = catchTok(); const z = season(); sfx('ev'); float(x, y, '+' + n + ' ' + (z ? SEASON_ICO[z.s.id] : ''), '#bfe6ff'); }
+  else { const g = tap(); sfx('tap'); float(x, y, '+' + fmt(g)); }
+}
+function onStart() { }
+function onEmit(k, d) {
+  const T = L();
+  if (k === 'buy') sfx('buy');
+  else if (k === 'obj') { toast('✅ ' + T.objDone); sfx('up'); }
+  else if (k === 'chapter') { sfx('big'); toast('🌀 ' + fs(T.newCh, T.pl[d]), true); fleetPl = null; queue(() => showStory(d)); }
+  else if (k === 'beacon') { sfx('big'); toast('🗼 ' + fs(T.beaconDone, d), true); }
+  else if (k === 'flare') sfx('bad'); else if (k === 'trader' || k === 'shower') sfx('ev');
+  else if (k === 'tut') updateTip(); else if (k === 'res' || k === 'perk') sfx('up'); else if (k === 'abil') sfx('abil');
+}
+
+boot();
+
+</script>
+</body>
+</html>
