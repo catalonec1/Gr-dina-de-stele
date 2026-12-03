@@ -1,0 +1,14 @@
+/* Starhaven Colony: temă spațială */
+:root{--bg:#05060f;--panel:#0e1226;--panel2:#141a36;--card:#1c2448;--line:rgba(150,180,255,.16);--ink:#eef2ff;--dim:#9aa6cc;--acc:#ffcf6b;--acc2:#7fe0ff}
+#menu{background:radial-gradient(circle at 50% 120%,rgba(181,83,60,.55),rgba(5,6,15,.8) 60%)}
+#menu h1{text-shadow:0 4px 0 #6e2a1c,0 8px 0 rgba(0,0,0,.3),0 0 40px rgba(255,180,110,.45)}
+#menu h1 span{text-shadow:0 4px 0 #1c4a72,0 7px 0 rgba(0,0,0,.3)}
+.sec{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sec .sc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:22px;min-height:64px}
+.sec .sc span{font-size:11px;color:var(--dim)}
+.sec button.sc{border-color:rgba(127,224,255,.45)}
+.sec .sc.done{opacity:.6}.sec .sc.go{border-color:var(--acc)}
+.note.warn{color:#ffb37a}
+#res i{font-style:normal}#res i.lowx{color:#ffb37a}
+.obj button{min-width:38px;padding:6px 8px}
+#banner{bottom:70px}

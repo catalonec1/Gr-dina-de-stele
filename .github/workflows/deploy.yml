@@ -88,7 +88,9 @@ jobs:
         run: node rain/tests/run.js
       - name: Teste Cloudrail Isles
         run: node isles/tests/run.js
-      - name: Meniuri derulabile cu degetul (11 jocuri)
+      - name: Teste Starhaven Colony
+        run: node star/tests/run.js
+      - name: Meniuri derulabile cu degetul (12 jocuri)
         run: node tests/menu-touch.js
       - name: Teste Grădina de stele v1.7
         run: node tests/v17.js
@@ -186,6 +188,10 @@ jobs:
         run: |
           mkdir -p dist/web/isles
           cp isles/index.html isles/launch/cover-630x500.png isles/launch/icon-512.png dist/web/isles/
+      - name: Adaugă Starhaven Colony în /star/ (nelistat)
+        run: |
+          mkdir -p dist/web/star
+          cp star/index.html star/launch/cover-630x500.png star/launch/icon-512.png dist/web/star/
       - name: Pagini SQL Pocket (politică de confidențialitate)
         run: cp -r sql-pocket dist/web/
       - name: Pagini extensii Pocket (suport + confidențialitate)
