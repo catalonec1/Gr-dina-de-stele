@@ -2,7 +2,7 @@
 // și nimic din el să nu rămână tăiat deasupra. node tests/menu-touch.js
 const { chromium } = require('playwright');
 const path = require('path');
-const GAMES = ['putt', 'quilt', 'glide', 'grove', 'trail', 'shelf', 'rain', 'harbor', 'kiln', 'cocoon', 'isles', 'star', 'ember'];
+const GAMES = ['putt', 'quilt', 'glide', 'grove', 'trail', 'shelf', 'rain', 'harbor', 'kiln', 'cocoon', 'isles', 'star', 'ember', 'reef'];
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => {
