@@ -90,7 +90,9 @@ jobs:
         run: node isles/tests/run.js
       - name: Teste Starhaven Colony
         run: node star/tests/run.js
-      - name: Meniuri derulabile cu degetul (12 jocuri)
+      - name: Teste Ember Guild
+        run: node ember/tests/run.js
+      - name: Meniuri derulabile cu degetul (13 jocuri)
         run: node tests/menu-touch.js
       - name: Teste Grădina de stele v1.7
         run: node tests/v17.js
@@ -192,6 +194,10 @@ jobs:
         run: |
           mkdir -p dist/web/star
           cp star/index.html star/launch/cover-630x500.png star/launch/icon-512.png dist/web/star/
+      - name: Adaugă Ember Guild în /ember/ (nelistat)
+        run: |
+          mkdir -p dist/web/ember
+          cp ember/index.html ember/launch/cover-630x500.png ember/launch/icon-512.png dist/web/ember/
       - name: Pagini SQL Pocket (politică de confidențialitate)
         run: cp -r sql-pocket dist/web/
       - name: Pagini extensii Pocket (suport + confidențialitate)

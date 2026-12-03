@@ -1,0 +1,1347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Ember Guild</title>
+<meta name="description" content="Idle fantasy RPG with a five-region campaign. Hire ten heroes, defeat monsters and region bosses, build your guild hall, collect relics, take quests, open treasure chests, rekindle the guild fire for souls and join seasonal festivals. Progress continues offline.">
+<meta name="theme-color" content="#140b08">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23140b08'/%3E%3Cpath d='M32 8q14 16 8 30q6-4 6-10q8 12 0 22q-6 8-14 8t-14-8q-8-10 0-22q0 6 6 10q-6-14 8-30z' fill='%23ff7a2f'/%3E%3Cpath d='M32 30q8 10 3 20q-3 4-3 4t-3-4q-5-10 3-20z' fill='%23ffd36b'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0f1c3a;--panel:#14213f;--panel2:#1c2c52;--card:#22355f;--line:rgba(170,200,255,.16);--ink:#f5f2e8;--dim:#a9b8d8;--acc:#ffcf6b;--acc2:#7fe0d0;--ok:#7bd88f;--bad:#ff7a6b;--ore:#e0965a;--bp:#8fc1ff;--seal:#d7a6ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:rgba(170,200,255,.09);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;transition:transform .08s,background .15s}
+button:hover{background:rgba(170,200,255,.17)}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.42;cursor:default;transform:none}
+button.pri{background:linear-gradient(180deg,#ffe19a,#f2a63d);color:#3b1f00;border:none;font-weight:800;box-shadow:0 4px 0 #a5620f}
+button.pri:active{transform:translateY(2px);box-shadow:0 2px 0 #a5620f}
+button.pri:disabled{box-shadow:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#scene{position:relative;flex:0 0 42%;min-height:220px;overflow:hidden}
+#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+#panel{flex:1;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line);min-height:0;box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+@media (min-width:860px) and (min-aspect-ratio:1/1){#app{flex-direction:row}#scene{flex:1 1 auto;min-height:0}#panel{flex:0 0 440px;border-top:none;border-left:1px solid var(--line)}}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top)) 10px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.75);z-index:3}
+#hud .l{display:flex;flex-direction:column;gap:1px}
+#coins{font-size:28px;font-weight:900;line-height:1.05;color:#fff6dc}
+#rate{font-size:14px;color:var(--acc)}
+#res{display:flex;gap:10px;font-size:13px;margin-top:2px;flex-wrap:wrap}
+#res span{background:rgba(10,18,40,.55);border-radius:10px;padding:1px 8px}
+#hud button{pointer-events:auto;background:rgba(10,18,40,.6);min-width:42px;min-height:40px;font-size:18px;padding:4px 8px}
+#buffs{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+#buffs span{font-size:12px;background:linear-gradient(90deg,#ffe19a,#ff9f5a);color:#3b1f00;border-radius:10px;padding:2px 8px;font-weight:800}
+#buffs span.neg{background:linear-gradient(90deg,#8a9bb8,#5b6a88);color:#fff}
+#abils{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;z-index:3}
+#abils button{width:54px;height:54px;border-radius:16px;font-size:24px;padding:0;position:relative;background:rgba(10,18,40,.72);overflow:hidden}
+#abils button i{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);font-style:normal;font-size:11px;font-weight:800;line-height:16px}
+#abils button.rdy{box-shadow:0 0 0 2px var(--acc),0 0 16px rgba(255,200,100,.5)}
+#banner{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:4;width:min(94%,420px);display:none}
+#banner.on{display:block;animation:pop .3s ease}
+.card{background:rgba(18,30,60,.95);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.card b{color:var(--acc)}
+.card .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.card .row button{flex:1;min-width:110px}
+#banner .row button{padding:6px 8px;font-size:14px}
+@media (max-width:600px){#banner{font-size:13px}#toasts{top:96px}.toast{font-size:13px;padding:5px 10px}}
+#toasts{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:94%}
+.toast{background:rgba(14,24,50,.94);border:1px solid var(--line);border-radius:14px;padding:7px 14px;font-size:14px;font-weight:700;animation:pop .3s ease;box-shadow:0 6px 20px rgba(0,0,0,.4);text-align:center}
+.toast.gold{border-color:var(--acc);color:var(--acc)}
+#tip{position:absolute;left:50%;transform:translateX(-50%);top:44%;z-index:5;background:#fff6dc;color:#3b1f00;border-radius:16px;padding:9px 14px;font-weight:800;font-size:15px;width:min(90%,360px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none;pointer-events:none;animation:bob 1.6s ease-in-out infinite}
+#tip.on{display:block}
+@keyframes bob{0%,100%{margin-top:0}50%{margin-top:-6px}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+#banner.on{animation:none}
+.hl{animation:hl 1.2s ease-in-out infinite!important}
+@keyframes hl{0%,100%{box-shadow:0 0 0 2px var(--acc)}50%{box-shadow:0 0 0 5px rgba(255,207,107,.35),0 0 22px rgba(255,207,107,.6)}}
+#tabs{display:flex;gap:3px;padding:6px 6px 0;overflow-x:auto;scrollbar-width:none;flex:0 0 auto}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:1 0 auto;padding:7px 9px;font-size:13px;border-radius:12px 12px 0 0;border-bottom:none;background:rgba(170,200,255,.05);white-space:nowrap;position:relative}
+#tabs button.on{background:var(--panel2);color:var(--acc);font-weight:800}
+#tabs button em{position:absolute;top:1px;right:2px;background:var(--bad);color:#fff;font-style:normal;font-size:10px;font-weight:800;border-radius:8px;padding:0 4px;line-height:14px;min-width:14px}
+#tools{display:flex;gap:6px;padding:6px 8px;align-items:center;font-size:13px;color:var(--dim);background:var(--panel2);flex:0 0 auto}
+#tools:empty{display:none}
+#tools button{padding:4px 10px;font-size:13px;border-radius:10px}
+#tools button.on{background:var(--acc);color:#3b1f00;border-color:transparent;font-weight:800}
+#list{flex:1;overflow-y:auto;padding:6px 8px calc(12px + env(safe-area-inset-bottom));background:var(--panel2);-webkit-overflow-scrolling:touch}
+.it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:5px 0;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.it.can{border-color:rgba(255,207,107,.55)}
+.it.lock{opacity:.5}
+.it .ic{font-size:26px;width:36px;text-align:center;flex:0 0 36px}
+.it .tx{flex:1;min-width:0}
+.it .nm{font-weight:800;font-size:15px}
+.it .ds{font-size:12px;color:var(--dim);margin-top:1px}
+.it .rt{text-align:right;font-size:13px;white-space:nowrap}
+.it .cnt{font-size:20px;font-weight:900;color:var(--acc2);min-width:34px;text-align:right}
+.cost{font-weight:800;color:var(--acc);white-space:nowrap}
+.cost.no{color:var(--bad)}
+.note{color:var(--dim);font-size:13px;padding:6px 4px;line-height:1.35}
+.h3{font-size:16px;font-weight:900;margin:10px 2px 4px;color:#fff6dc;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar{height:8px;background:rgba(0,0,0,.3);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),#4fb3ff);border-radius:6px}
+.obj{display:flex;gap:8px;align-items:center;padding:7px 10px;margin:4px 0;border-radius:12px;background:var(--card)}
+.obj .ck{font-size:18px;width:22px;text-align:center}
+.obj.done{opacity:.65}
+.obj .tx{flex:1}
+.story{display:flex;gap:10px;align-items:flex-start;background:rgba(255,246,220,.07);border-radius:14px;padding:10px;margin:6px 0;font-size:14px;line-height:1.4}
+.story .pt{font-size:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.ach{background:var(--card);border-radius:12px;padding:8px;text-align:center;font-size:12px;border:1px solid var(--line)}
+.ach b{display:block;font-size:13px;margin-bottom:2px}
+.ach.off{opacity:.38}
+.ach .i{font-size:22px}
+.trk{display:flex;align-items:center;gap:8px;padding:7px 10px;margin:4px 0;background:var(--card);border-radius:12px}
+.trk .at{font-weight:900;color:var(--acc2);min-width:42px}
+.trk .tx{flex:1;font-size:14px}
+.trk.got{opacity:.55}
+.sw{display:inline-block;width:46px;height:20px;border-radius:5px;vertical-align:middle;margin-right:6px;border:2px solid rgba(0,0,0,.3)}
+.stat{display:flex;justify-content:space-between;padding:5px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.stat b{color:var(--acc)}
+.screen{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(5,10,26,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:12px}
+.screen.on{display:flex}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;width:min(94vw,440px);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:pop .3s ease}
+.box h2{margin:0 0 10px;text-align:center;font-size:22px;color:#fff6dc}
+.box .row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.set{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);gap:10px;min-height:46px}
+.set button{min-width:92px}
+.set input[type=range]{width:140px;accent-color:var(--acc)}
+#menu{background:linear-gradient(180deg,rgba(10,20,50,.25),rgba(5,10,26,.75));flex-direction:column;text-align:center}
+#menu h1{margin:0;font-size:clamp(44px,12vw,78px);line-height:.95;color:#fff6dc;font-weight:900;text-shadow:0 4px 0 #b4621c,0 8px 0 rgba(0,0,0,.3),0 0 40px rgba(255,200,100,.5)}
+#menu h1 span{display:block;color:var(--acc2);font-size:.62em;text-shadow:0 4px 0 #1c6a72,0 7px 0 rgba(0,0,0,.3)}
+#menu .sub{color:var(--dim);max-width:380px;margin:12px auto 16px;font-size:15px;line-height:1.35}
+#menu .mb{display:flex;flex-direction:column;gap:8px;align-items:center}
+#menu .mb button{width:min(78vw,280px);font-size:19px;padding:12px 0}
+#ver{font-size:12px;color:var(--dim);margin-top:12px;opacity:.75}
+.pill{display:inline-block;background:rgba(170,200,255,.12);border-radius:10px;padding:1px 8px;font-size:12px;margin-left:4px}
+.small{font-size:12px;color:var(--dim)}
+/* meniu derulabil la atingere: centrat, dar accesibil când nu încape */
+.screen{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.screen>:first-child{margin-top:auto!important}.screen>:last-child{margin-bottom:auto!important}
+
+/* Ember Guild: temă fantasy, jar și piatră */
+:root{--bg:#140b08;--panel:#1f1310;--panel2:#2a1a14;--card:#38231a;--line:rgba(255,190,140,.16);--ink:#fff3e6;--dim:#c9a98f;--acc:#ffb347;--acc2:#ff7a2f}
+#menu{background:radial-gradient(circle at 50% 115%,rgba(255,122,47,.55),rgba(20,11,8,.85) 60%)}
+#menu h1{text-shadow:0 4px 0 #7a2a10,0 8px 0 rgba(0,0,0,.3),0 0 40px rgba(255,140,60,.5)}
+#menu h1 span{text-shadow:0 4px 0 #5a3a12,0 7px 0 rgba(0,0,0,.3)}
+.stg{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:4px 0 8px}
+.stg button{min-height:40px;padding:4px;font-size:14px;border-radius:10px}
+.stg button.on{border-color:var(--acc);background:#5a3218}
+.stg button.boss{color:#ffb37a}
+.note.warn{color:#ffb37a}
+.obj button{min-width:38px;padding:6px 8px}
+#banner{bottom:70px}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="scene">
+    <canvas id="sc" aria-label="battlefield"></canvas>
+    <div id="hud">
+      <div class="l"><span id="coins">0</span><span id="rate"></span><div id="res"></div><div id="buffs"></div></div>
+      <div><button id="bSet" aria-label="settings">⚙️</button></div>
+    </div>
+    <div id="abils"></div>
+    <div id="banner" class="card"></div>
+    <div id="toasts"></div>
+    <div id="tip"></div>
+  </div>
+  <div id="panel">
+    <div id="tabs"></div>
+    <div id="tools"></div>
+    <div id="list"></div>
+  </div>
+</div>
+<div id="menu" class="screen">
+  <h1 id="mTitle">Ember<span>Guild</span></h1>
+  <div class="sub" id="mSub"></div>
+  <div class="mb">
+    <button class="pri" id="bPlay"></button>
+    <button id="bNew"></button>
+    <button id="bMSet"></button>
+    <button id="bLang">🌐</button>
+  </div>
+  <div id="ver"></div>
+</div>
+<div id="modal" class="screen"><div class="box" id="mbox"></div></div>
+<script>
+// ---- kit/i18n.js ----
+// ===== kit comun: texte de interfață comune (RO/EN/RU); jocul adaugă TX cu textele proprii =====
+const LANGS = ['en', 'ro', 'ru'];
+const TXC = {
+  en: {
+    play: 'Play', cont: 'Continue', newGame: 'New game', settings: 'Settings', lang: 'Language', sfx: 'Sound effects', music: 'Music', vol: 'Volume',
+    sci: 'Scientific numbers', motion: 'Animations', exp: 'Export save', imp: 'Import save', impQ: 'Paste a save code:', impBad: 'That save code is not valid.', copied: 'Save code copied',
+    reset: 'Delete progress', resetQ: 'Start over? All progress will be lost.', close: 'Close', cancel: 'Cancel', confirm: 'Confirm', ok: 'OK', on: 'On', off: 'Off', ver: 'Version {0}',
+    d: 'd', h: 'h', m: 'm', s: 's', perSec: '/s', claim: 'Claim', each: 'each', buyX: 'Buy',
+    away: 'Welcome back!', awayT: 'You were away for {0}. Your crew kept working:', awayCap: 'Offline earnings: up to {0} at {1}% speed.',
+    login: 'Daily reward', loginT: 'Day {0}', streak: '{0}-day streak', daily: 'Daily challenges', dailyDone: 'Daily challenge complete!',
+    evEnds: 'ends in', evTrack: 'Festival rewards', evBonus: 'Bonus chest', evNone: 'No festival right now. The next one starts on {0}.', week: 'This week: {0}',
+    ach: 'Trophies', achInfo: '{0}/{1} · +{2}% to everything', achGot: 'Trophy: {0}', skins: 'Styles', inUse: 'in use', use: 'Use', skinGot: 'New style: {0}',
+    stats: 'Statistics', chapter: 'Chapter {0}', objDone: 'Goal complete!', abilReady: 'ready'
+  },
+  ro: {
+    play: 'Joacă', cont: 'Continuă', newGame: 'Joc nou', settings: 'Setări', lang: 'Limba', sfx: 'Efecte sonore', music: 'Muzică', vol: 'Volum',
+    sci: 'Numere științifice', motion: 'Animații', exp: 'Exportă salvarea', imp: 'Importă salvarea', impQ: 'Lipește un cod de salvare:', impBad: 'Codul de salvare nu este valid.', copied: 'Codul de salvare a fost copiat',
+    reset: 'Șterge progresul', resetQ: 'O iei de la capăt? Tot progresul se pierde.', close: 'Închide', cancel: 'Renunță', confirm: 'Confirmă', ok: 'Bine', on: 'Pornit', off: 'Oprit', ver: 'Versiunea {0}',
+    d: 'z', h: 'h', m: 'm', s: 's', perSec: '/s', claim: 'Ia', each: 'fiecare', buyX: 'Cumpără',
+    away: 'Bine ai revenit!', awayT: 'Ai lipsit {0}. Echipajul a muncit în continuare:', awayCap: 'Câștig offline: până la {0}, la {1}% din viteză.',
+    login: 'Recompensa zilei', loginT: 'Ziua {0}', streak: '{0} zile la rând', daily: 'Provocările zilei', dailyDone: 'Provocare zilnică îndeplinită!',
+    evEnds: 'se termină în', evTrack: 'Recompensele festivalului', evBonus: 'Cufăr bonus', evNone: 'Acum nu e niciun festival. Următorul începe pe {0}.', week: 'Săptămâna aceasta: {0}',
+    ach: 'Trofee', achInfo: '{0}/{1} · +{2}% la tot', achGot: 'Trofeu: {0}', skins: 'Stiluri', inUse: 'folosit', use: 'Folosește', skinGot: 'Stil nou: {0}',
+    stats: 'Statistici', chapter: 'Capitolul {0}', objDone: 'Obiectiv îndeplinit!', abilReady: 'gata'
+  },
+  ru: {
+    play: 'Играть', cont: 'Продолжить', newGame: 'Новая игра', settings: 'Настройки', lang: 'Язык', sfx: 'Звуки', music: 'Музыка', vol: 'Громкость',
+    sci: 'Научная запись', motion: 'Анимации', exp: 'Экспорт сохранения', imp: 'Импорт сохранения', impQ: 'Вставьте код сохранения:', impBad: 'Код сохранения неверный.', copied: 'Код сохранения скопирован',
+    reset: 'Удалить прогресс', resetQ: 'Начать заново? Весь прогресс будет потерян.', close: 'Закрыть', cancel: 'Отмена', confirm: 'Подтвердить', ok: 'ОК', on: 'Вкл', off: 'Выкл', ver: 'Версия {0}',
+    d: 'д', h: 'ч', m: 'м', s: 'с', perSec: '/с', claim: 'Забрать', each: 'каждый', buyX: 'Купить',
+    away: 'С возвращением!', awayT: 'Вас не было {0}. Команда продолжала работать:', awayCap: 'Офлайн-доход: до {0}, на {1}% скорости.',
+    login: 'Награда дня', loginT: 'День {0}', streak: '{0} дн. подряд', daily: 'Задания дня', dailyDone: 'Задание дня выполнено!',
+    evEnds: 'закончится через', evTrack: 'Награды праздника', evBonus: 'Бонусный сундук', evNone: 'Сейчас праздника нет. Следующий начнётся {0}.', week: 'На этой неделе: {0}',
+    ach: 'Трофеи', achInfo: '{0}/{1} · +{2}% ко всему', achGot: 'Трофей: {0}', skins: 'Стили', inUse: 'выбран', use: 'Выбрать', skinGot: 'Новый стиль: {0}',
+    stats: 'Статистика', chapter: 'Глава {0}', objDone: 'Цель выполнена!', abilReady: 'готово'
+  }
+};
+
+// ---- data.js ----
+// ===== Ember Guild — date de joc (fără DOM) =====
+const VERSION = '1.0';
+const GAME_ID = 'emberguild';
+const SAVE_KEY = 'ember-guild-v1';
+
+// Monștri: 5 regiuni × 20 etape; fiecare etapă are 10 valuri; la fiecare a 5-a etapă un boss, la a 20-a bossul regiunii.
+const WAVES = 10, HP0 = 8, HP_GROW = 1.9, HP_KNEE = 70, HP_GROW2 = 1.78, BOSS_HP = 8, BOSS_T = 30, GOLD_DIV = 18, RESPAWN = 0.5;
+const REGIONS = 5, STAGES_PER = 20, FINAL_STAGE = 100;
+const MON_N = 4; // feluri de monștri pe regiune
+// Obiectivele regiunii: trebuie îndeplinite ca să poți provoca bossul regiunii (etapa 20, 40, ...)
+const CH = [
+  { o: [['heroes', 3], ['kills', 150], ['goblin', 1], ['taps', 300]] },
+  { o: [['guild', 3], ['quest', 3], ['relics', 2], ['kills', 1500]] },
+  { o: [['rekindle', 1], ['chest', 3], ['relics', 6], ['quest', 12]] },
+  { o: [['rekindle', 3], ['guild', 15], ['moon', 3], ['lvl', 1200]] },
+  { o: [['relics', 14], ['quest', 40], ['rekindle', 5], ['ach', 22]] }
+];
+
+// 10 eroi, câte 2 pe regiune. c = cost de bază, d = daune/s la nivelul 1
+const HERO = [
+  { c: 10, d: 1, ico: '🗡️' }, { c: 80, d: 6, ico: '🏹' },
+  { c: 1500, d: 80, ico: '🛡️' }, { c: 250000, d: 8000, ico: '🔮' },
+  { c: 5e+07, d: 1e+06, ico: '🪓' }, { c: 1.2e+10, d: 1.5e+08, ico: '🧝' },
+  { c: 3e+12, d: 2.5e+10, ico: '🐉' }, { c: 8e+14, d: 4e+12, ico: '⚔️' },
+  { c: 2e+17, d: 6e+14, ico: '🌙' }, { c: 6e+19, d: 1e+17, ico: '☀️' }
+];
+const HERO_GROW = 1.075;
+const HERO_AT = [1, 4, 10, 20, 30, 42, 55, 68, 80, 92]; // etapa (record) la care se deblochează eroul
+const HERO_MS = [10, 25, 50, 75, 100, 150, 200, 250, 300]; // la fiecare prag daunele eroului ×2 (×4 la 100, 200, 300)
+
+// Clădirile breslei, plătite cu jar 🔥 (de la bossi și misiuni). Nivel maxim 10.
+const GUILD = [
+  { id: 'forge', ico: '⚒️', e: 'dps', m: 0.15 },
+  { id: 'vault', ico: '💰', e: 'gold', m: 0.15 },
+  { id: 'arena', ico: '👊', e: 'tap', m: 0.3 },
+  { id: 'tavern', ico: '🍺', e: 'offline', m: 1 },
+  { id: 'shrine', ico: '⛩️', e: 'boss', m: 3 },
+  { id: 'chapel', ico: '🔔', e: 'crit', m: 0.01 }
+];
+const GUILD_COST = [1, 2, 3, 5, 8, 12, 18, 26, 36, 50];
+
+// Relicve de colecție (cad din bossi). Fiecare dublură crește nivelul (max 5).
+const RELIC = [
+  { id: 'fang', e: 'dps', m: 0.05 }, { id: 'coin', e: 'gold', m: 0.05 }, { id: 'gauntlet', e: 'tap', m: 0.1 }, { id: 'hourglass', e: 'boss', m: 1 },
+  { id: 'eye', e: 'crit', m: 0.005 }, { id: 'feather', e: 'goblin', m: 0.1 }, { id: 'lantern', e: 'offline', m: 0.5 }, { id: 'map', e: 'quest', m: 0.1 },
+  { id: 'crown', e: 'dps', m: 0.08 }, { id: 'chalice', e: 'gold', m: 0.08 }, { id: 'horn', e: 'abil', m: 0.1 }, { id: 'rune', e: 'soul', m: 0.05 },
+  { id: 'mirror', e: 'crit', m: 0.005 }, { id: 'scale', e: 'dps', m: 0.1 }, { id: 'key', e: 'chest', m: 0.15 }, { id: 'heart', e: 'all', m: 0.05 },
+  { id: 'star', e: 'gold', m: 0.1 }, { id: 'ember', e: 'ember', m: 0.1 }, { id: 'skull', e: 'boss', m: 1 }, { id: 'sun', e: 'all', m: 0.08 }
+];
+const RELIC_MAX = 5;
+
+// Suflete (prestigiu: Reaprinde focul) — arbore de avantaje
+const PERK = [
+  { id: 'kindle', c: 1, e: 'all', m: 1.25 },
+  { id: 'fists', c: 2, e: 'tap', m: 3 },
+  { id: 'purse', c: 3, e: 'start' },
+  { id: 'greed', c: 5, e: 'gold', m: 2 },
+  { id: 'hunter', c: 8, e: 'goblin', m: 2 },
+  { id: 'camp', c: 12, e: 'offCap' },
+  { id: 'scout', c: 18, e: 'skip' },
+  { id: 'thrift', c: 26, e: 'cost' },
+  { id: 'clock', c: 36, e: 'cd' },
+  { id: 'patron', c: 50, e: 'quest' },
+  { id: 'legacy', c: 70, e: 'all', m: 1.5 },
+  { id: 'phoenix', c: 100, e: 'all', m: 2 }
+];
+
+// Abilități active
+const ABIL = [
+  { id: 'rally', unlock: 1, dur: 30, cd: 300, ico: '📯' },  // daunele eroilor ×3
+  { id: 'storm', unlock: 2, dur: 20, cd: 240, ico: '🔥' },  // 8 atingeri/s automat, atingeri ×3
+  { id: 'midas', unlock: 3, dur: 30, cd: 420, ico: '👑' }   // aur ×3
+];
+
+// Misiuni pe panoul breslei
+const QUEST_T = ['kill', 'boss', 'taps', 'gold', 'lvl', 'goblin'];
+
+// Festivaluri
+const SEASON_ICO = { frost: '❄️', bloom: '🌸', sun: '☀️', harvest: '🎃' };
+const TRACK = [
+  { at: 10, r: ['ember', 3] }, { at: 25, r: ['skin', 0] }, { at: 50, r: ['gold', 1800] }, { at: 80, r: ['ember', 5] },
+  { at: 120, r: ['relic', 1] }, { at: 170, r: ['skin', 1] }, { at: 230, r: ['soul', 3] }, { at: 300, r: ['ember', 10] },
+  { at: 400, r: ['relic', 1] }, { at: 500, r: ['skin', 2] }
+];
+const BONUS_REW = ['ember', 2];
+const WEEKLY = [
+  { id: 'goldWeek', e: 'gold', m: 2 },
+  { id: 'goblinWeek', e: 'goblinFreq', m: 2 },
+  { id: 'questWeek', e: 'quest', m: 2 },
+  { id: 'tapWeek', e: 'tap', m: 3 }
+];
+
+// Stiluri: culorile stindardului breslei
+const SKINS = [
+  { id: 'classic', b: '#c0392b', a: '#f1c40f' },
+  { id: 'woods', b: '#2e7d4f', a: '#c8e6a0', ch: 0 },
+  { id: 'crypt', b: '#5d4b8a', a: '#d7c4ff', ch: 1 },
+  { id: 'peaks', b: '#d35400', a: '#ffd27a', ch: 2 },
+  { id: 'citadel', b: '#5dade2', a: '#ffffff', ch: 3 },
+  { id: 'void', b: '#1b1035', a: '#ff6bd5', ch: 4 },
+  { id: 'frost0', b: '#e9f6ff', a: '#6aa8d8' }, { id: 'frost1', b: '#2e7d4f', a: '#ff4d4d' }, { id: 'frost2', b: '#bfe6ff', a: '#ffffff', glow: 1 },
+  { id: 'bloom0', b: '#ffb7d0', a: '#7a3d5c' }, { id: 'bloom1', b: '#b7e3a0', a: '#ffd1e8' }, { id: 'bloom2', b: '#f5f0ff', a: '#ffb7d0', glow: 1 },
+  { id: 'sun0', b: '#ffd23f', a: '#ee4266' }, { id: 'sun1', b: '#3bceac', a: '#ffd23f' }, { id: 'sun2', b: '#ff9f1c', a: '#ffffff', glow: 1 },
+  { id: 'harvest0', b: '#d9822b', a: '#5c3317' }, { id: 'harvest1', b: '#8c2f39', a: '#f4a259' }, { id: 'harvest2', b: '#f2c14e', a: '#fff1c1', glow: 1 }
+];
+
+// Trofee
+const ACH = [
+  ['life', 1e3], ['life', 1e6], ['life', 1e9], ['life', 1e12], ['life', 1e15],
+  ['taps', 100], ['taps', 1000], ['taps', 10000],
+  ['kills', 100], ['kills', 1000], ['kills', 10000], ['kills', 100000],
+  ['boss', 1], ['boss', 10], ['boss', 50],
+  ['stage', 20], ['stage', 50], ['stage', 100], ['stage', 150],
+  ['lvl', 100], ['lvl', 1000], ['heroes', 10],
+  ['relics', 5], ['relics', 20], ['guild', 20], ['guild', 60],
+  ['quest', 10], ['quest', 100], ['goblin', 10], ['goblin', 50],
+  ['rekindle', 1], ['rekindle', 5], ['crit', 500],
+  ['streak', 7], ['track', 10], ['away', 1]
+];
+const ACH_BONUS = 0.03;
+
+const DAILY = [['taps', 300], ['kill', 400], ['boss', 3], ['quest', 2], ['abil', 2], ['earn', 15], ['goblin', 3], ['lvl', 50]];
+const DAILY_REW = ['ember', 2];
+const LOGIN = [['ember', 1], ['gold', 600], ['ember', 2], ['gold', 900], ['ember', 3], ['gold', 1800], ['soul', 1]];
+
+const MUSIC = { chords: [[45, 52, 57], [43, 50, 55], [41, 48, 53], [40, 47, 52]], scale: [0, 2, 3, 5, 7, 8, 10, 12], step: 0.22, pad: 'triangle', lead: 'square' };
+
+// ---- i18n.js ----
+// ===== Ember Guild — texte RO/EN/RU =====
+const TX = {
+  en: {
+    sub: 'Lead the Ember Guild through five dark regions. Hire heroes, beat bosses against the clock, collect relics and rekindle the last fire of the kingdom.',
+    tabs: { main: 'Heroes', camp: 'Map', guild: 'Guild', relic: 'Relics', quest: 'Quests', soul: 'Rekindle', event: 'Events', more: 'More' },
+    gold: 'Gold', ember: 'Embers', soul: 'Souls',
+    heroN: [['Tom', 'Squire'], ['Lia', 'Archer'], ['Brann', 'Shieldbearer'], ['Vesna', 'Fire Mage'], ['Hrok', 'Berserker'], ['Sylwen', 'Elf Ranger'], ['Kael', 'Dragon Rider'], ['Ren', 'Blademaster'], ['Selene', 'Moon Priestess'], ['Aurel', 'Sun Knight']],
+    dpsT: '{0} damage/s', msT: 'level {0}: damage ×2', lvT: 'Lv {0}', hireT: 'Hire', lockH: 'Joins at stage {0}', buyMs: 'Next ×2',
+    guildInfo: 'Guild buildings use 🔥 embers. Bosses, quests and region goals give embers. Upgrades are permanent.',
+    guildN: { forge: ['Forge', 'Hero damage +15% per level'], vault: ['Vault', 'Gold +15% per level'], arena: ['Training Arena', 'Tap damage +30% per level'], tavern: ['Tavern', '+1 h offline time per level'], shrine: ['Shrine of Time', 'Boss timer +3 s per level'], chapel: ['Bell Chapel', 'Critical chance +1% per level'] },
+    guildLv: 'Level {0}/{1}', maxed: 'max',
+    relicInfo: 'Bosses drop relics. Every duplicate raises the relic level (max 5). Region bosses always drop one.', relicLv: 'Level {0}/{1}',
+    relicN: { fang: 'Wolf Fang', coin: 'Lucky Coin', gauntlet: 'Iron Gauntlet', hourglass: 'Sand Hourglass', eye: 'Hawk Eye', feather: 'Goblin Feather', lantern: 'Night Lantern', map: 'Old Map', crown: 'Broken Crown', chalice: 'Gold Chalice', horn: 'War Horn', rune: 'Soul Rune', mirror: 'Silver Mirror', scale: 'Dragon Scale', key: 'Skeleton Key', heart: 'Ember Heart', star: 'Fallen Star', ember: 'Phoenix Ash', skull: 'Lich Skull', sun: 'Sunstone' },
+    relicE: { dps: 'Hero damage +{0}%', gold: 'Gold +{0}%', tap: 'Tap damage +{0}%', boss: 'Boss timer +{0} s', crit: 'Critical chance +{0}%', goblin: 'Goblins +{0}% more often', offline: '+{0} h offline time', quest: 'Quest rewards +{0}%', abil: 'Abilities last +{0}%', soul: 'Souls +{0}% stronger', chest: 'Chests +{0}% better', all: 'Damage and gold +{0}%', ember: 'Embers from bosses +{0}%' },
+    rg: ['Whispering Woods', 'Sunken Crypts', 'Ashen Peaks', 'Frost Citadel', 'Void Throne'],
+    chN: ['Whispering Woods', 'Sunken Crypts', 'Ashen Peaks', 'Frost Citadel', 'Void Throne'],
+    mon: [['Moss Slime', 'Thorn Wolf', 'Mushroom Imp', 'Bark Golem', 'Old Hollow Bear', 'The Wicker Witch'], ['Bone Rat', 'Crypt Bat', 'Drowned Knight', 'Wailing Ghost', 'Grave Warden', 'The Lich of Tides'], ['Ash Lizard', 'Lava Beetle', 'Cinder Harpy', 'Magma Troll', 'Furnace Giant', 'The Ember Wyrm'], ['Ice Sprite', 'Snow Yeti', 'Frost Archer', 'Glacier Knight', 'Winter Hound', 'The Frozen Queen'], ['Void Eye', 'Shadow Stalker', 'Rift Horror', 'Star Eater', 'Null Colossus', 'The Void King']],
+    story: [
+      ['The last fire is going out.', 'I am Cinder, the spirit of the kingdom\'s last flame. Shadows crawl out of the Whispering Woods, and only your guild can stop them. Tap the monsters, hire heroes and finish the region goals. Then challenge the Wicker Witch.'],
+      ['The Sunken Crypts.', 'Scout Mira found the way down. The dead walk here, and their bosses guard old relics. Spend embers on guild buildings: they stay with you forever. The board in the guild hall has quests too.'],
+      ['The Ashen Peaks.', 'Priest Oswin says the mountain remembers every fallen hero. When the climb gets too hard, rekindle the fire: your heroes rest, and you gain souls that make the next journey stronger. Beware the blood moon.'],
+      ['The Frost Citadel.', 'Mage Thalia never liked the cold. The Frozen Queen has locked the north in ice. Every rekindle brings us closer. Keep your relics close and your guild warm.'],
+      ['The Void Throne.', 'This is where the shadows come from. Beat the Void King on stage 100, and the last fire of the kingdom will burn bright again.']
+    ],
+    ending: ['🔥 The fire burns again!', 'The Void King falls and light returns to all five regions. Songs about the Ember Guild will be sung for a hundred years. You can keep going deeper: every 10 stages past 100 give a Frontier rank (×1.25 damage).'],
+    frontier: 'Frontier rank: {0}',
+    obj: { heroes: 'Hire {0} heroes', kills: 'Defeat {0} monsters', goblin: 'Catch {0} treasure goblin', taps: 'Tap {0} times', guild: 'Reach {0} guild levels in total', quest: 'Complete {0} quests', relics: 'Collect {0} different relics', rekindle: 'Rekindle the fire {0} times', chest: 'Open {0} chests', moon: 'Fight under {0} blood moons', lvl: 'Reach {0} hero levels in total', ach: 'Earn {0} trophies' },
+    goalsT: 'Goals to challenge {0}', blockedT: 'Finish the region goals to challenge the region boss.', stageT: 'Stage {0}', waveT: 'wave {0}/{1}', farmT: 'farming', fightBoss: 'Fight the boss', bossFailT: 'The boss was too strong! Your heroes retreat to farm gold.',
+    stages: 'Stages', goTo: 'Go to stage', newCh: 'New region: {0}', bossKillT: 'Boss defeated!',
+    tut: ['1/4 Tap the monster 10 times', '2/4 Hire Tom the Squire in the list below', '3/4 Open the Map tab', '4/4 Catch the treasure goblin!'],
+    questInfo: 'Quests fill themselves as you play. Each one gives gold and embers.', qT: { kill: 'Defeat {0} monsters', boss: 'Defeat {0} bosses', taps: 'Tap {0} times', gold: 'Earn {0} gold', lvl: 'Gain {0} hero levels', goblin: 'Catch {0} goblin' }, questNone: 'New quests arrive in', reward: 'Reward',
+    soulHave: 'Souls: {0} · damage +{1}%', soulInfo: 'Rekindle the fire: heroes, gold and stages reset. Regions, relics, guild buildings, embers and trophies stay. Every soul gives +6% hero damage forever, and you can spend souls on perks.',
+    soulNo: 'Reach stage {0} to earn souls.', soulNext: 'Souls for this run: ', soulBtn: 'Rekindle (+{0} 👻)', soulQ: 'Rekindle the fire for {0} souls? Heroes and stages will reset.', perks: 'Soul perks',
+    perkN: [['Kindling', 'Hero damage ×1.25'], ['Iron Fists', 'Taps ×3'], ['Full Purse', 'Start every run with 10K gold'], ['Greed', 'Gold ×2'], ['Goblin Hunter', 'Goblin rewards ×2'], ['Campfire', '+4 h offline time'], ['Scout\'s Path', 'Only 6 waves per stage'], ['Thrift', 'Heroes cost 10% less'], ['Clockwork', 'Ability cooldowns −25%'], ['Patron', 'Quest rewards ×1.5'], ['Legacy', 'Hero damage ×1.5'], ['Phoenix', 'Hero damage ×2']],
+    chest: ['🧰 A strange chest!', 'It might be a mimic. Open it carefully for gold, or break the lock: embers and maybe a relic, but it can bite.', 'Open carefully', 'Break the lock'],
+    chestR: { gold: '+{0} gold', ember: '+{0} embers', bite: 'Mimic bite! Damage ×0.5 for 20 s' },
+    moon: ['🌕 Blood moon', 'Accept the challenge: for 60 s monsters have ×2 health but drop ×3 gold.', 'Fight', 'Wait it out'],
+    goblinR: { gold: '+{0} gold', boost: 'Hero damage ×3 for 20 s!', ember: '+{0} ember', taps: 'Taps ×7 for 25 s!' },
+    abil: [['Rally', 'Hero damage ×3 for 30 s'], ['Firestorm', 'Taps ×3 and 8 automatic taps per second for 20 s'], ['Golden Touch', 'Gold ×3 for 30 s']],
+    sea: { frost: ['Winter Fire Festival', 'Snowflakes', 'Snowflakes fall on the battlefield until January 15. Tap them, beat bosses and finish quests for festival rewards.'], bloom: ['Spring Blossom Fair', 'Blossoms', 'Blossoms drift over the woods until April 30. Collect them for spring rewards.'], sun: ['Midsummer Tournament', 'Sun tokens', 'The summer tournament lasts until July 31. Collect sun tokens for summer rewards.'], harvest: ['Harvest Lantern Night', 'Lanterns', 'Lanterns glow over the crypts until November 5. Collect them for autumn rewards.'] },
+    weekN: { goldWeek: 'Gold week: gold ×2', goblinWeek: 'Goblin week: twice as many goblins', questWeek: 'Quest week: quest rewards ×2', tapWeek: 'Tap week: taps ×3' },
+    dch: { taps: 'Tap {0} times', kill: 'Defeat {0} monsters', boss: 'Defeat {0} bosses', quest: 'Complete {0} quests', abil: 'Use {0} abilities', earn: 'Earn {0} gold', goblin: 'Catch {0} goblins', lvl: 'Gain {0} hero levels' },
+    achN: ['First Coins', 'Rich Guild', 'Dragon Hoard', 'Royal Treasury', 'Gold Mountain', 'Busy Fingers', 'Fast Hands', 'Tap Legend', 'First Hunt', 'Monster Slayer', 'Beast Bane', 'Legend of the Hunt', 'Boss Breaker', 'Boss Hunter', 'Boss Legend', 'Into the Woods', 'Halfway Down', 'Fire Rekindled', 'Beyond the Void', 'Trainer', 'Master Trainer', 'Full Roster', 'Collector', 'Relic Keeper', 'Builder', 'Grand Guild', 'Errand Runner', 'Quest Master', 'Goblin Catcher', 'Goblin Bane', 'New Flame', 'Eternal Flame', 'Critical Thinker', 'Loyal Leader', 'Festival Star', 'Rested Guild'],
+    achD: { life: 'Earn {0} gold in total', taps: 'Tap {0} times', kills: 'Defeat {0} monsters', boss: 'Defeat {0} bosses', stage: 'Reach stage {0}', lvl: 'Reach {0} hero levels in total', heroes: 'Hire all {0} heroes', relics: 'Collect {0} different relics', guild: 'Reach {0} guild levels', quest: 'Complete {0} quests', goblin: 'Catch {0} goblins', rekindle: 'Rekindle the fire {0} times', crit: 'Land {0} critical hits', streak: 'Log in {0} days in a row', track: 'Claim {0} festival rewards', away: 'Come back after time away' },
+    skinN: ['Guild Red', 'Forest Green', 'Crypt Violet', 'Ash Orange', 'Citadel Blue', 'Void Black', 'Snowfield', 'Evergreen', 'Winter Light', 'Cherry Bloom', 'Fresh Leaf', 'Pearl Blossom', 'Tournament Gold', 'Lagoon', 'Summer Sun', 'Pumpkin', 'Harvest Wine', 'Lantern Glow'],
+    st: { life: 'Gold earned', best: 'Best damage/s', taps: 'Taps', kills: 'Monsters defeated', boss: 'Bosses defeated', goblin: 'Goblins caught', quest: 'Quests', rekindle: 'Rekindles', crit: 'Critical hits', play: 'Play time' },
+    killsAway: 'Monsters defeated: {0}', perSec: '/s', farmBtn: 'Stay and farm'
+  },
+  ro: {
+    sub: 'Conduci Breasla Jarului prin cinci regiuni întunecate. Angajează eroi, învinge bossi contra cronometru, adună relicve și reaprinde ultimul foc al regatului.',
+    tabs: { main: 'Eroi', camp: 'Hartă', guild: 'Breaslă', relic: 'Relicve', quest: 'Misiuni', soul: 'Reaprinde', event: 'Evenimente', more: 'Mai mult' },
+    gold: 'Aur', ember: 'Jar', soul: 'Suflete',
+    heroN: [['Tom', 'Scutier'], ['Lia', 'Arcașă'], ['Brann', 'Purtător de scut'], ['Vesna', 'Magă de foc'], ['Hrok', 'Berserker'], ['Sylwen', 'Arcaș elf'], ['Kael', 'Călăreț de dragon'], ['Ren', 'Maestru al spadei'], ['Selene', 'Preoteasa Lunii'], ['Aurel', 'Cavalerul Soarelui']],
+    dpsT: '{0} daune/s', msT: 'nivelul {0}: daune ×2', lvT: 'Nv {0}', hireT: 'Angajează', lockH: 'Vine la etapa {0}', buyMs: 'Următorul ×2',
+    guildInfo: 'Clădirile breslei se plătesc cu 🔥 jar. Primești jar de la bossi, misiuni și obiectivele regiunilor. Îmbunătățirile sunt permanente.',
+    guildN: { forge: ['Forja', 'Daunele eroilor +15% pe nivel'], vault: ['Tezaurul', 'Aur +15% pe nivel'], arena: ['Arena de antrenament', 'Daunele atingerii +30% pe nivel'], tavern: ['Hanul', '+1 h de timp offline pe nivel'], shrine: ['Altarul Timpului', 'Timpul pentru boss +3 s pe nivel'], chapel: ['Capela cu clopot', 'Șansa de lovitură critică +1% pe nivel'] },
+    guildLv: 'Nivelul {0}/{1}', maxed: 'maxim',
+    relicInfo: 'Bossii lasă relicve. Fiecare dublură crește nivelul relicvei (maxim 5). Bossii de regiune lasă mereu una.', relicLv: 'Nivelul {0}/{1}',
+    relicN: { fang: 'Colț de lup', coin: 'Moneda norocoasă', gauntlet: 'Mănușa de fier', hourglass: 'Clepsidra de nisip', eye: 'Ochi de șoim', feather: 'Pană de spiriduș', lantern: 'Felinarul nopții', map: 'Harta veche', crown: 'Coroana ruptă', chalice: 'Potirul de aur', horn: 'Cornul de război', rune: 'Runa sufletului', mirror: 'Oglinda de argint', scale: 'Solz de dragon', key: 'Cheia-schelet', heart: 'Inima de jar', star: 'Steaua căzută', ember: 'Cenușă de phoenix', skull: 'Craniul de lich', sun: 'Piatra soarelui' },
+    relicE: { dps: 'Daunele eroilor +{0}%', gold: 'Aur +{0}%', tap: 'Daunele atingerii +{0}%', boss: 'Timpul pentru boss +{0} s', crit: 'Șansa critică +{0}%', goblin: 'Spiridușii apar cu {0}% mai des', offline: '+{0} h de timp offline', quest: 'Recompensele misiunilor +{0}%', abil: 'Abilitățile țin +{0}%', soul: 'Sufletele cu {0}% mai puternice', chest: 'Cuferele cu {0}% mai bune', all: 'Daune și aur +{0}%', ember: 'Jarul de la bossi +{0}%' },
+    rg: ['Pădurea Șoaptelor', 'Criptele Scufundate', 'Piscurile de Cenușă', 'Citadela de Ger', 'Tronul Hăului'],
+    chN: ['Pădurea Șoaptelor', 'Criptele Scufundate', 'Piscurile de Cenușă', 'Citadela de Ger', 'Tronul Hăului'],
+    mon: [['Mâzgă de mușchi', 'Lup cu spini', 'Spiriduș-ciupercă', 'Golem de scoarță', 'Ursul bătrân din scorbură', 'Vrăjitoarea de nuiele'], ['Șobolan de os', 'Liliac de criptă', 'Cavalerul înecat', 'Fantoma care bocește', 'Paznicul mormintelor', 'Lichul mareelor'], ['Șopârlă de cenușă', 'Gândac de lavă', 'Harpie de jar', 'Trol de magmă', 'Uriașul din cuptor', 'Balaurul de jar'], ['Spiriduș de gheață', 'Yeti de zăpadă', 'Arcaș de ger', 'Cavaler de ghețar', 'Câinele iernii', 'Regina înghețată'], ['Ochiul hăului', 'Pânditorul din umbră', 'Groaza din ruptură', 'Mâncătorul de stele', 'Colosul neantului', 'Regele Hăului']],
+    story: [
+      ['Ultimul foc se stinge.', 'Sunt Cinder, spiritul ultimei flăcări a regatului. Umbrele ies din Pădurea Șoaptelor și doar breasla ta le poate opri. Atinge monștrii, angajează eroi și termină obiectivele regiunii. Apoi provoacă Vrăjitoarea de nuiele.'],
+      ['Criptele Scufundate.', 'Cercetașa Mira a găsit drumul în jos. Aici umblă morții, iar bossii lor păzesc relicve vechi. Cheltuie jarul pe clădirile breslei: rămân cu tine pentru totdeauna. Pe panoul din sala breslei sunt și misiuni.'],
+      ['Piscurile de Cenușă.', 'Preotul Oswin spune că muntele își amintește de fiecare erou căzut. Când urcușul devine prea greu, reaprinde focul: eroii se odihnesc, iar tu primești suflete care fac următoarea călătorie mai puternică. Ferește-te de luna sângerie.'],
+      ['Citadela de Ger.', 'Maga Thalia n-a iubit niciodată frigul. Regina înghețată a închis nordul în gheață. Fiecare reaprindere ne aduce mai aproape. Ține relicvele aproape și breasla la căldură.'],
+      ['Tronul Hăului.', 'De aici vin umbrele. Învinge-l pe Regele Hăului la etapa 100, iar ultimul foc al regatului va arde din nou cu putere.']
+    ],
+    ending: ['🔥 Focul arde din nou!', 'Regele Hăului cade, iar lumina se întoarce în toate cele cinci regiuni. Cântecele despre Breasla Jarului se vor cânta o sută de ani. Poți coborî mai departe: fiecare 10 etape după 100 dau un rang de Frontieră (daune ×1,25).'],
+    frontier: 'Rang de Frontieră: {0}',
+    obj: { heroes: 'Angajează {0} eroi', kills: 'Învinge {0} monștri', goblin: 'Prinde {0} spiriduș cu comoară', taps: 'Atinge de {0} ori', guild: 'Ajungi la {0} niveluri de breaslă în total', quest: 'Termină {0} misiuni', relics: 'Adună {0} relicve diferite', rekindle: 'Reaprinde focul de {0} ori', chest: 'Deschide {0} cufere', moon: 'Luptă sub {0} luni sângerii', lvl: 'Ajungi la {0} niveluri de erou în total', ach: 'Câștigă {0} trofee' },
+    goalsT: 'Obiective ca să provoci: {0}', blockedT: 'Termină obiectivele regiunii ca să provoci bossul regiunii.', stageT: 'Etapa {0}', waveT: 'valul {0}/{1}', farmT: 'strângi aur', fightBoss: 'Luptă cu bossul', bossFailT: 'Bossul a fost prea puternic! Eroii se retrag să strângă aur.',
+    stages: 'Etape', goTo: 'Mergi la etapa', newCh: 'Regiune nouă: {0}', bossKillT: 'Boss învins!',
+    tut: ['1/4 Atinge monstrul de 10 ori', '2/4 Angajează-l pe Tom Scutierul din lista de jos', '3/4 Deschide fila Hartă', '4/4 Prinde spiridușul cu comoară!'],
+    questInfo: 'Misiunile se completează singure în timp ce joci. Fiecare dă aur și jar.', qT: { kill: 'Învinge {0} monștri', boss: 'Învinge {0} bossi', taps: 'Atinge de {0} ori', gold: 'Câștigă {0} aur', lvl: 'Crește eroii cu {0} niveluri', goblin: 'Prinde {0} spiriduș' }, questNone: 'Misiuni noi sosesc în', reward: 'Recompensă',
+    soulHave: 'Suflete: {0} · daune +{1}%', soulInfo: 'Reaprinde focul: eroii, aurul și etapele o iau de la zero. Regiunile, relicvele, clădirile breslei, jarul și trofeele rămân. Fiecare suflet dă +6% daune eroilor pentru totdeauna, iar sufletele se cheltuie pe avantaje.',
+    soulNo: 'Ajungi la etapa {0} ca să câștigi suflete.', soulNext: 'Suflete pentru această călătorie: ', soulBtn: 'Reaprinde (+{0} 👻)', soulQ: 'Reaprinzi focul pentru {0} suflete? Eroii și etapele o iau de la zero.', perks: 'Avantaje din suflete',
+    perkN: [['Iască', 'Daunele eroilor ×1,25'], ['Pumni de fier', 'Atingeri ×3'], ['Pungă plină', 'Fiecare călătorie începe cu 10K aur'], ['Lăcomie', 'Aur ×2'], ['Vânător de spiriduși', 'Recompensele spiridușilor ×2'], ['Foc de tabără', '+4 h de timp offline'], ['Cărarea cercetașului', 'Doar 6 valuri pe etapă'], ['Chibzuință', 'Eroii costă cu 10% mai puțin'], ['Mecanism de ceas', 'Reîncărcarea abilităților −25%'], ['Patron', 'Recompensele misiunilor ×1,5'], ['Moștenire', 'Daunele eroilor ×1,5'], ['Phoenix', 'Daunele eroilor ×2']],
+    chest: ['🧰 Un cufăr ciudat!', 'Poate fi un mimic. Deschide-l cu grijă pentru aur sau sparge lacătul: jar și poate o relicvă, dar poate mușca.', 'Deschide cu grijă', 'Sparge lacătul'],
+    chestR: { gold: '+{0} aur', ember: '+{0} jar', bite: 'Mușcătură de mimic! Daune ×0,5 timp de 20 s' },
+    moon: ['🌕 Lună sângerie', 'Accepți provocarea: 60 s monștrii au viață ×2, dar lasă aur ×3.', 'Luptă', 'Așteaptă să treacă'],
+    goblinR: { gold: '+{0} aur', boost: 'Daunele eroilor ×3 timp de 20 s!', ember: '+{0} jar', taps: 'Atingeri ×7 timp de 25 s!' },
+    abil: [['Adunarea', 'Daunele eroilor ×3 timp de 30 s'], ['Furtuna de foc', 'Atingeri ×3 și 8 atingeri automate pe secundă, 20 s'], ['Atingerea de aur', 'Aur ×3 timp de 30 s']],
+    sea: { frost: ['Festivalul Focului de Iarnă', 'Fulgi de nea', 'Fulgi de nea cad pe câmpul de luptă până pe 15 ianuarie. Atinge-i, învinge bossi și termină misiuni pentru recompensele festivalului.'], bloom: ['Târgul Florilor de Primăvară', 'Flori', 'Flori plutesc peste pădure până pe 30 aprilie. Strânge-le pentru recompensele de primăvară.'], sun: ['Turnirul de la Miezul Verii', 'Jetoane de soare', 'Turnirul de vară ține până pe 31 iulie. Strânge jetoane de soare pentru recompensele de vară.'], harvest: ['Noaptea Felinarelor de Recoltă', 'Felinare', 'Felinare strălucesc peste cripte până pe 5 noiembrie. Strânge-le pentru recompensele de toamnă.'] },
+    weekN: { goldWeek: 'Săptămâna aurului: aur ×2', goblinWeek: 'Săptămâna spiridușilor: de două ori mai mulți spiriduși', questWeek: 'Săptămâna misiunilor: recompense ×2', tapWeek: 'Săptămâna atingerilor: atingeri ×3' },
+    dch: { taps: 'Atinge de {0} ori', kill: 'Învinge {0} monștri', boss: 'Învinge {0} bossi', quest: 'Termină {0} misiuni', abil: 'Folosește {0} abilități', earn: 'Câștigă {0} aur', goblin: 'Prinde {0} spiriduși', lvl: 'Crește eroii cu {0} niveluri' },
+    achN: ['Primii bani', 'Breaslă bogată', 'Comoara dragonului', 'Vistieria regală', 'Munte de aur', 'Degete harnice', 'Mâini rapide', 'Legenda atingerilor', 'Prima vânătoare', 'Ucigaș de monștri', 'Groaza fiarelor', 'Legenda vânătorii', 'Spărgător de bossi', 'Vânător de bossi', 'Legenda bossilor', 'În pădure', 'La jumătatea drumului', 'Focul reaprins', 'Dincolo de hău', 'Antrenor', 'Mare antrenor', 'Echipă completă', 'Colecționar', 'Păstrătorul relicvelor', 'Constructor', 'Marea breaslă', 'Alergător de misiuni', 'Maestrul misiunilor', 'Prinzător de spiriduși', 'Groaza spiridușilor', 'Flacără nouă', 'Flacăra veșnică', 'Lovitură critică', 'Conducător fidel', 'Steaua festivalului', 'Breasla odihnită'],
+    achD: { life: 'Câștigă {0} aur în total', taps: 'Atinge de {0} ori', kills: 'Învinge {0} monștri', boss: 'Învinge {0} bossi', stage: 'Ajungi la etapa {0}', lvl: 'Ajungi la {0} niveluri de erou în total', heroes: 'Angajează toți cei {0} eroi', relics: 'Adună {0} relicve diferite', guild: 'Ajungi la {0} niveluri de breaslă', quest: 'Termină {0} misiuni', goblin: 'Prinde {0} spiriduși', rekindle: 'Reaprinde focul de {0} ori', crit: 'Dă {0} lovituri critice', streak: 'Intră în joc {0} zile la rând', track: 'Ia {0} recompense de festival', away: 'Revino după o pauză' },
+    skinN: ['Roșul breslei', 'Verde de pădure', 'Violet de criptă', 'Portocaliu de cenușă', 'Albastrul citadelei', 'Negrul hăului', 'Câmp de zăpadă', 'Brad', 'Lumină de iarnă', 'Floare de cireș', 'Frunză nouă', 'Floare de perlă', 'Aurul turnirului', 'Lagună', 'Soare de vară', 'Dovleac', 'Vin de toamnă', 'Lumină de felinar'],
+    st: { life: 'Aur câștigat', best: 'Cele mai mari daune/s', taps: 'Atingeri', kills: 'Monștri învinși', boss: 'Bossi învinși', goblin: 'Spiriduși prinși', quest: 'Misiuni', rekindle: 'Reaprinderi', crit: 'Lovituri critice', play: 'Timp de joc' },
+    killsAway: 'Monștri învinși: {0}', perSec: '/s', farmBtn: 'Rămâi și strânge aur'
+  },
+  ru: {
+    sub: 'Ведите Гильдию Углей через пять тёмных регионов. Нанимайте героев, побеждайте боссов на время, собирайте реликвии и разожгите последний огонь королевства.',
+    tabs: { main: 'Герои', camp: 'Карта', guild: 'Гильдия', relic: 'Реликвии', quest: 'Задания', soul: 'Разжечь', event: 'События', more: 'Ещё' },
+    gold: 'Золото', ember: 'Угли', soul: 'Души',
+    heroN: [['Том', 'Оруженосец'], ['Лия', 'Лучница'], ['Бранн', 'Щитоносец'], ['Весна', 'Огненная волшебница'], ['Хрок', 'Берсерк'], ['Сильвен', 'Эльф-следопыт'], ['Каэл', 'Всадник дракона'], ['Рен', 'Мастер клинка'], ['Селена', 'Жрица Луны'], ['Аурел', 'Солнечный рыцарь']],
+    dpsT: '{0} урона/с', msT: 'уровень {0}: урон ×2', lvT: 'Ур {0}', hireT: 'Нанять', lockH: 'Придёт на этапе {0}', buyMs: 'До ×2',
+    guildInfo: 'Здания гильдии стоят 🔥 углей. Угли дают боссы, задания и цели регионов. Улучшения навсегда.',
+    guildN: { forge: ['Кузница', 'Урон героев +15% за уровень'], vault: ['Сокровищница', 'Золото +15% за уровень'], arena: ['Тренировочная арена', 'Урон касания +30% за уровень'], tavern: ['Таверна', '+1 ч офлайн за уровень'], shrine: ['Святилище Времени', 'Время на босса +3 с за уровень'], chapel: ['Часовня с колоколом', 'Шанс крита +1% за уровень'] },
+    guildLv: 'Уровень {0}/{1}', maxed: 'макс.',
+    relicInfo: 'Боссы роняют реликвии. Каждый дубликат повышает уровень реликвии (макс. 5). Боссы регионов всегда роняют одну.', relicLv: 'Уровень {0}/{1}',
+    relicN: { fang: 'Волчий клык', coin: 'Счастливая монета', gauntlet: 'Железная перчатка', hourglass: 'Песочные часы', eye: 'Ястребиный глаз', feather: 'Перо гоблина', lantern: 'Ночной фонарь', map: 'Старая карта', crown: 'Сломанная корона', chalice: 'Золотая чаша', horn: 'Боевой рог', rune: 'Руна души', mirror: 'Серебряное зеркало', scale: 'Драконья чешуя', key: 'Отмычка', heart: 'Сердце углей', star: 'Упавшая звезда', ember: 'Пепел феникса', skull: 'Череп лича', sun: 'Солнечный камень' },
+    relicE: { dps: 'Урон героев +{0}%', gold: 'Золото +{0}%', tap: 'Урон касания +{0}%', boss: 'Время на босса +{0} с', crit: 'Шанс крита +{0}%', goblin: 'Гоблины на {0}% чаще', offline: '+{0} ч офлайн', quest: 'Награды заданий +{0}%', abil: 'Способности дольше на {0}%', soul: 'Души сильнее на {0}%', chest: 'Сундуки лучше на {0}%', all: 'Урон и золото +{0}%', ember: 'Угли от боссов +{0}%' },
+    rg: ['Шепчущий лес', 'Затонувшие склепы', 'Пепельные пики', 'Морозная цитадель', 'Трон Бездны'],
+    chN: ['Шепчущий лес', 'Затонувшие склепы', 'Пепельные пики', 'Морозная цитадель', 'Трон Бездны'],
+    mon: [['Моховая слизь', 'Шипастый волк', 'Грибной бесёнок', 'Голем из коры', 'Старый медведь из дупла', 'Плетёная ведьма'], ['Костяная крыса', 'Склепная мышь', 'Утопший рыцарь', 'Воющий призрак', 'Страж могил', 'Лич приливов'], ['Пепельная ящерица', 'Лавовый жук', 'Угольная гарпия', 'Магмовый тролль', 'Великан из горна', 'Угольный змей'], ['Ледяной дух', 'Снежный йети', 'Морозный лучник', 'Ледниковый рыцарь', 'Зимний пёс', 'Ледяная королева'], ['Око Бездны', 'Теневой охотник', 'Ужас разлома', 'Пожиратель звёзд', 'Колосс пустоты', 'Король Бездны']],
+    story: [
+      ['Последний огонь гаснет.', 'Я Синдер, дух последнего пламени королевства. Тени ползут из Шепчущего леса, и остановить их может только ваша гильдия. Касайтесь монстров, нанимайте героев и выполняйте цели региона. Потом бросьте вызов Плетёной ведьме.'],
+      ['Затонувшие склепы.', 'Разведчица Мира нашла путь вниз. Здесь ходят мертвецы, а их боссы стерегут древние реликвии. Тратьте угли на здания гильдии: они остаются навсегда. На доске в зале гильдии есть и задания.'],
+      ['Пепельные пики.', 'Жрец Освин говорит, что гора помнит каждого павшего героя. Когда подъём станет слишком трудным, разожгите огонь заново: герои отдохнут, а вы получите души, которые сделают следующий поход сильнее. Берегитесь кровавой луны.'],
+      ['Морозная цитадель.', 'Волшебница Талия никогда не любила холод. Ледяная королева заковала север во льды. Каждый новый огонь приближает нас к цели. Держите реликвии рядом, а гильдию в тепле.'],
+      ['Трон Бездны.', 'Отсюда приходят тени. Победите Короля Бездны на 100-м этапе, и последний огонь королевства снова разгорится.']
+    ],
+    ending: ['🔥 Огонь снова горит!', 'Король Бездны пал, и свет вернулся во все пять регионов. Песни о Гильдии Углей будут петь сто лет. Можно идти глубже: каждые 10 этапов после 100 дают ранг Фронтира (урон ×1,25).'],
+    frontier: 'Ранг Фронтира: {0}',
+    obj: { heroes: 'Нанять {0} героев', kills: 'Победить {0} монстров', goblin: 'Поймать {0} гоблина с сокровищем', taps: 'Коснуться {0} раз', guild: 'Набрать {0} уровней гильдии', quest: 'Выполнить {0} заданий', relics: 'Собрать {0} разных реликвий', rekindle: 'Разжечь огонь заново {0} раз', chest: 'Открыть {0} сундука', moon: 'Сразиться под {0} кровавыми лунами', lvl: 'Набрать {0} уровней героев', ach: 'Получить {0} трофеев' },
+    goalsT: 'Цели, чтобы бросить вызов: {0}', blockedT: 'Выполните цели региона, чтобы бросить вызов боссу региона.', stageT: 'Этап {0}', waveT: 'волна {0}/{1}', farmT: 'фарм', fightBoss: 'Бой с боссом', bossFailT: 'Босс оказался сильнее! Герои отступают копить золото.',
+    stages: 'Этапы', goTo: 'Перейти на этап', newCh: 'Новый регион: {0}', bossKillT: 'Босс побеждён!',
+    tut: ['1/4 Коснитесь монстра 10 раз', '2/4 Наймите оруженосца Тома в списке ниже', '3/4 Откройте вкладку «Карта»', '4/4 Поймайте гоблина с сокровищем!'],
+    questInfo: 'Задания выполняются сами по ходу игры. Каждое даёт золото и угли.', qT: { kill: 'Победить {0} монстров', boss: 'Победить {0} боссов', taps: 'Коснуться {0} раз', gold: 'Заработать {0} золота', lvl: 'Поднять героям {0} уровней', goblin: 'Поймать {0} гоблина' }, questNone: 'Новые задания через', reward: 'Награда',
+    soulHave: 'Души: {0} · урон +{1}%', soulInfo: 'Разжечь огонь заново: герои, золото и этапы обнуляются. Регионы, реликвии, здания гильдии, угли и трофеи остаются. Каждая душа даёт +6% урона героев навсегда, а ещё души можно тратить на перки.',
+    soulNo: 'Дойдите до этапа {0}, чтобы получить души.', soulNext: 'Души за этот поход: ', soulBtn: 'Разжечь (+{0} 👻)', soulQ: 'Разжечь огонь заново за {0} душ? Герои и этапы обнулятся.', perks: 'Перки душ',
+    perkN: [['Растопка', 'Урон героев ×1,25'], ['Железные кулаки', 'Касания ×3'], ['Полный кошель', 'Каждый поход начинается с 10K золота'], ['Жадность', 'Золото ×2'], ['Охотник на гоблинов', 'Награды гоблинов ×2'], ['Костёр', '+4 ч офлайн'], ['Тропа разведчика', 'Всего 6 волн на этап'], ['Бережливость', 'Герои дешевле на 10%'], ['Часовой механизм', 'Перезарядка способностей −25%'], ['Покровитель', 'Награды заданий ×1,5'], ['Наследие', 'Урон героев ×1,5'], ['Феникс', 'Урон героев ×2']],
+    chest: ['🧰 Странный сундук!', 'Это может быть мимик. Откройте осторожно ради золота или сломайте замок: угли и, может быть, реликвия, но он может укусить.', 'Открыть осторожно', 'Сломать замок'],
+    chestR: { gold: '+{0} золота', ember: '+{0} углей', bite: 'Укус мимика! Урон ×0,5 на 20 с' },
+    moon: ['🌕 Кровавая луна', 'Примите вызов: 60 с у монстров ×2 здоровья, но золото ×3.', 'Сражаться', 'Переждать'],
+    goblinR: { gold: '+{0} золота', boost: 'Урон героев ×3 на 20 с!', ember: '+{0} уголь', taps: 'Касания ×7 на 25 с!' },
+    abil: [['Сбор', 'Урон героев ×3 на 30 с'], ['Огненная буря', 'Касания ×3 и 8 автокасаний в секунду на 20 с'], ['Золотое касание', 'Золото ×3 на 30 с']],
+    sea: { frost: ['Праздник зимнего огня', 'Снежинки', 'Снежинки падают на поле боя до 15 января. Касайтесь их, побеждайте боссов и выполняйте задания ради наград праздника.'], bloom: ['Весенняя ярмарка цветов', 'Цветы', 'Цветы летают над лесом до 30 апреля. Собирайте их ради весенних наград.'], sun: ['Турнир середины лета', 'Солнечные жетоны', 'Летний турнир идёт до 31 июля. Собирайте солнечные жетоны ради летних наград.'], harvest: ['Ночь урожайных фонарей', 'Фонари', 'Фонари светятся над склепами до 5 ноября. Собирайте их ради осенних наград.'] },
+    weekN: { goldWeek: 'Неделя золота: золото ×2', goblinWeek: 'Неделя гоблинов: вдвое больше гоблинов', questWeek: 'Неделя заданий: награды ×2', tapWeek: 'Неделя касаний: касания ×3' },
+    dch: { taps: 'Коснуться {0} раз', kill: 'Победить {0} монстров', boss: 'Победить {0} боссов', quest: 'Выполнить {0} задания', abil: 'Использовать {0} способности', earn: 'Заработать {0} золота', goblin: 'Поймать {0} гоблинов', lvl: 'Поднять героям {0} уровней' },
+    achN: ['Первые монеты', 'Богатая гильдия', 'Клад дракона', 'Королевская казна', 'Золотая гора', 'Ловкие пальцы', 'Быстрые руки', 'Легенда касаний', 'Первая охота', 'Истребитель монстров', 'Гроза зверей', 'Легенда охоты', 'Сокрушитель боссов', 'Охотник на боссов', 'Легенда боссов', 'В лес', 'Полпути вниз', 'Огонь разожжён', 'За Бездной', 'Тренер', 'Мастер-тренер', 'Полный состав', 'Коллекционер', 'Хранитель реликвий', 'Строитель', 'Великая гильдия', 'На побегушках', 'Мастер заданий', 'Ловец гоблинов', 'Гроза гоблинов', 'Новое пламя', 'Вечное пламя', 'Критическое мышление', 'Верный лидер', 'Звезда праздника', 'Отдохнувшая гильдия'],
+    achD: { life: 'Заработать всего {0} золота', taps: 'Коснуться {0} раз', kills: 'Победить {0} монстров', boss: 'Победить {0} боссов', stage: 'Дойти до этапа {0}', lvl: 'Набрать {0} уровней героев', heroes: 'Нанять всех {0} героев', relics: 'Собрать {0} разных реликвий', guild: 'Набрать {0} уровней гильдии', quest: 'Выполнить {0} заданий', goblin: 'Поймать {0} гоблинов', rekindle: 'Разжечь огонь {0} раз', crit: 'Нанести {0} критических ударов', streak: 'Заходить {0} дней подряд', track: 'Забрать {0} наград праздника', away: 'Вернуться после перерыва' },
+    skinN: ['Красный гильдии', 'Лесной зелёный', 'Склепный фиолетовый', 'Пепельный оранжевый', 'Синий цитадели', 'Чёрный Бездны', 'Снежное поле', 'Ёлочный', 'Зимний свет', 'Вишнёвый цвет', 'Свежий лист', 'Жемчужный цвет', 'Золото турнира', 'Лагуна', 'Летнее солнце', 'Тыква', 'Осеннее вино', 'Свет фонаря'],
+    st: { life: 'Заработано золота', best: 'Лучший урон/с', taps: 'Касания', kills: 'Побеждено монстров', boss: 'Побеждено боссов', goblin: 'Поймано гоблинов', quest: 'Задания', rekindle: 'Новые огни', crit: 'Критические удары', play: 'Время в игре' },
+    killsAway: 'Побеждено монстров: {0}', perSec: '/с', farmBtn: 'Остаться и фармить'
+  }
+};
+
+// ---- kit/meta.js ----
+// ===== kit comun pentru jocurile idle complexe (fără DOM; rulează și în Node) =====
+// Jocul definește înainte: VERSION, SAVE_KEY, newState(), WEEKLY, TRACK, DAILY, LOGIN, ACH, ACH_BONUS,
+// iar în engine: giveReward(r), achVal(a), dailyOk(d), dailyN(d), tickGame(dt), offlineGain(sec,k), rate().
+const CLOCK = { skew: 0, fake: null, forceSeason: null };
+function now() { return CLOCK.fake != null ? CLOCK.fake : Date.now() + CLOCK.skew; }
+const LISTEN = [];
+function emit(k, d) { for (const f of LISTEN) f(k, d); }
+const has = (arr, id) => arr.indexOf(id) >= 0;
+let S = null;
+function rnd() { let t = (S.seed = (S.seed + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+function rr(a, b) { return a + rnd() * (b - a); }
+function pick(a) { return a[Math.floor(rnd() * a.length)]; }
+
+// ---------- săptămâna și efecte temporare ----------
+function isoWeek(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); }
+function weekly() { return WEEKLY[isoWeek(new Date(now())) % WEEKLY.length]; }
+function weekM(e) { const w = weekly(); return w.e === e ? w.m : 1; }
+function buffM(k) { let m = 1; const t = now(); for (const b of S.buffs) if (b.k === k && b.end > t) m *= b.m; return m; }
+function addBuff(k, m, sec, src) { S.buffs.push({ k, m, end: now() + sec * 1000, src }); emit('buff', src); }
+function achM() { return 1 + ACH_BONUS * S.ach.length; }
+
+// ---------- festivaluri după calendarul real ----------
+const SEASONS = [
+  { id: 'frost', from: [12, 1], to: [1, 15] },
+  { id: 'bloom', from: [3, 15], to: [4, 30] },
+  { id: 'sun', from: [6, 15], to: [7, 31] },
+  { id: 'harvest', from: [9, 20], to: [11, 5] }
+];
+function md(d) { return (d.getMonth() + 1) * 100 + d.getDate(); }
+function endOf(s, y) { const ey = s.to[0] < s.from[0] ? y + 1 : y; return new Date(ey, s.to[0] - 1, s.to[1], 23, 59, 59).getTime(); }
+function seasonAt(ts) {
+  const d = new Date(ts), x = md(d);
+  for (const s of SEASONS) {
+    const a = s.from[0] * 100 + s.from[1], b = s.to[0] * 100 + s.to[1];
+    if (a <= b ? x >= a && x <= b : x >= a || x <= b) { const y = a <= b || x >= a ? d.getFullYear() : d.getFullYear() - 1; return { s, key: s.id + '-' + y, endTs: endOf(s, y) }; }
+  }
+  return null;
+}
+function season() { if (CLOCK.forceSeason) { const s = SEASONS.find(x => x.id === CLOCK.forceSeason); return { s, key: s.id + '-x', endTs: now() + 864e5 * 10 }; } return seasonAt(now()); }
+function nextSeasonStart() {
+  const d = new Date(now()); let best = null;
+  for (const s of SEASONS) { let st = new Date(d.getFullYear(), s.from[0] - 1, s.from[1]); if (st < d) st = new Date(d.getFullYear() + 1, s.from[0] - 1, s.from[1]); if (!best || st < best.st) best = { s, st }; }
+  return best;
+}
+function evSync() {
+  const z = season();
+  if (!z) { if (S.ev && !S.ev.ended) { S.ev.ended = 1; emit('evEnd'); } return null; }
+  if (!S.ev || S.ev.key !== z.key) { S.ev = { key: z.key, id: z.s.id, cur: 0, tot: 0, claimed: 0, bonus: 0 }; S.next.tok = now() + 20000; emit('evStart', z.s.id); }
+  return z;
+}
+function evGain(n) { if (!season() || !S.ev || S.ev.ended) return; n = Math.round(n); if (n <= 0) return; S.ev.cur += n; S.ev.tot += n; S.st.tok = (S.st.tok || 0) + n; emit('evGain', n); }
+function spawnTok() { LIVE.tok = { t0: now(), dur: 9000, x: rr(0.15, 0.85) }; }
+function catchTok() { if (!LIVE.tok) return 0; LIVE.tok = null; const n = 1 + Math.floor(rnd() * 3); evGain(n); S.next.tok = now() + rr(35, 70) * 1000; return n; }
+function trackReady(i) { return !!S.ev && !S.ev.ended && S.ev.claimed === i && i < TRACK.length && S.ev.tot >= TRACK[i].at; }
+function claimTrack(i) { if (!trackReady(i)) return null; const r = TRACK[i].r; S.ev.claimed++; if (r[0] === 'skin') gainSkin(S.ev.id + r[1]); else giveReward(r); emit('track', i); return r; }
+function bonusAt() { return TRACK[TRACK.length - 1].at + 100 * ((S.ev.bonus || 0) + 1); }
+function bonusReady() { return !!S.ev && !S.ev.ended && S.ev.claimed >= TRACK.length && S.ev.tot >= bonusAt(); }
+function claimBonus() { if (!bonusReady()) return false; S.ev.bonus = (S.ev.bonus || 0) + 1; giveReward(BONUS_REW); emit('bonus'); return true; }
+let accTok = 0;
+function seasonTick(dt) {
+  const z = evSync(); if (!z || S.tut < 4) return; const t = now();
+  if (LIVE.tok && t - LIVE.tok.t0 > LIVE.tok.dur) { LIVE.tok = null; S.next.tok = t + rr(35, 70) * 1000; }
+  if (!LIVE.tok && t >= S.next.tok) spawnTok();
+  accTok += dt; if (accTok >= 120) { accTok -= 120; evGain(1); }
+}
+function gainSkin(id) { if (!has(S.skins, id)) { S.skins.push(id); emit('skin', id); } }
+
+// ---------- zilnic ----------
+function dayKey(ts) { const d = new Date(ts); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function daySync() {
+  const k = dayKey(now()); if (S.day && S.day.key === k) return;
+  const y = dayKey(now() - 864e5); const streak = S.day && S.day.key === y ? S.day.streak + 1 : 1;
+  const pool = DAILY.filter(dailyOk); const ch = []; let sd = k.split('-').reduce((a, b) => a * 37 + +b, 7);
+  while (ch.length < 3 && pool.length) { sd = (sd * 1103515245 + 12345) % 2147483648; const d = pool.splice(sd % pool.length, 1)[0]; ch.push({ k: d[0], n: dailyN(d), p: 0, done: 0, got: 0 }); }
+  S.day = { key: k, streak, login: 1, ch }; S.st.streak = Math.max(S.st.streak || 0, streak); emit('day');
+}
+function loginReward() { return LOGIN[(S.day.streak - 1) % LOGIN.length]; }
+function claimLogin() { if (!S.day || !S.day.login) return null; const r = loginReward(); S.day.login = 0; giveReward(r); emit('login', r); return r; }
+function claimDaily(i) { const d = S.day && S.day.ch[i]; if (!d || !d.done || d.got) return false; d.got = 1; giveReward(DAILY_REW); evGain(10); emit('dailyGot', i); return true; }
+function dayProg(k, n) { if (S.day) for (const d of S.day.ch) if (d.k === k && !d.done) { d.p += n; if (d.p >= d.n) { d.done = 1; emit('dailyDone', d); } } }
+
+// ---------- trofee ----------
+function checkAch() { for (let i = 0; i < ACH.length; i++) if (!has(S.ach, i) && achVal(ACH[i]) >= ACH[i][1]) { S.ach.push(i); emit('ach', i); } }
+
+// ---------- buclă comună, offline, salvare ----------
+let accMeta = 0;
+function tick(dt) {
+  tickGame(dt); S.st.play += dt; seasonTick(dt);
+  accMeta += dt; if (accMeta >= 0.5) { accMeta = 0; const t = now(); S.buffs = S.buffs.filter(b => b.end > t); daySync(); tickSlow(); checkAch(); }
+}
+function applyOffline(sec) {
+  if (sec < 60) return null; const t = now(); const saved = S.buffs; S.buffs = [];
+  const r = offlineGain(sec); S.buffs = saved.filter(b => b.end > t); S.st.away++; return r;
+}
+function serialize() { S.last = now(); return JSON.stringify(S); }
+function deserialize(txt) {
+  const d = JSON.parse(txt); if (!d || typeof d !== 'object' || d.game !== GAME_ID) throw new Error('bad save');
+  const b = newState();
+  for (const k in b) if (!(k in d)) d[k] = b[k];
+  for (const k of ['st', 'opts', 'next']) d[k] = Object.assign(b[k], d[k]);
+  if (typeof fixSave === 'function') fixSave(d, b);
+  return d;
+}
+function resetState(keepOpts) { const o = S && S.opts, l = S && S.lang; S = newState(); if (keepOpts && o) { S.opts = o; S.lang = l; } }
+
+// ---- engine.js ----
+// ===== Ember Guild — motorul jocului (fără DOM, rulează și în Node pentru simulări) =====
+function newState() {
+  return {
+    game: GAME_ID, v: VERSION, lang: null, created: now(), last: now(), seed: (Math.random() * 2 ** 31) | 0,
+    gold: 10, total: 0, life: 0, ember: 0, souls: 0, soulsEarned: 0,
+    lv: HERO.map(() => 0), stage: 1, wave: 0, maxStage: 1, best: 1, auto: 1, mon: null,
+    relics: {}, guild: {}, perk: [], quests: [], ch: 0, won: 0, obj: [0, 0, 0, 0, 0],
+    st: { taps: 0, kills: 0, boss: 0, lvl: 0, quest: 0, goblin: 0, rekindle: 0, crit: 0, abil: 0, chest: 0, moon: 0, fails: 0, streak: 0, away: 0, play: 0, best: 0, tok: 0 },
+    buffs: [], cd: {}, chest: null, moon: null,
+    next: { goblin: 0, chest: 0, moon: 0, quest: 0, tok: 0 },
+    ach: [], ev: null, day: null, skin: 'classic', skins: ['classic'],
+    tut: 0, story: -1, opts: { sfx: 1, mus: 1, vol: 0.6, sci: 0, motion: 1 }
+  };
+}
+const LIVE = { goblin: null, tok: null, hit: 0 };
+
+// ---------- multiplicatori ----------
+function perkM(e) { let m = 1; for (const r of PERK) if (r.e === e && r.m && has(S.perk, r.id)) m *= r.m; return m; }
+function perkHas(e) { return PERK.some(r => r.e === e && has(S.perk, r.id)); }
+function relicSum(e) { let m = 0; for (const r of RELIC) if (r.e === e && S.relics[r.id]) m += r.m * S.relics[r.id]; return m; }
+function guildLv(id) { return S.guild[id] || 0; }
+function guildSum(e) { let m = 0; for (const g of GUILD) if (g.e === e) m += g.m * guildLv(g.id); return m; }
+function frontier() { return S.won ? Math.max(0, Math.floor((S.best - FINAL_STAGE) / 10)) : 0; }
+function dpsM() {
+  return achM() * (1 + 0.06 * S.soulsEarned * (1 + relicSum('soul'))) * (1 + guildSum('dps')) * (1 + relicSum('dps')) * (1 + relicSum('all'))
+    * perkM('all') * Math.pow(1.25, frontier()) * buffM('dps');
+}
+function heroMs(i) { let m = 1; for (const t of HERO_MS) if (S.lv[i] >= t) m *= 2; return m; }
+function heroDps(i) { return HERO[i].d * S.lv[i] * heroMs(i) * dpsM(); }
+function dps() { let r = 0; for (let i = 0; i < HERO.length; i++) if (S.lv[i]) r += HERO[i].d * S.lv[i] * heroMs(i); return r * dpsM(); }
+function tapDmg() { return (2 + 0.04 * dps()) * (1 + guildSum('tap')) * (1 + relicSum('tap')) * perkM('tap') * weekM('tap') * buffM('tap'); }
+function critCh() { return Math.min(0.5, 0.05 + guildSum('crit') + relicSum('crit')); }
+function goldM() { return (1 + guildSum('gold')) * (1 + relicSum('gold')) * (1 + relicSum('all')) * perkM('gold') * weekM('gold') * buffM('gold') * (moonOn() ? 3 : 1); }
+function bossTime() { return BOSS_T + guildSum('boss') + relicSum('boss'); }
+function offCap() { return 3600 * (4 + guildSum('offline') + relicSum('offline') + (perkHas('offCap') ? 4 : 0)); }
+function offEff() { return 0.5; }
+function costMul() { return perkHas('cost') ? 0.9 : 1; }
+function wavesN() { return perkHas('skip') ? 6 : WAVES; }
+function earn(g) { S.gold += g; S.total += g; S.life += g; if (g) prog('gold', g); }
+
+// ---------- monștri ----------
+const isBoss = s => s % 5 === 0;
+const region = s => Math.min(REGIONS - 1, Math.floor((s - 1) / STAGES_PER));
+function baseHp(s) { return HP0 * Math.pow(HP_GROW, Math.min(s, HP_KNEE) - 1) * Math.pow(HP_GROW2, Math.max(0, s - HP_KNEE)); }
+function hpOf(s) { return baseHp(s) * (isBoss(s) ? BOSS_HP * (s % STAGES_PER === 0 ? 1.5 : 1) : 1) * (moonOn() ? 2 : 1); }
+function goldOf(s) { return baseHp(s) / GOLD_DIV * (isBoss(s) ? 4 : 1) * goldM(); }
+function moonOn() { return S.buffs.some(b => b.src === 'moon' && b.end > now()); }
+function spawnMon() {
+  const s = S.stage, b = isBoss(s); const hp = hpOf(s);
+  const w = now() + RESPAWN * 1000; S.mon = { hp, max: hp, boss: b, wait: w, end: b ? w + bossTime() * 1000 : 0, kind: b ? (s % STAGES_PER === 0 ? 'king' : 'boss') : Math.floor(rnd() * MON_N) };
+}
+function hit(dmg) {
+  if (!S.mon) spawnMon(); const m = S.mon; if (m.wait > now()) return false; m.hp -= dmg;
+  if (m.hp <= 0) { kill(); return true; } return false;
+}
+function kill() {
+  const s = S.stage, b = S.mon.boss, king = S.mon.kind === 'king'; earn(goldOf(s)); S.st.kills++; prog('kill', 1);
+  let drop = null;
+  if (b) {
+    S.st.boss++; prog('boss', 1); const e = Math.round((king ? 3 : 1) * (1 + relicSum('ember'))); S.ember += e; drop = { ember: e };
+    if (king || rnd() < 0.25) drop.relic = rollRelic();
+    evGain(king ? 5 : 2);
+    S.stage++; S.wave = 0; if (S.stage > S.maxStage) S.maxStage = S.stage;
+    if (S.stage > S.best) S.best = S.stage;
+    if (king && s === FINAL_STAGE && !S.won) { S.won = 1; gainSkin('void'); emit('won'); }
+    if (king && s < FINAL_STAGE) { const r = region(S.stage); if (r > S.ch) { S.ch = r; gainSkin(SKINS.find(k => k.ch === r - 1).id); emit('chapter', r); } }
+    emit('bossKill', drop);
+  } else {
+    S.wave++;
+    if (S.wave >= wavesN()) { S.wave = 0; if (S.auto && canEnter(S.stage + 1)) { S.stage++; if (S.stage > S.maxStage) S.maxStage = S.stage; if (S.stage > S.best) S.best = S.stage; } }
+  }
+  if (S.tut === 0 && S.st.kills >= 3 && S.lv[0] === 0) { }
+  spawnMon(); emit('kill', b);
+}
+function canEnter(s) { return s % STAGES_PER !== 0 || s > FINAL_STAGE || chObjDone(region(s)); }
+function blocked() { return !canEnter(S.stage + 1) && !isBoss(S.stage); }
+function objVal(o) {
+  switch (o[0]) {
+    case 'heroes': return S.lv.filter(x => x > 0).length; case 'kills': return S.st.kills; case 'goblin': return S.st.goblin; case 'taps': return S.st.taps;
+    case 'guild': return GUILD.reduce((a, g) => a + guildLv(g.id), 0); case 'quest': return S.st.quest; case 'relics': return relicCount(); case 'rekindle': return S.st.rekindle;
+    case 'chest': return S.st.chest; case 'moon': return S.st.moon; case 'lvl': return totalLv(); case 'ach': return S.ach.length;
+  }
+  return 0;
+}
+function objDone(ch, j) { return !!(S.obj[ch] & (1 << j)); }
+function chObjDone(ch) { return CH[ch].o.every((_, j) => objDone(ch, j)); }
+function checkObj() { const ch = Math.min(S.ch, REGIONS - 1); if (S.won) return; CH[ch].o.forEach((o, j) => { if (!objDone(ch, j) && objVal(o) >= o[1]) { S.obj[ch] |= 1 << j; S.ember += 1; emit('obj', { ch, j }); } }); }
+function bossFail() { S.st.fails++; S.stage = Math.max(1, S.stage - 1); S.wave = 0; S.auto = 0; spawnMon(); emit('bossFail'); }
+function fightBoss() { if (S.auto) return false; S.auto = 1; if (S.stage < S.maxStage && canEnter(S.stage + 1)) { S.stage++; S.wave = 0; spawnMon(); } return true; }
+function setStage(s) { if (s < 1 || s > S.maxStage) return false; S.stage = s; S.wave = 0; S.auto = s === S.maxStage ? 1 : 0; spawnMon(); return true; }
+
+// ---------- eroi ----------
+function heroOpen(i) { return S.best >= HERO_AT[i]; }
+function costOf(i, k) { return HERO[i].c * Math.pow(HERO_GROW, k) * costMul(); }
+function costN(i, k, n) { return HERO[i].c * costMul() * Math.pow(HERO_GROW, k) * (Math.pow(HERO_GROW, n) - 1) / (HERO_GROW - 1); }
+function maxBuy(i, k, money) { const c = HERO[i].c * costMul() * Math.pow(HERO_GROW, k); return Math.max(0, Math.floor(Math.log(money * (HERO_GROW - 1) / c + 1) / Math.log(HERO_GROW) + 1e-9)); }
+function buyHero(i, n) {
+  if (!heroOpen(i)) return 0;
+  if (n === 'max') n = maxBuy(i, S.lv[i], S.gold);
+  if (n === 'ms') { const t = HERO_MS.find(x => x > S.lv[i]) || S.lv[i] + 1; n = t - S.lv[i]; }
+  if (n < 1) return 0; const c = costN(i, S.lv[i], n); if (c > S.gold * (1 + 1e-9)) return 0;
+  const was = heroMs(i);
+  S.gold = Math.max(0, S.gold - c); S.lv[i] += n; S.st.lvl += n; prog('lvl', n);
+  if (S.tut === 1 && i === 0) { S.tut = 2; emit('tut'); }
+  emit('hero', { i, ms: heroMs(i) > was }); return n;
+}
+function totalLv() { return S.lv.reduce((a, b) => a + b, 0); }
+
+// ---------- breasla și relicvele ----------
+function guildOpen() { return S.ch >= 1 || S.ember > 0; }
+function guildCost(id) { const l = guildLv(id); return l >= GUILD_COST.length ? null : GUILD_COST[l]; }
+function buyGuild(id) { const c = guildCost(id); if (c == null || S.ember < c) return false; S.ember -= c; S.guild[id] = guildLv(id) + 1; emit('guild', id); return true; }
+function relicCount() { return Object.keys(S.relics).length; }
+function rollRelic() {
+  const open = RELIC.filter(r => (S.relics[r.id] || 0) < RELIC_MAX); if (!open.length) { S.ember += 2; return null; }
+  const r = pick(open); S.relics[r.id] = (S.relics[r.id] || 0) + 1; emit('relic', r.id); return r.id;
+}
+
+// ---------- prestigiu: reaprinde focul ----------
+function soulOpen() { return S.ch >= 2; }
+function soulsFor(s) { return s < 40 ? 0 : Math.floor(Math.pow((s - 35) / 8, 2)); }
+function canRekindle() { return soulOpen() && soulsFor(S.maxStage) >= 1; }
+function rekindle() {
+  if (!canRekindle()) return 0;
+  const n = soulsFor(S.maxStage); S.souls += n; S.soulsEarned += n; S.st.rekindle++;
+  S.gold = perkHas('start') ? 1e4 : 0; S.total = 0; S.lv = HERO.map(() => 0); S.stage = 1; S.wave = 0; S.maxStage = 1; S.auto = 1; S.buffs = [];
+  spawnMon(); emit('rekindle', n); return n;
+}
+function buyPerk(id) { const r = PERK.find(x => x.id === id); const i = PERK.indexOf(r); if (!r || has(S.perk, id) || S.souls < r.c) return false; if (i > 0 && !has(S.perk, PERK[i - 1].id)) return false; S.souls -= r.c; S.perk.push(id); emit('perk', id); return true; }
+
+// ---------- atingere ----------
+function tap(auto) {
+  const crit = rnd() < critCh(); const d = tapDmg() * (crit ? 5 : 1); if (crit) S.st.crit++;
+  const k = hit(d); LIVE.hit = 1;
+  if (!auto) { S.st.taps++; prog('taps', 1); if (S.tut === 0 && S.st.taps >= 10) { S.tut = 1; emit('tut'); } }
+  return { d, crit, k };
+}
+
+// ---------- abilități ----------
+function abilOpen(a) { return S.ch >= a.unlock; }
+function abilCd(a) { return a.cd * (perkHas('cd') ? 0.75 : 1) * 1000; }
+function abilReady(id) { const a = ABIL.find(x => x.id === id); return abilOpen(a) && (S.cd[id] || 0) <= now(); }
+function useAbil(id) {
+  const a = ABIL.find(x => x.id === id); if (!a || !abilReady(id)) return false;
+  S.cd[id] = now() + abilCd(a); const dur = a.dur * (1 + relicSum('abil'));
+  if (id === 'rally') addBuff('dps', 3, dur, 'rally');
+  if (id === 'storm') addBuff('tap', 3, dur, 'storm');
+  if (id === 'midas') addBuff('gold', 3, dur, 'midas');
+  S.st.abil++; prog('abil', 1); emit('abil', id); return true;
+}
+
+// ---------- spiridușul cu comoară ----------
+function goblinFreq() { return weekM('goblinFreq') * (1 + relicSum('goblin')); }
+function schedGoblin(first) { S.next.goblin = now() + (first ? 4000 : rr(55, 140) * 1000 / goblinFreq()); }
+function spawnGoblin() { LIVE.goblin = { t0: now(), dur: 12000 }; emit('goblin'); }
+function catchGoblin() {
+  if (!LIVE.goblin) return null; LIVE.goblin = null; S.st.goblin++; prog('goblin', 1);
+  const m = perkM('goblin'); const x = rnd(); let r;
+  if (S.tut === 3) { S.tut = 4; emit('tut'); }
+  if (x < 0.45) { const g = Math.max(30, goldOf(Math.max(1, S.stage - (isBoss(S.stage) ? 1 : 0))) * 30 * m); earn(g); r = { k: 'gold', n: g }; }
+  else if (x < 0.75) { addBuff('dps', 3, 20 * Math.sqrt(m), 'goblin'); r = { k: 'boost' }; }
+  else if (x < 0.88 && S.ch >= 1) { const n = 1; S.ember += n; r = { k: 'ember', n }; }
+  else { addBuff('tap', 7, 25, 'goblinTap'); r = { k: 'taps' }; }
+  schedGoblin(); emit('goblinCaught', r); return r;
+}
+
+// ---------- cufărul-mimic și luna sângerie ----------
+function schedChest() { S.next.chest = now() + rr(240, 420) * 1000; }
+function spawnChest() { S.chest = { end: now() + 30000 }; emit('chest'); }
+function chestChoose(c) {
+  if (!S.chest) return null; let out;
+  if (c === 0) { const g = Math.max(50, goldOf(S.stage) * 25 * (1 + relicSum('chest'))); earn(g); out = { k: 'gold', n: g }; }
+  else if (rnd() < 0.6 + relicSum('chest')) { S.ember += 2; out = { k: 'ember', n: 2, relic: rnd() < 0.35 ? rollRelic() : null }; }
+  else { addBuff('dps', 0.5, 20, 'bite'); out = { k: 'bite' }; }
+  S.chest = null; S.st.chest++; prog('chest', 1); schedChest(); emit('chestDone', out); return out;
+}
+function schedMoon() { S.next.moon = now() + rr(360, 540) * 1000; }
+function spawnMoon() { S.moon = { end: now() + 25000 }; emit('moon'); }
+function moonChoose(c) {
+  if (!S.moon) return false; S.moon = null;
+  if (c === 0) { addBuff('moonx', 1, 60, 'moon'); S.st.moon++; if (S.mon) { const f = S.mon.hp / S.mon.max; S.mon.max = hpOf(S.stage); S.mon.hp = S.mon.max * f; } }
+  schedMoon(); emit('moonDone', c); return true;
+}
+
+// ---------- misiunile breslei ----------
+function questOpen() { return S.tut >= 4; }
+function newQuest() {
+  let ts = QUEST_T.slice(); for (const q of S.quests) ts = ts.filter(x => x !== q.t); const t = pick(ts.length ? ts : ['kill']);
+  const g = goldOf(Math.max(1, S.stage - 1));
+  const D = { kill: 40 + 2 * S.stage, boss: 2, taps: 150, gold: Math.max(200, g * 60), lvl: 25, goblin: 1 }[t];
+  return { t, n: D, p: 0, end: now() + rr(15, 30) * 60000, ember: t === 'boss' || t === 'goblin' ? 2 : 1, g: g * 40 };
+}
+function questReward(q) { return (1 + relicSum('quest')) * perkM('quest') * (perkHas('quest') ? 1.5 : 1) * weekM('quest'); }
+function questTick() {
+  if (!questOpen()) return; const t = now();
+  for (let i = S.quests.length - 1; i >= 0; i--) if (S.quests[i].end <= t) S.quests.splice(i, 1);
+  if (S.quests.length < 3 && t >= S.next.quest) { S.quests.push(newQuest()); S.next.quest = S.quests.length < 2 ? t : t + rr(60, 150) * 1000; }
+}
+function prog(k, n) {
+  for (const q of S.quests.slice()) {
+    if (q.t !== k || q.p >= q.n) continue; q.p += n;
+    if (q.p >= q.n) { S.quests.splice(S.quests.indexOf(q), 1); const m = questReward(q); S.ember += Math.round(q.ember * m); earn(q.g * m); S.st.quest++; evGain(3); prog('quest', 1); emit('questDone', q); }
+  }
+  dayProg(k === 'gold' ? 'earn' : k, n);
+}
+
+// ---------- recompense, trofee, zilnic (pentru kit) ----------
+function giveReward(r) {
+  const [k, n] = r;
+  if (k === 'ember') S.ember += n;
+  else if (k === 'gold') earn(Math.max(n, goldOf(Math.max(1, S.stage - 1)) * n / 20));
+  else if (k === 'soul') { S.souls += n; S.soulsEarned += n; }
+  else if (k === 'relic') for (let i = 0; i < n; i++) rollRelic();
+}
+function achVal(a) {
+  switch (a[0]) {
+    case 'life': return S.life; case 'taps': return S.st.taps; case 'kills': return S.st.kills; case 'boss': return S.st.boss; case 'stage': return S.best;
+    case 'lvl': return totalLv(); case 'heroes': return S.lv.filter(x => x > 0).length; case 'relics': return relicCount(); case 'guild': return GUILD.reduce((a, g) => a + guildLv(g.id), 0);
+    case 'quest': return S.st.quest; case 'goblin': return S.st.goblin; case 'rekindle': return S.st.rekindle; case 'crit': return S.st.crit;
+    case 'streak': return S.st.streak; case 'track': return S.ev ? S.ev.claimed : 0; case 'away': return S.st.away;
+  }
+  return 0;
+}
+function dailyOk(d) { return !(['quest', 'boss'].includes(d[0]) && S.best < 5) && !(d[0] === 'abil' && S.ch < 1); }
+function dailyN(d) { return d[0] === 'earn' ? Math.max(500, goldOf(Math.max(1, S.stage - 1)) * d[1] * 4) : d[1]; }
+function rate() { return farmGold(); }
+
+// ---------- buclă ----------
+function farmStage() { return isBoss(S.stage) ? Math.max(1, S.stage - 1) : S.stage; }
+function farmKills() { const s = farmStage(); return Math.min(1 / RESPAWN, dps() / baseHp(s)); }
+function farmGold() { const s = farmStage(); return farmKills() * baseHp(s) / GOLD_DIV * (1 + guildSum('gold')) * (1 + relicSum('gold')) * (1 + relicSum('all')) * perkM('gold') * weekM('gold'); }
+function tickGame(dt) {
+  const t = now();
+  if (!S.mon) spawnMon();
+  if (S.mon.boss && S.mon.end <= t) bossFail();
+  if (S.mon.wait > t) return tickEvents(t, dt);
+  hit(dps() * dt);
+  return tickEvents(t, dt);
+}
+function tickEvents(t, dt) {
+  if (S.buffs.some(b => b.src === 'storm' && b.end > t)) { S._sa = (S._sa || 0) + dt * 8; while (S._sa >= 1) { S._sa--; tap(true); } }
+  const r = dps(); if (r > S.st.best) S.st.best = r;
+  if (S.tut >= 3) {
+    if (!S.next.goblin) schedGoblin(S.tut === 3);
+    if (LIVE.goblin && t - LIVE.goblin.t0 > LIVE.goblin.dur) { LIVE.goblin = null; if (S.tut === 3) S.next.goblin = t + 1500; else schedGoblin(); }
+    if (!LIVE.goblin && t >= S.next.goblin) spawnGoblin();
+  }
+  if (S.ch >= 1) { if (!S.next.chest) schedChest(); if (S.chest && S.chest.end <= t) { S.chest = null; schedChest(); } if (!S.chest && t >= S.next.chest) spawnChest(); }
+  if (S.ch >= 2) { if (!S.next.moon) schedMoon(); if (S.moon && S.moon.end <= t) { S.moon = null; schedMoon(); } if (!S.moon && t >= S.next.moon) spawnMoon(); }
+}
+function tickSlow() { questTick(); checkObj(); }
+
+// ---------- offline ----------
+function offlineGain(sec) {
+  const eff = Math.min(sec, offCap()), k = offEff(); const kills = Math.floor(farmKills() * eff * k);
+  const g = farmGold() * eff * k; earn(g); S.st.kills += kills;
+  if (isBoss(S.stage)) { S.stage = farmStage(); S.auto = 0; } spawnMon();
+  return { sec, cap: offCap(), eff: k, g, kills };
+}
+function fixSave(d, b) { while (d.lv.length < HERO.length) d.lv.push(0); d.mon = null; d.obj = d.obj || b.obj; }
+if (typeof module !== 'undefined') module.exports = {};
+
+// ---- kit/audio.js ----
+// ===== kit comun: sunet (WebAudio). Jocul definește MUSIC = { chords, scale, step, pad?, lead? } =====
+const AU = { ctx: null, master: null, sfxG: null, musG: null, nextNote: 0, step: 0, chord: 0 };
+function auInit() {
+  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  AU.ctx = new C(); AU.master = AU.ctx.createGain(); AU.master.connect(AU.ctx.destination);
+  AU.sfxG = AU.ctx.createGain(); AU.sfxG.connect(AU.master); AU.musG = AU.ctx.createGain(); AU.musG.connect(AU.master);
+  const d = AU.ctx.createDelay(); d.delayTime.value = 0.33; const fb = AU.ctx.createGain(); fb.gain.value = 0.32; AU.musG.connect(d); d.connect(fb); fb.connect(d); d.connect(AU.master);
+  auVol();
+}
+function auVol() { if (!AU.ctx) return; AU.master.gain.value = S.opts.vol; AU.sfxG.gain.value = S.opts.sfx ? 0.5 : 0; AU.musG.gain.value = S.opts.mus ? 0.16 : 0; }
+function tone(f, t0, dur, type, g, dest, slide) {
+  const c = AU.ctx, o = c.createOscillator(), a = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur);
+  a.gain.setValueAtTime(0.0001, t0); a.gain.exponentialRampToValueAtTime(g || 0.3, t0 + 0.012); a.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(a); a.connect(dest || AU.sfxG); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+let lastTap = 0;
+function sfx(k) {
+  if (!AU.ctx || !S.opts.sfx) return; const t = AU.ctx.currentTime;
+  if (k === 'tap') { if (t - lastTap < 0.05) return; lastTap = t; tone(660 + Math.random() * 120, t, 0.09, 'triangle', 0.18); }
+  else if (k === 'buy') { tone(523, t, 0.1, 'triangle', 0.25); tone(784, t + 0.07, 0.14, 'triangle', 0.22); }
+  else if (k === 'up') { [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.06, 0.16, 'triangle', 0.2)); }
+  else if (k === 'bonus' || k === 'air') { [880, 1109, 1319, 1760].forEach((f, i) => tone(f, t + i * 0.08, 0.3, 'sine', 0.22)); }
+  else if (k === 'ach') { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.09, 0.35, 'square', 0.08)); }
+  else if (k === 'ev') { tone(1568, t, 0.5, 'sine', 0.2); tone(2093, t + 0.12, 0.6, 'sine', 0.15); }
+  else if (k === 'err') tone(180, t, 0.18, 'sawtooth', 0.12, null, 120);
+  else if (k === 'abil' || k === 'whistle') { tone(1200, t, 0.25, 'sine', 0.12, null, 1500); }
+  else if (k === 'bad' || k === 'storm') { tone(70, t, 1.2, 'sawtooth', 0.15, null, 40); }
+  else if (k === 'big' || k === 'bridge') { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.12, 0.5, 'triangle', 0.2)); }
+}
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+function musicTick() {
+  if (!AU.ctx || !S.opts.mus) return; const c = AU.ctx; if (AU.nextNote < c.currentTime) AU.nextNote = c.currentTime + 0.05;
+  while (AU.nextNote < c.currentTime + 0.4) {
+    const t = AU.nextNote, s = AU.step++;
+    if (s % 16 === 0) { AU.chord = (AU.chord + 1) % MUSIC.chords.length; for (const m of MUSIC.chords[AU.chord]) tone(mf(m), t, MUSIC.step * 15, MUSIC.pad || 'sine', 0.06, AU.musG); }
+    if (s % 2 === 0 && Math.random() < 0.7) { const root = MUSIC.chords[AU.chord][0] + 24; tone(mf(root + MUSIC.scale[Math.floor(Math.random() * MUSIC.scale.length)]), t, MUSIC.step * 2.4, MUSIC.lead || 'triangle', 0.07, AU.musG); }
+    AU.nextNote += MUSIC.step;
+  }
+}
+
+// ---- scene.js ----
+// ===== Ember Guild — câmpul de luptă pe canvas =====
+const SC = { cv: null, cx: null, w: 1, h: 1, dpr: 1, t: 0, parts: [], floats: [], sparks: [], shake: 0, stars: [] };
+const RG_C = [
+  { sky: ['#1d3b2a', '#5b8a4a'], far: '#244a33', near: '#16301f', ground: '#3b5a2a', mon: ['#7fbf5a', '#a3c26b', '#c98a55', '#8a6a4a'] },
+  { sky: ['#14162a', '#3a3f6a'], far: '#262a48', near: '#171a30', ground: '#3a3550', mon: ['#d8d0c0', '#6a5a8a', '#5a7a8a', '#b8c8e0'] },
+  { sky: ['#2a0f0a', '#9a3a1a'], far: '#4a1c12', near: '#2a110b', ground: '#4a2a20', mon: ['#c9603a', '#e0903a', '#d8603a', '#8a3a2a'] },
+  { sky: ['#0f2a44', '#8fc8e8'], far: '#5a8ab0', near: '#2a4a6a', ground: '#d8ecf8', mon: ['#bfe6ff', '#f0f8ff', '#8fb8d8', '#6a8ab0'] },
+  { sky: ['#07030f', '#3a1a5a'], far: '#1c0f33', near: '#0d0720', ground: '#22143a', mon: ['#a05ad8', '#5a3a8a', '#d85aa0', '#3a2a6a'] }
+];
+function sceneInit() {
+  SC.cv = document.getElementById('sc'); SC.cx = SC.cv.getContext('2d');
+  for (let i = 0; i < 80; i++) SC.stars.push([Math.random(), Math.random() * 0.5, Math.random()]);
+  sceneResize(); addEventListener('resize', sceneResize);
+}
+function sceneResize() { const r = SC.cv.getBoundingClientRect(); SC.dpr = Math.min(2, devicePixelRatio || 1); SC.w = Math.max(1, r.width); SC.h = Math.max(1, r.height); SC.cv.width = SC.w * SC.dpr; SC.cv.height = SC.h * SC.dpr; }
+function kk() { return Math.min(SC.w / 640, SC.h / 400) + 0.25; }
+function groundY() { return SC.h * 0.8; }
+function monBox() { const k = kk(), b = S.mon && S.mon.boss; const r = (b ? (S.mon.kind === 'king' ? 62 : 50) : 38) * k; return { x: SC.w * 0.7, y: groundY() - r * 0.95, r }; }
+function goblinPos() { const a = LIVE.goblin, p = Math.min(1, (now() - a.t0) / a.dur); return { x: SC.w * (-0.05 + 1.1 * p), y: groundY() - 14 * kk() - Math.abs(Math.sin(p * 40)) * 8 }; }
+function tokPos() { const a = LIVE.tok, p = (now() - a.t0) / a.dur; return { x: SC.w * a.x + Math.sin(p * 6) * 30, y: SC.h * (0.3 + 0.08 * Math.sin(p * 3)) }; }
+function sceneHit(x, y) {
+  const k = kk();
+  if (LIVE.goblin) { const a = goblinPos(); if (Math.hypot(x - a.x, y - a.y) < 34 * k) return { t: 'goblin' }; }
+  if (LIVE.tok) { const a = tokPos(); if (Math.hypot(x - a.x, y - a.y) < 30 * k) return { t: 'tok' }; }
+  return null;
+}
+function draw(dt) {
+  const c = SC.cx, w = SC.w, h = SC.h, k = kk(); SC.t += dt; const T = SC.t, mo = S.opts.motion;
+  c.setTransform(SC.dpr, 0, 0, SC.dpr, 0, 0);
+  const rg = region(S.stage), P = RG_C[rg], moon = moonOn();
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, moon ? '#2a0508' : P.sky[0]); g.addColorStop(1, moon ? '#8a1a1a' : P.sky[1]); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  if (rg === 1 || rg === 4 || moon) { c.fillStyle = '#fff'; for (const s of SC.stars) { c.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(T + s[2] * 9)); c.fillRect(s[0] * w, s[1] * h, 1.5, 1.5); } c.globalAlpha = 1; }
+  // lună / soare
+  c.fillStyle = moon ? '#ff4040' : rg === 2 ? '#ffb070' : rg === 3 ? '#ffffff' : '#f4f0d0'; c.globalAlpha = 0.85; c.beginPath(); c.arc(w * 0.18, h * 0.2, 22 * k, 0, 7); c.fill(); c.globalAlpha = 1;
+  // dealuri / siluete
+  const hills = (col, base, amp, f, off) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w + 20; x += 20) c.lineTo(x, base - amp * (0.5 + 0.5 * Math.sin(x * f + off)) - (rg === 2 || rg === 3 ? Math.abs(Math.sin(x * f * 3 + off)) * amp * 0.8 : 0)); c.lineTo(w, h); c.fill(); };
+  hills(P.far, h * 0.62, 40 * k, 0.012, 1); hills(P.near, h * 0.72, 30 * k, 0.02, 3);
+  if (rg === 0) for (let i = 0; i < 9; i++) { const x = (i * 97) % w, y = h * 0.74; c.fillStyle = '#102818'; c.beginPath(); c.moveTo(x, y - 60 * k); c.lineTo(x + 18 * k, y); c.lineTo(x - 18 * k, y); c.fill(); }
+  if (rg === 1) for (let i = 0; i < 6; i++) { const x = (i * 131 + 40) % w; c.fillStyle = '#20203a'; c.fillRect(x, h * 0.6, 14 * k, h * 0.2); c.beginPath(); c.arc(x + 7 * k, h * 0.6, 7 * k, Math.PI, 0); c.fill(); }
+  // sol
+  c.fillStyle = P.ground; c.fillRect(0, groundY(), w, h - groundY()); c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(0, groundY(), w, 4 * k);
+  // eroii
+  const sk = SKINS.find(s => s.id === S.skin) || SKINS[0]; const hs = HERO.map((_, i) => i).filter(i => S.lv[i] > 0);
+  hs.forEach((i, j) => { const col = j % 5, row = Math.floor(j / 5); const x = w * 0.08 + col * 30 * k + row * 14 * k, y = groundY() - row * 10 * k; hero(x, y, k * (row ? 0.85 : 1), i, sk, T + i); });
+  if (!hs.length) hero(w * 0.12, groundY(), k, -1, sk, T);
+  // monstrul
+  const m = S.mon;
+  if (m) {
+    const B = monBox(); const waiting = m.wait > now();
+    if (waiting) { const p = 1 - (m.wait - now()) / (RESPAWN * 1000); c.globalAlpha = Math.max(0, p); }
+    const sh = SC.shake > 0 ? (Math.random() - 0.5) * 8 * k : 0; SC.shake = Math.max(0, SC.shake - dt);
+    monster(B.x + sh, B.y, B.r, rg, m.kind, T, moon); c.globalAlpha = 1;
+    // bara de viață
+    const bw = Math.min(w * 0.4, 200 * k), bx = B.x - bw / 2, by = B.y - B.r - 30 * k;
+    c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(bx, by, bw, 9 * k); c.fillStyle = m.boss ? '#ff5a4a' : '#7bd88f'; c.fillRect(bx, by, bw * Math.max(0, m.hp / m.max), 9 * k);
+    c.font = 'bold ' + (12 * k) + 'px Trebuchet MS'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(monName(), B.x, by - 5 * k);
+    if (m.boss && !waiting) { const left = Math.max(0, (m.end - now()) / 1000), tot = bossTime(); c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(bx, by + 12 * k, bw, 5 * k); c.fillStyle = '#ffd36b'; c.fillRect(bx, by + 12 * k, bw * left / tot, 5 * k); }
+  }
+  // scântei de lovitură
+  if (LIVE.hit) { LIVE.hit = 0; SC.shake = 0.12; const B = monBox(); for (let i = 0; i < 5; i++) SC.sparks.push({ x: B.x + (Math.random() - 0.5) * B.r, y: B.y + (Math.random() - 0.5) * B.r, vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 160, t: 0 }); }
+  for (let i = SC.sparks.length - 1; i >= 0; i--) { const p = SC.sparks[i]; p.t += dt; if (p.t > 0.4) { SC.sparks.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 400 * dt; c.fillStyle = 'rgba(255,200,90,' + (1 - p.t / 0.4) + ')'; c.fillRect(p.x, p.y, 3 * k, 3 * k); }
+  // spiridușul cu comoară
+  if (LIVE.goblin) { const a = goblinPos(); goblin(a.x, a.y, k, T); }
+  if (LIVE.tok) { const a = tokPos(), z = season(); c.shadowColor = '#fff'; c.shadowBlur = 16 * k; c.font = (26 * k) + 'px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(z ? SEASON_ICO[z.s.id] : '❄️', a.x, a.y); c.shadowBlur = 0; c.textBaseline = 'alphabetic'; }
+  // particule de sezon
+  const z = S.tut >= 4 ? season() : null;
+  if (z && mo) {
+    if (SC.parts.length < 36 && Math.random() < dt * 7) SC.parts.push({ x: Math.random() * w, y: -10, v: 16 + Math.random() * 22, s: Math.random() * 6.28 });
+    for (let i = SC.parts.length - 1; i >= 0; i--) { const p = SC.parts[i]; p.y += p.v * dt * k; p.x += Math.sin(T + p.s) * 10 * dt; if (p.y > h + 10) { SC.parts.splice(i, 1); continue; } c.fillStyle = { frost: 'rgba(255,255,255,.85)', bloom: 'rgba(255,183,208,.9)', sun: 'rgba(255,220,90,.9)', harvest: 'rgba(240,140,50,.9)' }[z.s.id]; c.beginPath(); c.arc(p.x, p.y, 2.2 * k, 0, 7); c.fill(); }
+  }
+  // etapa
+  c.textAlign = 'center'; c.font = 'bold ' + (14 * k) + 'px Trebuchet MS'; c.fillStyle = '#fff6dc'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 3;
+  const st = fs(L().stageT, S.stage) + ' · ' + (m && m.boss ? '💀' : fs(L().waveT, S.wave + 1, wavesN())) + (S.auto ? '' : ' · ' + L().farmT);
+  c.strokeText(st, w * 0.5, h * 0.29); c.fillText(st, w * 0.5, h * 0.29);
+  for (let i = SC.floats.length - 1; i >= 0; i--) { const f = SC.floats[i]; f.t += dt; if (f.t > 1) { SC.floats.splice(i, 1); continue; } c.globalAlpha = 1 - f.t; c.font = 'bold ' + (15 * k) + 'px Trebuchet MS,sans-serif'; c.fillStyle = f.col || '#fff6dc'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 3; c.strokeText(f.s, f.x, f.y - f.t * 40); c.fillText(f.s, f.x, f.y - f.t * 40); }
+  c.globalAlpha = 1;
+}
+function monName() { const m = S.mon, rg = region(S.stage), N = L().mon[rg]; return m.kind === 'king' ? N[5] : m.kind === 'boss' ? N[4] : N[m.kind]; }
+function hero(x, y, k, i, sk, T) {
+  const c = SC.cx, at = Math.max(0, Math.sin(T * 6)) * 4 * k;
+  c.fillStyle = sk.b; c.beginPath(); c.moveTo(x - 6 * k, y - 26 * k); c.lineTo(x - 13 * k - Math.sin(T * 3) * 2, y - 4 * k); c.lineTo(x + 2 * k, y - 6 * k); c.fill();
+  c.fillStyle = '#3a3a4a'; c.fillRect(x - 5 * k, y - 26 * k, 10 * k, 18 * k); c.fillRect(x - 5 * k, y - 8 * k, 4 * k, 8 * k); c.fillRect(x + 1 * k, y - 8 * k, 4 * k, 8 * k);
+  c.fillStyle = '#f2c9a0'; c.beginPath(); c.arc(x, y - 31 * k, 6 * k, 0, 7); c.fill();
+  c.fillStyle = sk.a; c.fillRect(x - 6 * k, y - 37 * k, 12 * k, 3 * k);
+  c.font = (13 * k) + 'px serif'; c.textAlign = 'center'; c.fillText(i >= 0 ? HERO[i].ico : '✊', x + 10 * k + at, y - 18 * k);
+}
+function monster(x, y, r, rg, kind, T, moon) {
+  const c = SC.cx, P = RG_C[rg]; const col = kind === 'king' ? P.mon[0] : kind === 'boss' ? P.mon[3] : P.mon[kind]; const sq = 1 + Math.sin(T * 3) * 0.04;
+  if (kind === 'king') { c.shadowColor = moon ? '#ff3030' : '#ffd36b'; c.shadowBlur = 30; }
+  c.fillStyle = col; c.beginPath(); c.ellipse(x, y, r * (2 - sq), r * sq, 0, 0, 7); c.fill(); c.shadowBlur = 0;
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x, y + r * 0.4, r * 0.9, r * 0.45, 0, 0, Math.PI); c.fill();
+  if (kind === 1 || kind === 'boss' || kind === 'king') { c.fillStyle = '#e8e0d0'; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x + s * r * 0.45, y - r * 0.75); c.lineTo(x + s * r * 0.75, y - r * 1.35); c.lineTo(x + s * r * 0.2, y - r * 0.85); c.fill(); } }
+  if (kind === 'king') { c.fillStyle = '#ffd36b'; c.beginPath(); c.moveTo(x - r * 0.45, y - r * 0.9); for (let i = 0; i <= 4; i++) c.lineTo(x - r * 0.45 + i * r * 0.225, y - r * (i % 2 ? 1.1 : 1.35)); c.lineTo(x + r * 0.45, y - r * 0.9); c.fill(); }
+  const ey = y - r * 0.15; c.fillStyle = '#fff'; c.beginPath(); c.arc(x - r * 0.3, ey, r * 0.18, 0, 7); c.arc(x + r * 0.3, ey, r * 0.18, 0, 7); c.fill();
+  c.fillStyle = moon || kind === 'king' ? '#c00' : '#222'; c.beginPath(); c.arc(x - r * 0.33, ey + r * 0.03, r * 0.08, 0, 7); c.arc(x + r * 0.27, ey + r * 0.03, r * 0.08, 0, 7); c.fill();
+  c.strokeStyle = '#222'; c.lineWidth = 2; c.beginPath(); c.arc(x, y + r * 0.25, r * 0.25, 0.2, Math.PI - 0.2); c.stroke();
+}
+function goblin(x, y, k, T) {
+  const c = SC.cx; c.fillStyle = '#c9a227'; c.beginPath(); c.arc(x - 10 * k, y - 6 * k, 9 * k, 0, 7); c.fill();
+  c.fillStyle = '#6fbf4a'; c.beginPath(); c.arc(x + 4 * k, y - 10 * k, 8 * k, 0, 7); c.fill(); c.beginPath(); c.moveTo(x + 9 * k, y - 14 * k); c.lineTo(x + 18 * k, y - 20 * k); c.lineTo(x + 10 * k, y - 8 * k); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(x + 7 * k, y - 12 * k, 2.4 * k, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(255,211,107,.8)'; c.lineWidth = 2; c.beginPath(); c.arc(x, y - 8 * k, (20 + Math.sin(T * 8) * 3) * k, 0, 7); c.stroke();
+}
+
+// ---- kit/ui.js ----
+// ===== kit comun: interfața (meniu, file, listă, ferestre, setări, salvare, buclă) =====
+// Jocul definește în ui.js: TABS, badge(id), RENDER{tab:(it,T)}, toolsHtml(), ACT{a:(i,el)}, hudUpdate(), bannerHtml(),
+// tipState(), sceneTap(x,y), keyTap(), onStart(), ICO, rewText(r), skinSwatch(s), statVal(k), PORT, onEmit(k,d).
+const $ = id => document.getElementById(id);
+for (const l of LANGS) TX[l] = Object.assign({}, TXC[l], TX[l]);
+let tab = 'main', buyN = 1, playing = false, lastWall = 0, accUi = 0, accSave = 0;
+const LIST = { tab: null, map: {} }; const MQ = []; let modalOpen = false; let bannerH = '';
+const L = () => TX[S.lang] || TX.en;
+function fs(s, ...a) { return String(s).replace(/\{(\d)\}/g, (_, i) => a[i]); }
+const SUF = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td', 'Qad', 'Qid'];
+function fmt(n) {
+  if (!isFinite(n)) return '∞'; if (n < 0) return '-' + fmt(-n);
+  if (n < 1000) return n < 10 && n % 1 > 0.05 ? n.toFixed(1) : String(Math.floor(n));
+  if (S.opts.sci && n >= 1e6) return n.toExponential(2).replace('e+', 'e');
+  const e = Math.floor(Math.log10(n) / 3); if (e - 1 >= SUF.length) return n.toExponential(2).replace('e+', 'e');
+  const v = n / Math.pow(10, e * 3); return (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v)) + SUF[e - 1];
+}
+function fmtT(sec) {
+  sec = Math.max(0, Math.ceil(sec)); const T = L(), d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  if (d) return d + T.d + ' ' + h + T.h; if (h) return h + T.h + ' ' + String(m).padStart(2, '0') + T.m; if (m) return m + T.m + ' ' + String(s).padStart(2, '0') + T.s; return s + T.s;
+}
+function toast(msg, gold) { const d = document.createElement('div'); d.className = 'toast' + (gold ? ' gold' : ''); d.textContent = msg; $('toasts').appendChild(d); setTimeout(() => d.remove(), 2600); while ($('toasts').children.length > 4) $('toasts').firstChild.remove(); }
+function float(x, y, s, col) { SC.floats.push({ x, y, s, t: 0, col }); if (SC.floats.length > 30) SC.floats.shift(); }
+const btn = (a, i, inner, cls, dis) => `<button class="${cls || ''}" data-a="${a}"${i != null ? ` data-i="${i}"` : ''}${dis ? ' disabled' : ''}>${inner}</button>`;
+
+// ---------- listă cu actualizare pe bucăți ----------
+function setList(items) {
+  const Lr = $('list');
+  if (LIST.tab !== tab) { Lr.innerHTML = ''; LIST.map = {}; LIST.tab = tab; Lr.scrollTop = 0; }
+  const seen = {}; let prev = null;
+  for (const it of items) {
+    let e = LIST.map[it.k]; if (!e) { e = document.createElement('div'); e.dataset.k = it.k; LIST.map[it.k] = e; e._h = null; }
+    if (e._h !== it.h) { e.innerHTML = it.h; e._h = it.h; }
+    const nx = prev ? prev.nextSibling : Lr.firstChild; if (nx !== e) Lr.insertBefore(e, nx); prev = e; seen[it.k] = 1;
+  }
+  for (const k in LIST.map) if (!seen[k]) { LIST.map[k].remove(); delete LIST.map[k]; }
+  updateLive(Lr);
+}
+const LV = {
+  cd: ts => fmtT((+ts - now()) / 1000),
+  day: i => { const d = S.day && S.day.ch[i]; return d ? fmt(Math.min(d.p, d.n)) + ' / ' + fmt(d.n) : ''; },
+  dayB: i => { const d = S.day && S.day.ch[i]; return d ? Math.min(100, d.p / d.n * 100) : 0; },
+  evt: () => S.ev ? fmt(S.ev.tot) : '0',
+  stat: k => statVal(k)
+};
+function updateLive(root) {
+  for (const e of root.querySelectorAll('[data-lv]')) { const [f, x] = e.dataset.lv.split('|'); const v = String(LV[f](x)); if (e.textContent !== v) e.textContent = v; }
+  for (const e of root.querySelectorAll('[data-bar]')) { const [f, x] = e.dataset.bar.split('|'); e.style.width = Math.max(0, Math.min(100, LV[f](x))).toFixed(1) + '%'; }
+}
+
+// ---------- file ----------
+let tabsH = '';
+function renderTabs() {
+  const wide = $('panel').clientWidth > 560; const z = S.tut >= 4 ? season() : null;
+  const h = TABS.filter(x => !x.show || x.show()).map(x => {
+    const ico = x.id === 'event' && z ? SEASON_ICO[z.s.id] : x.ico; const b = x.id === 'event' ? eventBadge() : badge(x.id);
+    return `<button data-tab="${x.id}" class="${x.id === tab ? 'on' : ''}${tabHl(x.id) ? ' hl' : ''}">${ico}${wide || x.id === tab ? ' ' + L().tabs[x.id] : ''}${b ? '<em>' + b + '</em>' : ''}</button>`;
+  }).join('');
+  if (h !== tabsH) { $('tabs').innerHTML = h; tabsH = h; }
+}
+function eventBadge() { return (S.ev && !S.ev.ended && (TRACK.some((_, i) => trackReady(i)) || bonusReady())) || (S.day && (S.day.login || S.day.ch.some(d => d.done && !d.got))) ? '!' : 0; }
+function setTab(id) { tab = id; LIST.tab = null; renderTabs(); renderPanel(); if (typeof onTab === 'function') onTab(id); }
+function renderPanel() {
+  const th = toolsHtml(); if ($('tools')._h !== th) { $('tools').innerHTML = th; $('tools')._h = th; }
+  const it = []; const f = RENDER[tab]; if (f) f(it, L()); setList(it);
+}
+function renderEvent(it, T) {
+  const z = S.tut >= 4 ? season() : null;
+  if (z) {
+    const N = T.sea[z.s.id], ico = SEASON_ICO[z.s.id];
+    it.push({ k: 'eh' + z.key, h: `<div class="h3"><span>${ico} ${N[0]}</span><span class="small">${T.evEnds} <b data-lv="cd|${z.endTs}"></b></span></div><div class="note">${N[2]}</div><div class="card"><b>${ico} ${N[1]}: <span data-lv="evt|0"></span></b></div><div class="h3">${T.evTrack}</div>` });
+    TRACK.forEach((tr, i) => {
+      const got = S.ev && S.ev.claimed > i, rd = trackReady(i), r = tr.r;
+      const txt = r[0] === 'skin' ? '🎨 ' + T.skinN[SKINS.findIndex(s => s.id === z.s.id + r[1])] : rewText(r);
+      it.push({ k: 't' + i + got + rd, h: `<div class="trk ${got ? 'got' : ''}"><div class="at">${tr.at}</div><div class="tx">${txt}</div>${got ? '✅' : btn('tr', i, T.claim, rd ? 'pri' : '', !rd)}</div>` });
+    });
+    if (S.ev && S.ev.claimed >= TRACK.length) it.push({ k: 'bo' + bonusReady() + (S.ev.bonus || 0), h: `<div class="trk"><div class="at">${bonusAt()}</div><div class="tx">${T.evBonus}: ${rewText(BONUS_REW)}</div>${btn('bo', null, T.claim, bonusReady() ? 'pri' : '', !bonusReady())}</div>` });
+  } else { const n = nextSeasonStart(); it.push({ k: 'none', h: `<div class="note">${fs(T.evNone, n.st.toLocaleDateString(S.lang))}</div>` }); }
+  if (S.day) {
+    it.push({ k: 'lg' + S.day.key + S.day.login, h: `<div class="h3">📅 ${T.login}<span class="small">${fs(T.streak, S.day.streak)}</span></div><div class="trk ${S.day.login ? '' : 'got'}"><div class="at">${fs(T.loginT, S.day.streak)}</div><div class="tx">${rewText(loginReward())}</div>${S.day.login ? btn('lg', null, T.claim, 'pri') : '✅'}</div><div class="h3">${T.daily}</div>` });
+    S.day.ch.forEach((d, i) => it.push({ k: 'd' + S.day.key + i + d.done + d.got, h: `<div class="obj ${d.got ? 'done' : ''}"><div class="ck">${d.got ? '✅' : '🎯'}</div><div class="tx"><div>${fs(T.dch[d.k], fmt(d.n))}</div>${d.done ? '' : `<div class="small" data-lv="day|${i}"></div><div class="bar"><i data-bar="dayB|${i}"></i></div>`}</div>${d.done && !d.got ? btn('dl', i, T.claim + ' ' + rewText(DAILY_REW), 'pri') : ''}</div>` }));
+  }
+  it.push({ k: 'wk' + weekly().id, h: `<div class="note">📆 ${fs(T.week, T.weekN[weekly().id])}</div>` });
+}
+function renderMore(it, T) {
+  it.push({ k: 'set', h: `<div class="row" style="display:flex;gap:8px">${btn('set', null, '⚙️ ' + T.settings, '', 0).replace('<button', '<button style="flex:1"')}</div>` });
+  it.push({ k: 'achh' + S.ach.length, h: `<div class="h3">🏆 ${T.ach}<span class="small">${fs(T.achInfo, S.ach.length, ACH.length, Math.round(ACH_BONUS * 100 * S.ach.length))}</span></div><div class="grid">${ACH.map((a, i) => `<div class="ach ${has(S.ach, i) ? '' : 'off'}"><div class="i">${has(S.ach, i) ? '🏆' : '🔒'}</div><b>${T.achN[i]}</b>${fs(T.achD[a[0]], fmt(a[1]))}</div>`).join('')}</div>` });
+  it.push({ k: 'sk' + S.skin + S.skins.length, h: `<div class="h3">🎨 ${T.skins}</div>` + SKINS.map((s, i) => has(S.skins, s.id) ? `<div class="trk">${skinSwatch(s)}<div class="tx">${T.skinN[i]}</div>${S.skin === s.id ? `<span class="small">${T.inUse}</span>` : btn('sk', s.id, T.use)}</div>` : '').join('') + `<div class="small">${S.skins.length}/${SKINS.length}</div>` });
+  it.push({ k: 'st', h: `<div class="h3">📊 ${T.stats}</div>` + Object.keys(T.st).map(k => `<div class="stat"><span>${T.st[k]}</span><b data-lv="stat|${k}"></b></div>`).join('') });
+}
+function renderBanner() {
+  const h = bannerHtml() || '';
+  if (h !== bannerH) { bannerH = h; $('banner').innerHTML = h; $('banner').classList.toggle('on', !!h); }
+  if (h) updateLive($('banner'));
+}
+function updateTip() {
+  const s = tipState(); const tip = $('tip'); const on = playing && !modalOpen && !!s;
+  tip.classList.toggle('on', on); if (on) { tip.textContent = s.text; tip.style.top = s.top || '44%'; }
+}
+
+// ---------- ferestre ----------
+function openModal(h, onClose) { modalOpen = true; $('mbox').innerHTML = h; $('modal').classList.add('on'); $('modal')._close = onClose; $('modal').scrollTop = 0; updateTip(); }
+function closeModal() { $('modal').classList.remove('on'); modalOpen = false; const f = $('modal')._close; $('modal')._close = null; if (f) f(); if (MQ.length) MQ.shift()(); updateTip(); }
+function queue(f) { if (modalOpen) MQ.push(f); else f(); }
+function showStory(k) { const T = L(); openModal(`<h2>${fs(T.chapter, k + 1)} · ${T.chN[k]}</h2><div class="story"><div class="pt">${PORT[k]}</div><div><b>${T.story[k][0]}</b><br>${T.story[k][1]}</div></div><div class="row"><button class="pri" data-m="close">${T.ok}</button></div>`, () => { if (S.story < k) S.story = k; }); }
+function showEnding() { const T = L(); openModal(`<h2>${T.ending[0]}</h2><div class="story"><div class="pt">🎆</div><div>${T.ending[1]}</div></div><div class="row"><button class="pri" data-m="close">${T.ok}</button></div>`); }
+function showAway(r) { const T = L(); openModal(`<h2>${T.away}</h2><div class="note" style="text-align:center">${fs(T.awayT, fmtT(r.sec))}</div><div style="text-align:center;font-size:22px;font-weight:900;color:var(--acc)">${(r.lines || awayLines(r)).join('<br>')}</div><div class="small" style="text-align:center">${fs(T.awayCap, fmtT(r.cap), Math.round(r.eff * 100))}</div><div class="row"><button class="pri" data-m="close">${T.ok}</button></div>`); }
+function showLogin() { const T = L(); openModal(`<h2>📅 ${T.login}</h2><div class="note" style="text-align:center">${fs(T.loginT, S.day.streak)}</div><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">${LOGIN.map((r, i) => `<div class="ach ${i === (S.day.streak - 1) % LOGIN.length ? '' : 'off'}" style="min-width:52px">${i + 1}<br>${rewText(r).split(' ')[0]}</div>`).join('')}</div><div class="row"><button class="pri" data-m="login">${T.claim}: ${rewText(loginReward())}</button></div>`); }
+function showSettings() {
+  const T = L(), o = S.opts, tg = v => v ? T.on : T.off;
+  openModal(`<h2>⚙️ ${T.settings}</h2>
+  <div class="set"><span>${T.lang}</span><button data-m="lang">🌐 ${S.lang.toUpperCase()}</button></div>
+  <div class="set"><span>${T.sfx}</span><button data-m="sfx">${tg(o.sfx)}</button></div>
+  <div class="set"><span>${T.music}</span><button data-m="mus">${tg(o.mus)}</button></div>
+  <div class="set"><span>${T.vol}</span><input type="range" id="vol" min="0" max="1" step="0.05" value="${o.vol}"></div>
+  <div class="set"><span>${T.sci}</span><button data-m="sci">${tg(o.sci)}</button></div>
+  <div class="set"><span>${T.motion}</span><button data-m="motion">${tg(o.motion)}</button></div>
+  <div class="set"><button data-m="export">${T.exp}</button><button data-m="import">${T.imp}</button></div>
+  <div class="set"><span></span><button data-m="reset" style="color:var(--bad)">${T.reset}</button></div>
+  <div id="ioBox"></div><div class="small" style="text-align:center;margin-top:8px">${fs(T.ver, VERSION)}</div>
+  <div class="row"><button class="pri" data-m="close">${T.close}</button></div>`);
+  $('vol').oninput = e => { S.opts.vol = +e.target.value; auVol(); };
+}
+function confirmBox(q, yes) { const T = L(); openModal(`<h2>❓</h2><div class="note" style="text-align:center">${q}</div><div class="row"><button data-m="close">${T.cancel}</button><button class="pri" data-m="yes">${T.confirm}</button></div>`); $('modal')._yes = yes; }
+function modalAct(a) {
+  const T = L();
+  if (a === 'close') return closeModal();
+  if (a === 'yes') { const f = $('modal')._yes; $('modal')._yes = null; closeModal(); if (f) f(); return; }
+  if (a === 'login') { claimLogin(); sfx('up'); return closeModal(); }
+  if (a === 'lang') { S.lang = LANGS[(LANGS.indexOf(S.lang) + 1) % LANGS.length]; applyLang(); return showSettings(); }
+  if (['sfx', 'mus', 'sci', 'motion'].includes(a)) { S.opts[a] = S.opts[a] ? 0 : 1; auVol(); LIST.tab = null; return showSettings(); }
+  if (a === 'export') { const code = btoa(unescape(encodeURIComponent(serialize()))); $('ioBox').innerHTML = `<textarea id="ioT" style="width:100%;height:80px;font-size:11px" readonly>${code}</textarea>`; try { navigator.clipboard.writeText(code).then(() => toast(T.copied), () => { }); } catch (e) { } return; }
+  if (a === 'import') { $('ioBox').innerHTML = `<div class="small">${T.impQ}</div><textarea id="ioT" style="width:100%;height:80px;font-size:11px"></textarea><div class="row"><button class="pri" data-m="doImport">${T.imp}</button></div>`; return; }
+  if (a === 'doImport') { try { S = deserialize(decodeURIComponent(escape(atob($('ioT').value.trim())))); save(); location.reload(); } catch (e) { toast(T.impBad); sfx('err'); } return; }
+  if (a === 'reset') return confirmBox(T.resetQ, () => { resetState(true); save(); location.reload(); });
+}
+
+// ---------- acțiuni ----------
+const ACT_COMMON = {
+  mode: i => { buyN = i === 'max' ? 'max' : +i; return true; },
+  tr: i => { const ok = !!claimTrack(+i); if (ok) sfx('ev'); return ok; },
+  bo: () => { const ok = claimBonus(); if (ok) sfx('ev'); return ok; },
+  lg: () => { const ok = !!claimLogin(); if (ok) sfx('up'); return ok; },
+  dl: i => { const ok = claimDaily(+i); if (ok) sfx('up'); return ok; },
+  sk: i => { if (has(S.skins, i)) S.skin = i; return true; },
+  set: () => { showSettings(); return null; },
+  story: i => { showStory(+i); return null; }
+};
+function act(a, i, el) {
+  const f = ACT[a] || ACT_COMMON[a]; if (!f) return; const ok = f(i, el);
+  if (ok === null) return; if (!ok) sfx('err');
+  renderPanel(); hudUpdate(); renderBanner(); renderTabs();
+}
+LISTEN.push((k, d) => {
+  const T = L();
+  if (k === 'ach') { toast('🏆 ' + fs(T.achGot, T.achN[d]), true); sfx('ach'); }
+  else if (k === 'skin') toast('🎨 ' + fs(T.skinGot, T.skinN[SKINS.findIndex(s => s.id === d)]), true);
+  else if (k === 'dailyDone') { toast('🎯 ' + T.dailyDone); sfx('up'); }
+  else if (k === 'won') queue(showEnding);
+  if (typeof onEmit === 'function') onEmit(k, d);
+});
+
+// ---------- buclă, salvare, pornire ----------
+function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e) { } }
+function refresh() { renderTabs(); renderPanel(); hudUpdate(); renderBanner(); updateTip(); }
+function loop() {
+  const wall = Date.now(); let dt = lastWall ? (wall - lastWall) / 1000 : 0; lastWall = wall;
+  if (playing) {
+    if (dt > 60) { const r = applyOffline(dt); if (r) queue(() => showAway(r)); dt = 0; }
+    let left = Math.min(dt, 5); while (left > 0) { const s = Math.min(0.25, left); tick(s); left -= s; }
+    accUi += dt; accSave += dt;
+    if (accUi >= 0.25) { accUi = 0; refresh(); if (S.story < S.ch && !S.won && !modalOpen && S.tut >= 4) queue(() => showStory(S.ch)); }
+    if (accSave >= 5) { accSave = 0; save(); }
+  }
+  draw(Math.min(dt, 0.1)); musicTick();
+  requestAnimationFrame(loop);
+}
+function applyLang() {
+  const T = L(); document.documentElement.lang = S.lang; $('mSub').textContent = T.sub; $('bPlay').textContent = hasSave ? T.cont : T.play;
+  $('bNew').textContent = T.newGame; $('bNew').style.display = hasSave ? '' : 'none'; $('bMSet').textContent = '⚙️ ' + T.settings; $('bLang').textContent = '🌐 ' + S.lang.toUpperCase();
+  $('ver').textContent = fs(T.ver, VERSION); LIST.tab = null; tabsH = ''; bannerH = ''; for (const id of ['res', 'abils', 'tools']) $(id)._h = null;
+  if (playing) refresh();
+}
+let hasSave = false, pendingAway = null;
+function boot() {
+  S = newState();
+  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) { S = deserialize(raw); hasSave = true; } } catch (e) { hasSave = false; S = newState(); }
+  if (!S.lang) { const n = (navigator.language || 'en').slice(0, 2).toLowerCase(); S.lang = LANGS.includes(n) ? n : 'en'; }
+  if (hasSave) pendingAway = applyOffline((now() - S.last) / 1000);
+  sceneInit(); applyLang(); $('menu').classList.add('on');
+  $('bPlay').onclick = start; $('bNew').onclick = () => confirmBox(L().resetQ, () => { resetState(true); hasSave = false; start(); });
+  $('bMSet').onclick = () => { auInit(); showSettings(); }; $('bLang').onclick = () => { S.lang = LANGS[(LANGS.indexOf(S.lang) + 1) % LANGS.length]; applyLang(); };
+  $('bSet').onclick = showSettings;
+  $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { setTab(b.dataset.tab); sfx('tap'); } };
+  const clickAct = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act(b.dataset.a, b.dataset.i, b); };
+  for (const id of ['list', 'tools', 'banner', 'abils']) $(id).onclick = clickAct;
+  $('mbox').onclick = e => { const b = e.target.closest('[data-m]'); if (b) modalAct(b.dataset.m); };
+  $('sc').addEventListener('pointerdown', e => { auInit(); if (!playing) return; const r = SC.cv.getBoundingClientRect(); sceneTap(e.clientX - r.left, e.clientY - r.top); refresh(); });
+  addEventListener('keydown', e => { if (e.code === 'Space' && playing && !modalOpen) { e.preventDefault(); sceneTap(SC.w / 2, SC.h / 2, true); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  addEventListener('pagehide', save);
+  requestAnimationFrame(loop);
+}
+function start() {
+  auInit(); $('menu').classList.remove('on'); playing = true; lastWall = Date.now(); daySync(); sceneResize();
+  if (S.story < 0) queue(() => showStory(0));
+  if (pendingAway) { const r = pendingAway; pendingAway = null; queue(() => showAway(r)); }
+  if (S.day && S.day.login && S.tut >= 4) queue(showLogin);
+  onStart(); refresh(); save();
+}
+
+// ---- ui.js ----
+// ===== Ember Guild — interfața proprie jocului (peste kit/ui.js) =====
+const ICO = { gold: '🪙', ember: '🔥', soul: '👻' };
+const PORT = ['🔥', '🧝‍♀️', '🧙‍♂️', '🧙‍♀️', '🔥'];
+tab = 'main';
+const TABS = [
+  { id: 'main', ico: '⚔️' }, { id: 'camp', ico: '🗺️' },
+  { id: 'guild', ico: '🏰', show: () => guildOpen() }, { id: 'relic', ico: '💎', show: () => relicCount() > 0 },
+  { id: 'quest', ico: '📜', show: () => questOpen() }, { id: 'soul', ico: '👻', show: () => soulOpen() },
+  { id: 'event', ico: '📅' }, { id: 'more', ico: '⋯' }
+];
+function costH(c) {
+  const p = (k, v, okv) => `<span class="cost ${okv ? '' : 'no'}">${ICO[k]} ${fmt(v)}</span> `; let h = '';
+  if (c.c) h += p('gold', c.c, S.gold >= c.c * (1 - 1e-9)); if (c.ember) h += p('ember', c.ember, S.ember >= c.ember); if (c.soul) h += p('soul', c.soul, S.souls >= c.soul);
+  return h;
+}
+function rewText(r) { const T = L(); const [k, n] = r; if (k === 'ember') return ICO.ember + ' ' + n; if (k === 'soul') return ICO.soul + ' ' + n; if (k === 'relic') return '💎 ' + T.tabs.relic; return ICO.gold + ' ' + T.gold; }
+function skinSwatch(s) { return `<span class="sw" style="background:linear-gradient(90deg,${s.b} 70%,${s.a} 70%)"></span>`; }
+function statVal(k) { return k === 'play' ? fmtT(S.st.play) : k === 'life' ? fmt(S.life) : k === 'best' ? fmt(S.st.best) + L().perSec : fmt(S.st[k] || 0); }
+function awayLines(r) { return [ICO.gold + ' ' + fmt(r.g), '⚔️ ' + fs(L().killsAway, fmt(r.kills))]; }
+function relicVal(r, lv) { const v = r.m * lv; return r.e === 'boss' || r.e === 'offline' ? String(v).replace('.', S.lang === 'en' ? '.' : ',') : (Math.round(v * 1000) / 10).toString().replace('.', S.lang === 'en' ? '.' : ','); }
+Object.assign(LV, {
+  obj: j => { const o = CH[S.ch].o[j]; return fmt(Math.min(objVal(o), o[1])) + ' / ' + fmt(o[1]); },
+  objB: j => { const o = CH[S.ch].o[j]; return objVal(o) / o[1] * 100; },
+  q: i => { const q = S.quests[i]; return q ? fmt(Math.min(q.p, q.n)) + ' / ' + fmt(q.n) : ''; },
+  qB: i => { const q = S.quests[i]; return q ? q.p / q.n * 100 : 0; },
+  soulN: () => fmt(soulsFor(S.maxStage))
+});
+function badge(id) {
+  if (id === 'main') return HERO.some((h, i) => heroOpen(i) && S.gold >= costOf(i, S.lv[i])) ? '' : 0;
+  if (id === 'camp') return !S.auto ? '!' : 0;
+  if (id === 'guild') return GUILD.some(g => { const c = guildCost(g.id); return c != null && S.ember >= c; }) ? '!' : 0;
+  if (id === 'soul') return PERK.some((r, i) => !has(S.perk, r.id) && S.souls >= r.c && (i === 0 || has(S.perk, PERK[i - 1].id))) ? '!' : 0;
+  return 0;
+}
+function tabHl(id) { return S.tut === 2 && id === 'camp'; }
+function onTab(id) { if (id === 'camp' && S.tut === 2) { S.tut = 3; S.next.goblin = 0; updateTip(); } }
+function toolsHtml() { return tab === 'main' ? `${L().buyX}: ` + [1, 10, 'ms', 'max'].map(n => btn('mode', n, n === 'max' ? 'Max' : n === 'ms' ? '×2↑' : '×' + n, buyN === n ? 'on' : '')).join('') : ''; }
+ACT_COMMON.mode = i => { buyN = i === 'max' || i === 'ms' ? i : +i; return true; };
+const RENDER = {
+  main(it, T) {
+    for (let i = 0; i < HERO.length; i++) {
+      const H = HERO[i], N = T.heroN[i];
+      if (!heroOpen(i)) { it.push({ k: 'h' + i, h: `<div class="it lock"><div class="ic">🔒</div><div class="tx"><div class="nm">${N[0]} · ${N[1]}</div><div class="ds">${fs(T.lockH, HERO_AT[i])}</div></div></div>` }); break; }
+      let n = buyN === 'max' ? Math.max(1, maxBuy(i, S.lv[i], S.gold)) : buyN === 'ms' ? (HERO_MS.find(x => x > S.lv[i]) || S.lv[i] + 1) - S.lv[i] : buyN;
+      const c = costN(i, S.lv[i], n), can = S.gold >= c * (1 - 1e-9); const nx = HERO_MS.find(x => x > S.lv[i]);
+      const per = H.d * heroMs(i) * dpsM();
+      it.push({ k: 'h' + i, h: `<button class="it ${can ? 'can' : ''}${S.tut === 1 && i === 0 ? ' hl' : ''}" data-a="h" data-i="${i}"><div class="ic">${H.ico}</div><div class="tx"><div class="nm">${N[0]} · ${N[1]}${n > 1 ? ' <span class="pill">+' + n + '</span>' : ''}</div><div class="ds">${S.lv[i] ? fs(T.dpsT, fmt(heroDps(i))) + ' · ' : ''}+${fmt(per)}/${T.lvT.split(' ')[0]}${nx ? ' · ' + fs(T.msT, nx) : ''}</div></div><div class="rt">${S.lv[i] ? '' : `<div class="small">${T.hireT}</div>`}${costH({ c })}</div><div class="cnt">${S.lv[i] || ''}</div></button>` });
+    }
+  },
+  camp(it, T) {
+    if (S.won) it.push({ k: 'end', h: `<div class="story"><div class="pt">🔥</div><div><b>${T.ending[0]}</b><br>${T.ending[1]}<br><br><b>${fs(T.frontier, frontier())}</b></div></div>` });
+    const k = Math.min(S.ch, REGIONS - 1);
+    it.push({ k: 'hd' + k, h: `<div class="h3"><span>${fs(T.chapter, k + 1)}/5 · ${T.rg[k]}</span>${btn('story', k, '💬')}</div>${S.won ? '' : `<div class="story"><div class="pt">${PORT[k]}</div><div><b>${T.story[k][0]}</b><br>${T.story[k][1]}</div></div>`}` });
+    if (!S.won && !chObjDone(k)) {
+      it.push({ k: 'gh' + k, h: `<div class="h3">${fs(T.goalsT, T.mon[k][5])}</div>` });
+      CH[k].o.forEach((o, j) => { const d = objDone(k, j); it.push({ k: 'o' + k + j + d, h: `<div class="obj ${d ? 'done' : ''}"><div class="ck">${d ? '✅' : '⬜'}</div><div class="tx"><div>${fs(T.obj[o[0]], fmt(o[1]))}</div>${d ? '' : `<div class="small" data-lv="obj|${j}"></div><div class="bar"><i data-bar="objB|${j}"></i></div>`}</div></div>` }); });
+    }
+    if (blocked()) it.push({ k: 'blk', h: `<div class="note warn">🔒 ${T.blockedT}</div>` });
+    if (!S.auto) it.push({ k: 'fb' + S.stage, h: `<div class="card"><div class="small">${T.bossFailT}</div><div class="row">${btn('fb', null, '⚔️ ' + T.fightBoss, 'pri', blocked())}</div></div>` });
+    const r0 = region(S.stage) * STAGES_PER + 1; const top = Math.min(S.maxStage, r0 + STAGES_PER - 1);
+    it.push({ k: 'sl' + r0 + S.stage + S.maxStage, h: `<div class="h3">${T.stages}<span class="small">${T.rg[region(S.stage)]}</span></div><div class="stg">${Array.from({ length: STAGES_PER }, (_, j) => { const s = r0 + j, open = s <= top; return `<button class="${s === S.stage ? 'on' : ''} ${isBoss(s) ? 'boss' : ''}" data-a="st" data-i="${s}" ${open ? '' : 'disabled'}>${isBoss(s) ? (s % STAGES_PER === 0 ? '👑' : '💀') : s}</button>`; }).join('')}</div>${region(S.stage) > 0 ? btn('st', r0 - 1, '◀ ' + T.rg[region(S.stage) - 1]) : ''} ${top < S.maxStage ? btn('st', top + 1, T.rg[region(S.stage) + 1] + ' ▶') : ''}` });
+    if (S.ch > 0) it.push({ k: 'past' + S.ch + S.won, h: `<div class="h3">🗺️</div>` + T.rg.slice(0, S.ch + (S.won ? 1 : 0)).map((n, i) => `<div class="obj done"><div class="ck">✅</div><div class="tx">${fs(T.chapter, i + 1)} · ${n}</div>${btn('story', i, '💬')}</div>`).join('') });
+  },
+  guild(it, T) {
+    it.push({ k: 'gi' + S.ember, h: `<div class="note">${T.guildInfo}<br><b>${ICO.ember} ${S.ember}</b></div>` });
+    GUILD.forEach(g => { const l = guildLv(g.id), c = guildCost(g.id), N = T.guildN[g.id]; it.push({ k: 'g' + g.id + l, h: `<button class="it ${c != null && S.ember >= c ? 'can' : ''}" data-a="gd" data-i="${g.id}" ${c == null ? 'disabled' : ''}><div class="ic">${g.ico}</div><div class="tx"><div class="nm">${N[0]} <span class="pill">${fs(T.guildLv, l, GUILD_COST.length)}</span></div><div class="ds">${N[1]}</div></div><div class="rt">${c == null ? T.maxed : costH({ ember: c })}</div></button>` }); });
+  },
+  relic(it, T) {
+    it.push({ k: 'ri', h: `<div class="note">${T.relicInfo}</div><div class="h3">💎 ${relicCount()}/${RELIC.length}</div>` });
+    it.push({ k: 'rg' + JSON.stringify(S.relics), h: `<div class="grid">${RELIC.map(r => { const l = S.relics[r.id] || 0; return `<div class="ach ${l ? '' : 'off'}"><div class="i">${l ? '💎' : '❔'}</div><b>${l ? T.relicN[r.id] : '???'}</b>${l ? fs(T.relicE[r.e], relicVal(r, l)) + '<br>' + fs(T.relicLv, l, RELIC_MAX) : ''}</div>`; }).join('')}</div>` });
+  },
+  quest(it, T) {
+    it.push({ k: 'qi', h: `<div class="note">${T.questInfo}</div>` });
+    S.quests.forEach((q, i) => { const m = questReward(q); it.push({ k: 'q' + q.end + q.t, h: `<div class="obj"><div class="ck">📜</div><div class="tx"><div>${fs(T.qT[q.t], fmt(q.n))}</div><div class="small"><span data-lv="q|${i}"></span> · ⏳ <span data-lv="cd|${q.end}"></span> · ${T.reward}: ${ICO.gold} ${fmt(q.g * m)} + ${ICO.ember} ${Math.round(q.ember * m)}</div><div class="bar"><i data-bar="qB|${i}"></i></div></div></div>` }); });
+    if (S.quests.length < 3) it.push({ k: 'qw', h: `<div class="note">${T.questNone} ⏳ <span data-lv="cd|${S.next.quest}"></span></div>` });
+  },
+  soul(it, T) {
+    it.push({ k: 'hd' + S.souls + S.soulsEarned, h: `<div class="h3">👻 ${fs(T.soulHave, S.souls, Math.round(6 * S.soulsEarned * (1 + relicSum('soul'))))}</div><div class="note">${T.soulInfo}</div>` });
+    const n = soulsFor(S.maxStage);
+    it.push({ k: 'btn' + n, h: `<div class="card">${n >= 1 ? '' : `<div class="small">${fs(T.soulNo, 40)}</div>`}<div class="small">${T.soulNext}<span data-lv="soulN|0"></span></div><div class="row">${btn('rk', null, fs(T.soulBtn, n), 'pri', !canRekindle())}</div></div>` });
+    it.push({ k: 'ph', h: `<div class="h3">${T.perks}</div>` });
+    PERK.forEach((r, i) => { const own = has(S.perk, r.id), open = i === 0 || has(S.perk, PERK[i - 1].id); it.push({ k: 'p' + i + own + open, h: `<button class="it ${!own && open && S.souls >= r.c ? 'can' : ''} ${open || own ? '' : 'lock'}" data-a="pk" data-i="${r.id}" ${own || !open ? 'disabled' : ''}><div class="ic">${own ? '✅' : open ? '👻' : '🔒'}</div><div class="tx"><div class="nm">${T.perkN[i][0]}</div><div class="ds">${T.perkN[i][1]}</div></div><div class="rt">${own ? '' : costH({ soul: r.c })}</div></button>` }); });
+  },
+  event: renderEvent, more: renderMore
+};
+const ACT = {
+  h: i => buyHero(+i, buyN) > 0,
+  gd: i => { const ok = buyGuild(i); if (ok) sfx('up'); return ok; },
+  pk: i => { const ok = buyPerk(i); if (ok) sfx('up'); return ok; },
+  fb: () => fightBoss(),
+  st: i => setStage(+i),
+  rk: () => { confirmBox(fs(L().soulQ, soulsFor(S.maxStage)), () => { const n = rekindle(); if (n) { sfx('big'); toast('👻 +' + n, true); LIST.tab = null; refresh(); } }); return null; },
+  ch: i => { const r = chestChoose(+i); if (r) { const T = L(); toast('🧰 ' + fs(T.chestR[r.k], fmt(r.n || 0)) + (r.relic ? ' · 💎 ' + T.relicN[r.relic] : ''), r.k !== 'bite'); sfx(r.k === 'bite' ? 'bad' : 'bonus'); } return !!r; },
+  mn: i => moonChoose(+i),
+  ab: i => useAbil(i)
+};
+const BUFF_L = { rally: '📯×3', storm: '🔥👆×3', midas: '👑🪙×3', goblin: '👺×3', goblinTap: '👺👆×7', bite: '🧰×½', moon: '🌕' };
+function hudUpdate() {
+  const T = L(); $('coins').textContent = ICO.gold + ' ' + fmt(S.gold); $('rate').textContent = '⚔️ ' + fmt(dps()) + T.perSec + '  ·  👆 ' + fmt(tapDmg());
+  const z = S.tut >= 4 ? season() : null;
+  const r = [(S.ember > 0 || S.ch >= 1) && `${ICO.ember} ${S.ember}`, S.soulsEarned > 0 && `${ICO.soul} ${S.souls}`, relicCount() > 0 && `💎 ${relicCount()}`, z && S.ev && `${SEASON_ICO[z.s.id]} ${fmt(S.ev.cur)}`].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+  if ($('res')._h !== r) { $('res').innerHTML = r; $('res')._h = r; }
+  const t0 = now(); const b = S.buffs.filter(x => x.end > t0).map(x => `<span class="${x.m < 1 ? 'neg' : ''}">${BUFF_L[x.src] || ''} ${Math.ceil((x.end - t0) / 1000)}s</span>`).join('');
+  if ($('buffs')._h !== b) { $('buffs').innerHTML = b; $('buffs')._h = b; }
+  const ab = ABIL.filter(abilOpen).map(a => { const j = ABIL.indexOf(a); const cd = (S.cd[a.id] || 0) - t0; const N = T.abil[j]; return `<button data-a="ab" data-i="${a.id}" class="${cd <= 0 ? 'rdy' : ''}" title="${N[0]}: ${N[1]}" aria-label="${N[0]}">${a.ico}<i>${cd <= 0 ? T.abilReady : Math.floor(Math.ceil(cd / 1000) / 60) + ':' + String(Math.ceil(cd / 1000) % 60).padStart(2, '0')}</i></button>`; }).join('');
+  if ($('abils')._h !== ab) { $('abils').innerHTML = ab; $('abils')._h = ab; }
+}
+function bannerHtml() {
+  const T = L();
+  if (S.chest) { const W = T.chest; return `<b>${W[0]}</b> <span class="small">⏳ <span data-lv="cd|${S.chest.end}"></span></span><div class="small">${W[1]}</div><div class="row">${btn('ch', 0, W[2], 'pri')}${btn('ch', 1, W[3])}</div>`; }
+  if (S.moon) { const W = T.moon; return `<b>${W[0]}</b> <span class="small">⏳ <span data-lv="cd|${S.moon.end}"></span></span><div class="small">${W[1]}</div><div class="row">${btn('mn', 0, W[2], 'pri')}${btn('mn', 1, W[3])}</div>`; }
+  return '';
+}
+function tipState() { if (S.tut >= 4 || (S.tut === 3 && !LIVE.goblin)) return null; return { text: L().tut[S.tut], top: S.tut === 3 ? '30%' : '44%' }; }
+function sceneTap(x, y, key) {
+  const T = L(); const hit = key ? null : sceneHit(x, y);
+  if (hit && hit.t === 'goblin') { const rw = catchGoblin(); sfx('bonus'); float(x, y, rw.k === 'gold' ? '+' + fmt(rw.n) : rw.k === 'ember' ? '+1 ' + ICO.ember : rw.k === 'boost' ? '×3!' : '👆×7', '#ffd36b'); toast('👺 ' + fs(T.goblinR[rw.k], rw.n ? fmt(rw.n) : ''), true); updateTip(); }
+  else if (hit && hit.t === 'tok') { const n = catchTok(); const z = season(); sfx('ev'); float(x, y, '+' + n + ' ' + (z ? SEASON_ICO[z.s.id] : ''), '#bfe6ff'); }
+  else { const r = tap(); sfx('tap'); const B = monBox(); float(B.x + (Math.random() - 0.5) * B.r, B.y - B.r * 0.3, (r.crit ? '💥' : '') + fmt(r.d), r.crit ? '#ff8a5a' : '#fff6dc'); }
+}
+function onStart() { if (!S.mon) spawnMon(); }
+function onEmit(k, d) {
+  const T = L();
+  if (k === 'hero') sfx(d.ms ? 'up' : 'buy');
+  else if (k === 'obj') { toast('✅ ' + T.objDone + ' +1 ' + ICO.ember); sfx('up'); }
+  else if (k === 'chapter') { sfx('big'); toast('🗺️ ' + fs(T.newCh, T.rg[d]), true); queue(() => showStory(d)); }
+  else if (k === 'bossKill') { sfx('big'); toast('💀 ' + T.bossKillT + ' +' + d.ember + ' ' + ICO.ember + (d.relic ? ' · 💎 ' + T.relicN[d.relic] : ''), true); }
+  else if (k === 'bossFail') { sfx('bad'); toast('⚠️ ' + T.bossFailT); }
+  else if (k === 'questDone') { toast('📜 ' + fs(T.qT[d.t], fmt(d.n)) + ' ✅'); sfx('up'); }
+  else if (k === 'chest' || k === 'moon') sfx('ev');
+  else if (k === 'tut') updateTip(); else if (k === 'guild' || k === 'perk') sfx('up'); else if (k === 'abil') sfx('abil');
+}
+
+boot();
+
+</script>
+</body>
+</html>
