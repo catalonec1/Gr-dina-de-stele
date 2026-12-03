@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Noodle Street</title>
+<meta name="description" content="Cozy cooking tycoon with a five-district campaign. Run a night-market noodle stall, serve hungry customers, master 20 recipes, survive rush hours, impress food critics and VIP guests, and grow your stall into a city-wide franchise. Progress continues offline.">
+<meta name="theme-color" content="#1a1036">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1036'/%3E%3Cpath d='M10 30h44q0 20-22 22Q10 50 10 30z' fill='%23ff4d4d'/%3E%3Cpath d='M18 30q4-14 8 0M28 30q4-16 8 0M38 30q4-14 8 0' stroke='%23ffcf3f' stroke-width='3' fill='none'/%3E%3Cpath d='M40 6L30 28M48 8L36 28' stroke='%23d9a066' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0f1c3a;--panel:#14213f;--panel2:#1c2c52;--card:#22355f;--line:rgba(170,200,255,.16);--ink:#f5f2e8;--dim:#a9b8d8;--acc:#ffcf6b;--acc2:#7fe0d0;--ok:#7bd88f;--bad:#ff7a6b;--ore:#e0965a;--bp:#8fc1ff;--seal:#d7a6ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:rgba(170,200,255,.09);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;transition:transform .08s,background .15s}
+button:hover{background:rgba(170,200,255,.17)}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.42;cursor:default;transform:none}
+button.pri{background:linear-gradient(180deg,#ffe19a,#f2a63d);color:#3b1f00;border:none;font-weight:800;box-shadow:0 4px 0 #a5620f}
+button.pri:active{transform:translateY(2px);box-shadow:0 2px 0 #a5620f}
+button.pri:disabled{box-shadow:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#scene{position:relative;flex:0 0 42%;min-height:220px;overflow:hidden}
+#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+#panel{flex:1;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line);min-height:0;box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+@media (min-width:860px) and (min-aspect-ratio:1/1){#app{flex-direction:row}#scene{flex:1 1 auto;min-height:0}#panel{flex:0 0 440px;border-top:none;border-left:1px solid var(--line)}}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top)) 10px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.75);z-index:3}
+#hud .l{display:flex;flex-direction:column;gap:1px}
+#coins{font-size:28px;font-weight:900;line-height:1.05;color:#fff6dc}
+#rate{font-size:14px;color:var(--acc)}
+#res{display:flex;gap:10px;font-size:13px;margin-top:2px;flex-wrap:wrap}
+#res span{background:rgba(10,18,40,.55);border-radius:10px;padding:1px 8px}
+#hud button{pointer-events:auto;background:rgba(10,18,40,.6);min-width:42px;min-height:40px;font-size:18px;padding:4px 8px}
+#buffs{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+#buffs span{font-size:12px;background:linear-gradient(90deg,#ffe19a,#ff9f5a);color:#3b1f00;border-radius:10px;padding:2px 8px;font-weight:800}
+#buffs span.neg{background:linear-gradient(90deg,#8a9bb8,#5b6a88);color:#fff}
+#abils{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;z-index:3}
+#abils button{width:54px;height:54px;border-radius:16px;font-size:24px;padding:0;position:relative;background:rgba(10,18,40,.72);overflow:hidden}
+#abils button i{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);font-style:normal;font-size:11px;font-weight:800;line-height:16px}
+#abils button.rdy{box-shadow:0 0 0 2px var(--acc),0 0 16px rgba(255,200,100,.5)}
+#banner{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:4;width:min(94%,420px);display:none}
+#banner.on{display:block;animation:pop .3s ease}
+.card{background:rgba(18,30,60,.95);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.card b{color:var(--acc)}
+.card .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.card .row button{flex:1;min-width:110px}
+#banner .row button{padding:6px 8px;font-size:14px}
+@media (max-width:600px){#banner{font-size:13px}#toasts{top:96px}.toast{font-size:13px;padding:5px 10px}}
+#toasts{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:94%}
+.toast{background:rgba(14,24,50,.94);border:1px solid var(--line);border-radius:14px;padding:7px 14px;font-size:14px;font-weight:700;animation:pop .3s ease;box-shadow:0 6px 20px rgba(0,0,0,.4);text-align:center}
+.toast.gold{border-color:var(--acc);color:var(--acc)}
+#tip{position:absolute;left:50%;transform:translateX(-50%);top:44%;z-index:5;background:#fff6dc;color:#3b1f00;border-radius:16px;padding:9px 14px;font-weight:800;font-size:15px;width:min(90%,360px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none;pointer-events:none;animation:bob 1.6s ease-in-out infinite}
+#tip.on{display:block}
+@keyframes bob{0%,100%{margin-top:0}50%{margin-top:-6px}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+#banner.on{animation:none}
+.hl{animation:hl 1.2s ease-in-out infinite!important}
+@keyframes hl{0%,100%{box-shadow:0 0 0 2px var(--acc)}50%{box-shadow:0 0 0 5px rgba(255,207,107,.35),0 0 22px rgba(255,207,107,.6)}}
+#tabs{display:flex;gap:3px;padding:6px 6px 0;overflow-x:auto;scrollbar-width:none;flex:0 0 auto}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:1 0 auto;padding:7px 9px;font-size:13px;border-radius:12px 12px 0 0;border-bottom:none;background:rgba(170,200,255,.05);white-space:nowrap;position:relative}
+#tabs button.on{background:var(--panel2);color:var(--acc);font-weight:800}
+#tabs button em{position:absolute;top:1px;right:2px;background:var(--bad);color:#fff;font-style:normal;font-size:10px;font-weight:800;border-radius:8px;padding:0 4px;line-height:14px;min-width:14px}
+#tools{display:flex;gap:6px;padding:6px 8px;align-items:center;font-size:13px;color:var(--dim);background:var(--panel2);flex:0 0 auto}
+#tools:empty{display:none}
+#tools button{padding:4px 10px;font-size:13px;border-radius:10px}
+#tools button.on{background:var(--acc);color:#3b1f00;border-color:transparent;font-weight:800}
+#list{flex:1;overflow-y:auto;padding:6px 8px calc(12px + env(safe-area-inset-bottom));background:var(--panel2);-webkit-overflow-scrolling:touch}
+.it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:5px 0;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.it.can{border-color:rgba(255,207,107,.55)}
+.it.lock{opacity:.5}
+.it .ic{font-size:26px;width:36px;text-align:center;flex:0 0 36px}
+.it .tx{flex:1;min-width:0}
+.it .nm{font-weight:800;font-size:15px}
+.it .ds{font-size:12px;color:var(--dim);margin-top:1px}
+.it .rt{text-align:right;font-size:13px;white-space:nowrap}
+.it .cnt{font-size:20px;font-weight:900;color:var(--acc2);min-width:34px;text-align:right}
+.cost{font-weight:800;color:var(--acc);white-space:nowrap}
+.cost.no{color:var(--bad)}
+.note{color:var(--dim);font-size:13px;padding:6px 4px;line-height:1.35}
+.h3{font-size:16px;font-weight:900;margin:10px 2px 4px;color:#fff6dc;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar{height:8px;background:rgba(0,0,0,.3);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),#4fb3ff);border-radius:6px}
+.obj{display:flex;gap:8px;align-items:center;padding:7px 10px;margin:4px 0;border-radius:12px;background:var(--card)}
+.obj .ck{font-size:18px;width:22px;text-align:center}
+.obj.done{opacity:.65}
+.obj .tx{flex:1}
+.story{display:flex;gap:10px;align-items:flex-start;background:rgba(255,246,220,.07);border-radius:14px;padding:10px;margin:6px 0;font-size:14px;line-height:1.4}
+.story .pt{font-size:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.ach{background:var(--card);border-radius:12px;padding:8px;text-align:center;font-size:12px;border:1px solid var(--line)}
+.ach b{display:block;font-size:13px;margin-bottom:2px}
+.ach.off{opacity:.38}
+.ach .i{font-size:22px}
+.trk{display:flex;align-items:center;gap:8px;padding:7px 10px;margin:4px 0;background:var(--card);border-radius:12px}
+.trk .at{font-weight:900;color:var(--acc2);min-width:42px}
+.trk .tx{flex:1;font-size:14px}
+.trk.got{opacity:.55}
+.sw{display:inline-block;width:46px;height:20px;border-radius:5px;vertical-align:middle;margin-right:6px;border:2px solid rgba(0,0,0,.3)}
+.stat{display:flex;justify-content:space-between;padding:5px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.stat b{color:var(--acc)}
+.screen{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(5,10,26,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:12px}
+.screen.on{display:flex}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;width:min(94vw,440px);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:pop .3s ease}
+.box h2{margin:0 0 10px;text-align:center;font-size:22px;color:#fff6dc}
+.box .row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.set{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);gap:10px;min-height:46px}
+.set button{min-width:92px}
+.set input[type=range]{width:140px;accent-color:var(--acc)}
+#menu{background:linear-gradient(180deg,rgba(10,20,50,.25),rgba(5,10,26,.75));flex-direction:column;text-align:center}
+#menu h1{margin:0;font-size:clamp(44px,12vw,78px);line-height:.95;color:#fff6dc;font-weight:900;text-shadow:0 4px 0 #b4621c,0 8px 0 rgba(0,0,0,.3),0 0 40px rgba(255,200,100,.5)}
+#menu h1 span{display:block;color:var(--acc2);font-size:.62em;text-shadow:0 4px 0 #1c6a72,0 7px 0 rgba(0,0,0,.3)}
+#menu .sub{color:var(--dim);max-width:380px;margin:12px auto 16px;font-size:15px;line-height:1.35}
+#menu .mb{display:flex;flex-direction:column;gap:8px;align-items:center}
+#menu .mb button{width:min(78vw,280px);font-size:19px;padding:12px 0}
+#ver{font-size:12px;color:var(--dim);margin-top:12px;opacity:.75}
+.pill{display:inline-block;background:rgba(170,200,255,.12);border-radius:10px;padding:1px 8px;font-size:12px;margin-left:4px}
+.small{font-size:12px;color:var(--dim)}
+/* meniu derulabil la atingere: centrat, dar accesibil când nu încape */
+.screen{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.screen>:first-child{margin-top:auto!important}.screen>:last-child{margin-bottom:auto!important}
+
+/* Noodle Street: temă piață de noapte */
+:root{--bg:#1a1036;--panel:#241640;--panel2:#2e1d4f;--card:#3a2560;--line:rgba(255,180,120,.2);--ink:#fff6ec;--dim:#d0b8c8;--acc:#ffcf3f;--acc2:#ff7f6b}
+#menu{background:radial-gradient(circle at 50% 120%,rgba(255,127,107,.5),rgba(26,16,54,.85) 60%)}
+#menu h1{text-shadow:0 4px 0 #8a2a3a,0 8px 0 rgba(0,0,0,.3),0 0 40px rgba(255,180,80,.5)}
+#menu h1 span{text-shadow:0 4px 0 #7a5a1a,0 7px 0 rgba(0,0,0,.3);color:#ffcf3f}
+.note.warn{color:#ffb37a}
+.ach.lv2{border-color:#c0d0e0}.ach.lv3{border-color:#ffcf3f;box-shadow:0 0 10px rgba(255,207,63,.35)}
+#banner{bottom:70px}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="scene">
+    <canvas id="sc" aria-label="street"></canvas>
+    <div id="hud">
+      <div class="l"><span id="coins">0</span><span id="rate"></span><div id="res"></div><div id="buffs"></div></div>
+      <div><button id="bSet" aria-label="settings">⚙️</button></div>
+    </div>
+    <div id="abils"></div>
+    <div id="banner" class="card"></div>
+    <div id="toasts"></div>
+    <div id="tip"></div>
+  </div>
+  <div id="panel">
+    <div id="tabs"></div>
+    <div id="tools"></div>
+    <div id="list"></div>
+  </div>
+</div>
+<div id="menu" class="screen">
+  <h1 id="mTitle">Noodle<span>Street</span></h1>
+  <div class="sub" id="mSub"></div>
+  <div class="mb">
+    <button class="pri" id="bPlay"></button>
+    <button id="bNew"></button>
+    <button id="bMSet"></button>
+    <button id="bLang">🌐</button>
+  </div>
+  <div id="ver"></div>
+</div>
+<div id="modal" class="screen"><div class="box" id="mbox"></div></div>
+<script>
+// ---- kit/i18n.js ----
+// ===== kit comun: texte de interfață comune (RO/EN/RU); jocul adaugă TX cu textele proprii =====
+const LANGS = ['en', 'ro', 'ru'];
+const TXC = {
+  en: {
+    play: 'Play', cont: 'Continue', newGame: 'New game', settings: 'Settings', lang: 'Language', sfx: 'Sound effects', music: 'Music', vol: 'Volume',
+    sci: 'Scientific numbers', motion: 'Animations', exp: 'Export save', imp: 'Import save', impQ: 'Paste a save code:', impBad: 'That save code is not valid.', copied: 'Save code copied',
+    reset: 'Delete progress', resetQ: 'Start over? All progress will be lost.', close: 'Close', cancel: 'Cancel', confirm: 'Confirm', ok: 'OK', on: 'On', off: 'Off', ver: 'Version {0}',
+    d: 'd', h: 'h', m: 'm', s: 's', perSec: '/s', claim: 'Claim', each: 'each', buyX: 'Buy',
+    away: 'Welcome back!', awayT: 'You were away for {0}. Your crew kept working:', awayCap: 'Offline earnings: up to {0} at {1}% speed.',
+    login: 'Daily reward', loginT: 'Day {0}', streak: '{0}-day streak', daily: 'Daily challenges', dailyDone: 'Daily challenge complete!',
+    evEnds: 'ends in', evTrack: 'Festival rewards', evBonus: 'Bonus chest', evNone: 'No festival right now. The next one starts on {0}.', week: 'This week: {0}',
+    ach: 'Trophies', achInfo: '{0}/{1} · +{2}% to everything', achGot: 'Trophy: {0}', skins: 'Styles', inUse: 'in use', use: 'Use', skinGot: 'New style: {0}',
+    stats: 'Statistics', chapter: 'Chapter {0}', objDone: 'Goal complete!', abilReady: 'ready'
+  },
+  ro: {
+    play: 'Joacă', cont: 'Continuă', newGame: 'Joc nou', settings: 'Setări', lang: 'Limba', sfx: 'Efecte sonore', music: 'Muzică', vol: 'Volum',
+    sci: 'Numere științifice', motion: 'Animații', exp: 'Exportă salvarea', imp: 'Importă salvarea', impQ: 'Lipește un cod de salvare:', impBad: 'Codul de salvare nu este valid.', copied: 'Codul de salvare a fost copiat',
+    reset: 'Șterge progresul', resetQ: 'O iei de la capăt? Tot progresul se pierde.', close: 'Închide', cancel: 'Renunță', confirm: 'Confirmă', ok: 'Bine', on: 'Pornit', off: 'Oprit', ver: 'Versiunea {0}',
+    d: 'z', h: 'h', m: 'm', s: 's', perSec: '/s', claim: 'Ia', each: 'fiecare', buyX: 'Cumpără',
+    away: 'Bine ai revenit!', awayT: 'Ai lipsit {0}. Echipajul a muncit în continuare:', awayCap: 'Câștig offline: până la {0}, la {1}% din viteză.',
+    login: 'Recompensa zilei', loginT: 'Ziua {0}', streak: '{0} zile la rând', daily: 'Provocările zilei', dailyDone: 'Provocare zilnică îndeplinită!',
+    evEnds: 'se termină în', evTrack: 'Recompensele festivalului', evBonus: 'Cufăr bonus', evNone: 'Acum nu e niciun festival. Următorul începe pe {0}.', week: 'Săptămâna aceasta: {0}',
+    ach: 'Trofee', achInfo: '{0}/{1} · +{2}% la tot', achGot: 'Trofeu: {0}', skins: 'Stiluri', inUse: 'folosit', use: 'Folosește', skinGot: 'Stil nou: {0}',
+    stats: 'Statistici', chapter: 'Capitolul {0}', objDone: 'Obiectiv îndeplinit!', abilReady: 'gata'
+  },
+  ru: {
+    play: 'Играть', cont: 'Продолжить', newGame: 'Новая игра', settings: 'Настройки', lang: 'Язык', sfx: 'Звуки', music: 'Музыка', vol: 'Громкость',
+    sci: 'Научная запись', motion: 'Анимации', exp: 'Экспорт сохранения', imp: 'Импорт сохранения', impQ: 'Вставьте код сохранения:', impBad: 'Код сохранения неверный.', copied: 'Код сохранения скопирован',
+    reset: 'Удалить прогресс', resetQ: 'Начать заново? Весь прогресс будет потерян.', close: 'Закрыть', cancel: 'Отмена', confirm: 'Подтвердить', ok: 'ОК', on: 'Вкл', off: 'Выкл', ver: 'Версия {0}',
+    d: 'д', h: 'ч', m: 'м', s: 'с', perSec: '/с', claim: 'Забрать', each: 'каждый', buyX: 'Купить',
+    away: 'С возвращением!', awayT: 'Вас не было {0}. Команда продолжала работать:', awayCap: 'Офлайн-доход: до {0}, на {1}% скорости.',
+    login: 'Награда дня', loginT: 'День {0}', streak: '{0} дн. подряд', daily: 'Задания дня', dailyDone: 'Задание дня выполнено!',
+    evEnds: 'закончится через', evTrack: 'Награды праздника', evBonus: 'Бонусный сундук', evNone: 'Сейчас праздника нет. Следующий начнётся {0}.', week: 'На этой неделе: {0}',
+    ach: 'Трофеи', achInfo: '{0}/{1} · +{2}% ко всему', achGot: 'Трофей: {0}', skins: 'Стили', inUse: 'выбран', use: 'Выбрать', skinGot: 'Новый стиль: {0}',
+    stats: 'Статистика', chapter: 'Глава {0}', objDone: 'Цель выполнена!', abilReady: 'готово'
+  }
+};
+
+// ---- data.js ----
+// ===== Noodle Street — date de joc (fără DOM) =====
+const VERSION = '1.0';
+const GAME_ID = 'noodlestreet';
+const SAVE_KEY = 'noodle-street-v1';
+
+// 15 localuri (3 pe cartier). c = cost în monede 🪙, r = monede/s
+const HAB = [
+  { c: 15, r: 0.15 }, { c: 120, r: 1 }, { c: 1.1e3, r: 8 },
+  { c: 1.3e4, r: 50 }, { c: 1.5e5, r: 260 }, { c: 1.8e6, r: 1700 },
+  { c: 2.4e7, r: 1.05e4 }, { c: 3.2e8, r: 5e4 }, { c: 4.5e9, r: 4.2e5 },
+  { c: 1e11, r: 2.8e6 }, { c: 2.4e12, r: 1.9e7 }, { c: 6e13, r: 1e8 },
+  { c: 1.5e15, r: 9e8 }, { c: 4e16, r: 6.4e9 }, { c: 1.2e18, r: 4.6e10 }
+];
+const HAB_ICO = ['🥟', '🍢', '🍡', '🍤', '🐟', '🦪', '🍜', '🍵', '🥮', '🍱', '🍣', '🧋', '🍷', '🥂', '🎆'];
+const COST_GROW = 1.15;
+const HAB_MS = [25, 50, 100, 150, 200, 300];
+
+// Îmbunătățiri (monede). În cod: pearl = stele ⭐, whale = clientul VIP, storm = ora de vârf, wreck = criticul, tide = franciza
+const GUP = [
+  { id: 'ladle', c: 400, e: 'tap', m: 2, req: s => s.st.taps >= 25 },
+  { id: 'lamps', c: 6e3, e: 'all', m: 1.5, req: s => s.st.bought >= 20 },
+  { id: 'jar', c: 6e4, e: 'tapPct', m: 0.01, req: s => s.st.taps >= 200 },
+  { id: 'bell', c: 2.5e5, e: 'whale', m: 2, req: s => s.st.whale >= 3 },
+  { id: 'menu', c: 3e5, e: 'pearl', m: 1.5, req: s => s.st.served >= 30 },
+  { id: 'z0', c: 2e7, e: 'z0', m: 3, req: s => s.own[0] >= 50 && s.own[1] >= 50 && s.own[2] >= 50 },
+  { id: 'wok', c: 8e7, e: 'cook', m: 0.25, req: s => s.ch >= 1 },
+  { id: 'neon', c: 2e9, e: 'all', m: 2, req: s => s.ch >= 2 },
+  { id: 'z1', c: 1e10, e: 'z1', m: 3, req: s => s.own[3] >= 50 && s.own[4] >= 50 && s.own[5] >= 50 },
+  { id: 'guide', c: 4e10, e: 'pearl', m: 1.5, req: s => s.st.pearlT >= 5e3 },
+  { id: 'jar2', c: 5e10, e: 'tapPct', m: 0.02, req: s => s.st.taps >= 2000 },
+  { id: 'app', c: 2e12, e: 'all', m: 2, req: s => s.ch >= 3 },
+  { id: 'z2', c: 1e13, e: 'z2', m: 3, req: s => s.own[6] >= 50 && s.own[7] >= 50 && s.own[8] >= 50 },
+  { id: 'brand', c: 1e18, e: 'all', m: 2.5, req: s => s.ch >= 4 },
+  { id: 'z3', c: 1e19, e: 'z3', m: 3, req: s => s.own[9] >= 50 && s.own[10] >= 50 && s.own[11] >= 50 },
+  { id: 'z4', c: 5e21, e: 'z4', m: 3, req: s => s.own[12] >= 50 && s.own[13] >= 50 && s.own[14] >= 50 }
+];
+
+// Bucătăria: 5 îmbunătățiri plătite cu stele ⭐ (recenzii). Nivel 0..12
+const PART = [
+  { id: 'chef', ico: '👨‍🍳', c: 12 },  // gătește singur: 0.5 × nivel unități/s
+  { id: 'waiter', ico: '🧑‍🍳', c: 12 }, // clienți mai deși (−8%/nivel) și +1 loc la 3 niveluri
+  { id: 'knife', ico: '🔪', c: 8 },  // atingerea gătește ×1.3 pe nivel
+  { id: 'stove', ico: '🔥', c: 16 },  // fiecare fel cere cu 6% mai puțină muncă
+  { id: 'sign', ico: '🏮', c: 16 }    // răbdarea clienților +15%
+];
+const PART_MAX = 12, PART_GROW = 1.9;
+const SEATS0 = 3, ARRIVE = 5, PATIENCE = 24, WORK0 = 6;
+
+// 20 de rețete, 4 pe cartier: w = frecvență, k = muncă relativă, v = valoare relativă
+const SPECIES = [
+  { w: 10, k: 1, v: 1, ico: '🥟' }, { w: 8, k: 1.2, v: 1.3, ico: '🍢' }, { w: 6, k: 1.5, v: 1.7, ico: '🍜' }, { w: 3, k: 2, v: 2.6, ico: '🍲' },
+  { w: 10, k: 1, v: 1, ico: '🍤' }, { w: 8, k: 1.2, v: 1.3, ico: '🐟' }, { w: 6, k: 1.5, v: 1.7, ico: '🦑' }, { w: 3, k: 2, v: 2.6, ico: '🦀' },
+  { w: 10, k: 1, v: 1, ico: '🍙' }, { w: 8, k: 1.2, v: 1.3, ico: '🥮' }, { w: 6, k: 1.5, v: 1.7, ico: '🍛' }, { w: 3, k: 2, v: 2.6, ico: '🫕' },
+  { w: 10, k: 1, v: 1, ico: '🍱' }, { w: 8, k: 1.2, v: 1.3, ico: '🍣' }, { w: 6, k: 1.5, v: 1.7, ico: '🥘' }, { w: 3, k: 2, v: 2.6, ico: '🍝' },
+  { w: 10, k: 1, v: 1, ico: '🧋' }, { w: 8, k: 1.2, v: 1.3, ico: '🍮' }, { w: 6, k: 1.5, v: 1.7, ico: '🎂' }, { w: 3, k: 2, v: 2.6, ico: '🐉' }
+];
+const SCAN_LV = [1, 10, 40]; // învățată / argint / aur (feluri gătite)
+const SP_BONUS = 0.05;
+
+// Franciză (prestigiu) → jetoane de franciză 🏮
+const PERK = [
+  { id: 'recipe', c: 1, e: 'all', m: 1.25 },
+  { id: 'hands', c: 2, e: 'tap', m: 3 },
+  { id: 'loan', c: 3, e: 'start' },
+  { id: 'fame', c: 5, e: 'pearl', m: 2 },
+  { id: 'vipclub', c: 8, e: 'whale', m: 2 },
+  { id: 'night', c: 12, e: 'offCap' },
+  { id: 'sous', c: 18, e: 'cook' },
+  { id: 'thrift', c: 26, e: 'cost' },
+  { id: 'clock', c: 36, e: 'cd' },
+  { id: 'calm', c: 50, e: 'patience' },
+  { id: 'legacy', c: 70, e: 'all', m: 1.5 },
+  { id: 'empire', c: 100, e: 'all', m: 2 }
+];
+
+// Abilități active
+const ABIL = [
+  { id: 'rush', unlock: 1, dur: 30, cd: 300, ico: '⚡' },   // bucătarii gătesc ×5
+  { id: 'promo', unlock: 2, dur: 30, cd: 300, ico: '📣' },  // monede ×3
+  { id: 'frenzy', unlock: 3, dur: 20, cd: 240, ico: '🥢' }  // 6 atingeri/s, atingeri ×5
+];
+
+// Campania: 5 zone. Obiective: [tip, țintă, extra]
+const CH = [
+  { o: [['own', 10, 0], ['served', 15], ['species', 3], ['whale', 1], ['rate', 25]], gate: { c: 2.5e4, pearl: 40 } },
+  { o: [['own', 10, 3], ['species', 7], ['part', 10], ['silver', 2], ['rate', 1e5]], gate: { c: 3e9, pearl: 2000 } },
+  { o: [['storm', 2], ['wreck', 2], ['own', 25, 6], ['species', 11], ['rate', 3e7]], gate: { c: 1e13, pearl: 2.4e4 } },
+  { o: [['own', 25, 9], ['tides', 1], ['species', 15], ['gold', 3], ['rate', 1e11]], gate: { c: 2e17, pearl: 1.2e5 } },
+  { o: [['own', 25, 12], ['species', 20], ['tides', 2], ['ach', 20], ['rate', 1e16]], lantern: [2e20, 1e21, 5e21], lanternP: [3e5, 6e5, 1.2e6] }
+];
+
+const SEASON_ICO = { frost: '❄️', bloom: '🌸', sun: '☀️', harvest: '🎃' };
+const TRACK = [
+  { at: 10, r: ['pearl', 20] }, { at: 25, r: ['skin', 0] }, { at: 50, r: ['c', 1800] }, { at: 80, r: ['pearl', 60] },
+  { at: 120, r: ['scan', 1] }, { at: 170, r: ['skin', 1] }, { at: 230, r: ['tide', 3] }, { at: 300, r: ['pearl', 200] },
+  { at: 400, r: ['scan', 2] }, { at: 500, r: ['skin', 2] }
+];
+const BONUS_REW = ['pearl', 25];
+const WEEKLY = [
+  { id: 'starWeek', e: 'pearl', m: 2 },
+  { id: 'vipWeek', e: 'whaleFreq', m: 2 },
+  { id: 'crowdWeek', e: 'crowd', m: 1.5 },
+  { id: 'tapWeek', e: 'tap', m: 3 }
+];
+
+// Culori pentru tarabă
+const SKINS = [
+  { id: 'classic', b: '#d7263d', a: '#ffd166' },
+  { id: 'market', b: '#f46036', a: '#fff3a8', ch: 0 },
+  { id: 'harbor', b: '#1b998b', a: '#e9f6ff', ch: 1 },
+  { id: 'oldtown', b: '#8c5a3c', a: '#ffd6a0', ch: 2 },
+  { id: 'tech', b: '#2e294e', a: '#7fe0ff', ch: 3 },
+  { id: 'skyline', b: '#111111', a: '#ffcf3f', ch: 4 },
+  { id: 'frost0', b: '#e9f6ff', a: '#6aa8d8' }, { id: 'frost1', b: '#2e7d4f', a: '#ff4d4d' }, { id: 'frost2', b: '#bfe6ff', a: '#ffffff', glow: 1 },
+  { id: 'bloom0', b: '#ffb7d0', a: '#7a3d5c' }, { id: 'bloom1', b: '#b7e3a0', a: '#ffd1e8' }, { id: 'bloom2', b: '#f5f0ff', a: '#ffb7d0', glow: 1 },
+  { id: 'sun0', b: '#ffd23f', a: '#ee4266' }, { id: 'sun1', b: '#3bceac', a: '#ffd23f' }, { id: 'sun2', b: '#ff9f1c', a: '#ffffff', glow: 1 },
+  { id: 'harvest0', b: '#d9822b', a: '#5c3317' }, { id: 'harvest1', b: '#8c2f39', a: '#f4a259' }, { id: 'harvest2', b: '#f2c14e', a: '#fff1c1', glow: 1 }
+];
+
+const ACH = [
+  ['life', 1e3], ['life', 1e6], ['life', 1e9], ['life', 1e12], ['life', 1e15], ['life', 1e18],
+  ['taps', 100], ['taps', 1000], ['taps', 10000],
+  ['whale', 1], ['whale', 10], ['whale', 50],
+  ['hab', 50], ['hab', 250], ['hab', 750],
+  ['ch', 1], ['ch', 3], ['ch', 5],
+  ['species', 4], ['species', 12], ['species', 20], ['silver', 8], ['gold', 8],
+  ['served', 50], ['served', 500], ['served', 5000], ['combo', 10], ['combo', 30],
+  ['part', 25], ['tides', 1], ['tides', 5], ['storm', 10], ['wreck', 10],
+  ['streak', 7], ['track', 10], ['away', 1]
+];
+const ACH_BONUS = 0.03;
+
+const DAILY = [['taps', 300], ['whale', 3], ['served', 40], ['buy', 40], ['abil', 2], ['earn', 15], ['fast', 20], ['pearl', 1]];
+const DAILY_REW = ['pearl', 15];
+const LOGIN = [['pearl', 10], ['c', 600], ['pearl', 20], ['c', 900], ['pearl', 40], ['c', 1800], ['tide', 1]];
+
+const MUSIC = { chords: [[50, 57, 62], [48, 55, 60], [46, 53, 58], [45, 52, 57]], scale: [0, 2, 5, 7, 9, 12, 14], step: 0.2, pad: 'triangle', lead: 'square' };
+
+// ---- i18n.js ----
+// ===== Noodle Street — texte RO/EN/RU =====
+const TX = {
+  en: {
+    sub: 'Turn one tiny noodle cart into a food empire across five districts. Cook orders, hire a kitchen crew, master 20 recipes and host the Grand Noodle Festival.',
+    tabs: { main: 'Stalls', ups: 'Upgrades', sub: 'Kitchen', dex: 'Recipes', camp: 'Campaign', tide: 'Franchise', event: 'Events', more: 'More' },
+    c: 'Coins', pearl: 'Stars', tide: 'Franchise tokens',
+    hab: ['Dumpling Cart', 'Skewer Grill', 'Sweet Rice Stand', 'Tempura Hut', 'Fish Market Stall', 'Oyster Bar', 'Ramen House', 'Tea Room', 'Mooncake Bakery', 'Bento Shop', 'Sushi Counter', 'Bubble Tea Bar', 'Rooftop Bistro', 'Sky Lounge', 'Festival Plaza'],
+    gup: ['Big Ladle', 'Paper Lanterns', 'Tip Jar', 'VIP Bell', 'Picture Menu', 'Night Market Network', 'Steel Wok', 'Neon Signs', 'Harbor Network', 'Food Guide', 'Golden Tip Jar', 'Delivery App', 'Old Town Network', 'Famous Brand', 'Tech Park Network', 'Skyline Network'],
+    eff: { all: 'All coins ×{0}', tap: 'Taps ×{0}', tapPct: 'Each tap also gives {0}% of coins per second', whale: 'VIP gifts ×{0}', pearl: 'Stars ×{0}', cook: 'Kitchen crew cooks +{0}%', z: '{0} stalls ×{1}' },
+    msT: 'next ×2 at {0}', noUps: 'No upgrades yet. Open more stalls and serve more customers.',
+    locked: 'Opens in {0}', zn: ['Night Market', 'Harbor Pier', 'Old Town', 'Tech Park', 'Skyline'],
+    chN: ['Night Market', 'Harbor Pier', 'Old Town', 'Tech Park', 'Skyline'],
+    story: [
+      ['Welcome to Noodle Street!', 'I am Grandma Lin. This little dumpling cart was mine for forty years, and now it is yours. Tap the street to collect coins, open stalls, and cook every order before the customer gets hungry and leaves.'],
+      ['The Harbor Pier.', 'Captain Tomas here. Fishermen bring the freshest catch at dawn. Spend your stars on the kitchen: a chef cooks for you, a waiter brings more customers, a sharp knife makes every tap count.'],
+      ['Old Town.', 'Food critic Amara Vale. I review every stall in the old streets. When I sit at your counter, cook my order fast and my review will bring stars from the whole city. And when rush hour hits, decide if you open extra tables.'],
+      ['Tech Park.', 'Startup founder Yuki. People here order by app at midnight. You can sell a franchise: your stalls start over, but the tokens make every new street richer. Your kitchen, recipes and stars stay.'],
+      ['The Skyline.', 'Grandma Lin again. From the rooftops you can see the whole city. Build the Grand Noodle Festival in three stages, and everyone will come to taste your noodles.']
+    ],
+    ending: ['🎆 The Grand Noodle Festival!', 'Lanterns float over the city and the line for your noodles goes around the block. Grandma Lin smiles: the little cart became a legend. Keep growing: every Frontier rank gives ×1.25 to everything.'],
+    frontier: 'Frontier rank: {0}',
+    obj: { own: 'Own {0} × {1}', species: 'Learn {0} recipes', served: 'Serve {0} orders', whale: 'Welcome {0} VIP guest', rate: 'Reach {0} coins/s', part: 'Reach {0} kitchen levels in total', silver: 'Get {0} recipes to silver', gold: 'Get {0} recipes to gold', storm: 'Handle {0} rush hours', wreck: 'Impress the food critic {0} times', tides: 'Sell {0} franchises', ach: 'Earn {0} trophies' },
+    gate: 'Open a branch in {0}', lanternB: 'Grand Noodle Festival: stage {0}/3', gateNeed: 'Finish all goals to start building.', gateBtn: 'Build', chRew: 'Reward: a new district, 3 new stalls, 4 new recipes, ×1.25 to everything, a new stall color',
+    newCh: 'New district: {0}', lanternDone: 'Festival stage {0} complete!',
+    tut: ['1/4 Tap the street 10 times to collect coins', '2/4 Open a Dumpling Cart in the list below', '3/4 A customer! Tap their order until it is cooked', '4/4 Tap the VIP scooter to welcome the guest!'],
+    partN: { chef: ['Chef', 'Cooks orders for you: +0.5 work per second'], waiter: ['Waiter', 'Customers come 8% more often, +1 seat every 3 levels'], knife: ['Chef\'s Knife', 'Each tap cooks ×1.3'], stove: ['Stove', 'Every dish needs 6% less work'], sign: ['Lantern Sign', 'Customers wait 15% longer'] },
+    partInfo: 'Customers order at the counter. Tap an order to cook it before the patience ring runs out. Fast service gives double stars and builds a tip combo. Stars upgrade the kitchen.',
+    partLv: 'level {0}/{1}', maxed: 'max',
+    subStat: { seats: 'Seats: {0}', arrive: 'A customer every {0} s', pat: 'Patience: {0} s', cook: 'Crew cooks {0} work/s', tap: 'Tap cooks {0}', combo: 'Combo: {0} (best {1})', pr: 'About {0} stars/s while you are away' },
+    spN: ['Pork Dumplings', 'Chicken Skewers', 'Night Noodles', 'Hotpot', 'Shrimp Tempura', 'Grilled Mackerel', 'Squid Rings', 'Chili Crab', 'Rice Balls', 'Mooncake', 'Golden Curry', 'Clay Pot Stew', 'Bento Box', 'Sushi Platter', 'Paella Pan', 'Chef\'s Pasta', 'Bubble Tea', 'Caramel Pudding', 'Celebration Cake', 'Dragon Noodles'],
+    dexInfo: 'Every recipe level gives +5% coins. Cook it once to learn it, 10 times for silver and 40 times for gold. A whole district of recipes gives ×1.25 to everything.',
+    spLvN: ['Unknown', 'Learned', 'Silver', 'Gold'], scans: 'cooked {0}×', dexBonus: 'Recipe bonus: ×{0}', deeper: 'Customers here order it after you open this district',
+    discover: 'New recipe: {0}!', spUp: '{0} reached {1}!',
+    served: 'Served', fast: 'Fast!', lost: 'A customer left hungry', critic: 'Critic',
+    tideHave: 'Franchise tokens: {0} · bonus +{1}%', tideInfo: 'Sell a franchise and start a new street: stalls, upgrades and coins reset. Districts, the kitchen, stars, recipes and trophies stay. Every token gives +4% to everything forever, and you can spend tokens on perks.',
+    tideNo: 'You need at least {0} coins earned since the last franchise.', tideNext: 'Next token at: ', tideBtn: 'Sell franchise (+{0} 🏮)', tideQ: 'Sell a franchise for {0} tokens? Stalls and upgrades will reset.', perks: 'Franchise perks',
+    perkN: [['Secret Recipe', 'All coins ×1.25'], ['Fast Hands', 'Taps ×3'], ['Start-up Loan', 'Start each street with 100K coins'], ['Famous Name', 'Stars ×2'], ['VIP Club', 'VIP gifts ×2'], ['Night Shift', '+4 h offline time'], ['Sous Chef', 'The crew cooks +1 work per second'], ['Thrift', 'Stalls cost 10% less'], ['Smart Timer', 'Ability cooldowns −25%'], ['Calm Customers', 'Patience ×1.5'], ['Legacy', 'All coins ×1.5'], ['Food Empire', 'All coins ×2']],
+    storm: ['⏰ Rush hour!', 'Open extra tables: customers come 2.5× faster with less patience, and stars are doubled for 40 s. Or keep calm: coins ×1.5 for 40 s.', 'Extra tables', 'Keep calm'],
+    wreck: ['🧐 The food critic is here!', 'Cook her special order before she leaves: ×5 coins and ×10 stars. Or offer a free tasting and take the small reward.', 'Take the order', 'Free tasting'],
+    wreckR: { crit: 'The critic is waiting at the counter!', c: '+{0} coins' },
+    whaleR: { c: '+{0} coins', boost: 'Coins ×3 for 20 s!', pearl: '+{0} stars', taps: 'Taps ×7 for 25 s!' },
+    abil: [['Kitchen Rush', 'The crew cooks ×5 for 30 s'], ['Street Promo', 'Coins ×3 for 30 s'], ['Chopstick Frenzy', 'Taps ×5 and 6 automatic taps per second for 20 s']],
+    sea: { frost: ['Winter Lantern Night', 'Snowflakes', 'Snowflakes fall over the street until January 15. Tap them, learn recipes and finish daily challenges for festival rewards.'], bloom: ['Spring Blossom Fair', 'Blossoms', 'Cherry petals drift over the stalls until April 30. Collect them for spring rewards.'], sun: ['Summer Street Party', 'Sun fans', 'The summer party lasts until July 31. Collect paper fans for summer rewards.'], harvest: ['Harvest Moon Market', 'Lanterns', 'Moon lanterns glow until November 5. Collect them for autumn rewards.'] },
+    weekN: { starWeek: 'Star week: stars ×2', vipWeek: 'VIP week: twice as many VIP guests', crowdWeek: 'Crowd week: customers come 50% more often', tapWeek: 'Tap week: taps ×3' },
+    dch: { taps: 'Tap {0} times', whale: 'Welcome {0} VIP guests', served: 'Serve {0} orders', buy: 'Open {0} stalls', abil: 'Use {0} abilities', earn: 'Earn {0} coins', fast: 'Serve {0} orders fast', pearl: 'Collect {0} stars' },
+    achN: ['First Coins', 'Coin Millionaire', 'Coin Billionaire', 'Coin Trillionaire', 'Street Banker', 'Food Fortune', 'Busy Fingers', 'Noodle Puller', 'Tap Legend', 'VIP Host', 'VIP Favorite', 'VIP Legend', 'Little Street', 'Busy Street', 'Food City', 'Left the Market', 'Halfway Up', 'Festival Host',
+      'Home Cook', 'Line Cook', 'Master Chef', 'Silver Spoon', 'Golden Wok', 'First Customers', 'Popular Spot', 'Street Legend', 'Hot Streak', 'Unstoppable', 'Kitchen Builder', 'First Franchise', 'Franchise King', 'Rush Survivor', 'Critic\'s Choice', 'Loyal Owner', 'Festival Star', 'Night Shift'],
+    achD: { life: 'Earn {0} coins in total', taps: 'Tap {0} times', whale: 'Welcome {0} VIP guests', hab: 'Own {0} stalls at once', ch: 'Complete {0} districts', species: 'Learn {0} recipes', silver: 'Get {0} recipes to silver', gold: 'Get {0} recipes to gold', served: 'Serve {0} orders', combo: 'Reach a combo of {0}', part: 'Reach {0} kitchen levels', tides: 'Sell {0} franchises', storm: 'Handle {0} rush hours', wreck: 'Impress the critic {0} times', streak: 'Log in {0} days in a row', track: 'Claim {0} festival rewards', away: 'Come back after time away' },
+    skinN: ['Classic Red', 'Market Orange', 'Harbor Teal', 'Old Town Brown', 'Tech Violet', 'Skyline Black', 'Snowfield', 'Evergreen', 'Aurora Ice', 'Cherry Bloom', 'Fresh Leaf', 'Pearl Blossom', 'Sunflare', 'Lagoon', 'Summer Fan', 'Pumpkin', 'Harvest Wine', 'Moon Lantern'],
+    st: { life: 'Coins earned', best: 'Best production', taps: 'Taps', served: 'Orders served', fast: 'Fast orders', combo: 'Best combo', lost: 'Customers lost', whale: 'VIP guests', tides: 'Franchises', play: 'Play time' },
+    perSec: '/s', diveAway: '{0} orders served'
+  },
+  ro: {
+    sub: 'Transformă un cărucior mic cu tăiței într-un imperiu culinar în cinci cartiere. Gătește comenzi, angajează o echipă de bucătărie, stăpânește 20 de rețete și organizează Marele Festival al Tăițeilor.',
+    tabs: { main: 'Localuri', ups: 'Îmbunătățiri', sub: 'Bucătărie', dex: 'Rețete', camp: 'Campanie', tide: 'Franciză', event: 'Evenimente', more: 'Mai mult' },
+    c: 'Monede', pearl: 'Stele', tide: 'Jetoane de franciză',
+    hab: ['Căruț cu găluște', 'Grătar cu frigărui', 'Taraba cu orez dulce', 'Coliba cu tempura', 'Taraba de pește', 'Barul cu stridii', 'Casa de ramen', 'Ceainăria', 'Brutăria de turte lunare', 'Magazinul de bento', 'Tejgheaua de sushi', 'Barul de bubble tea', 'Bistroul de pe acoperiș', 'Salonul din înalt', 'Piața festivalului'],
+    gup: ['Polonic mare', 'Felinare de hârtie', 'Borcan pentru bacșiș', 'Clopoțelul VIP', 'Meniu cu poze', 'Rețeaua Pieței de Noapte', 'Wok de oțel', 'Reclame de neon', 'Rețeaua Portului', 'Ghid culinar', 'Borcan de aur', 'Aplicație de livrare', 'Rețeaua Orașului Vechi', 'Brand celebru', 'Rețeaua Parcului Tech', 'Rețeaua Zgârie-norilor'],
+    eff: { all: 'Toate monedele ×{0}', tap: 'Atingeri ×{0}', tapPct: 'Fiecare atingere mai dă {0}% din monedele pe secundă', whale: 'Darurile VIP ×{0}', pearl: 'Stele ×{0}', cook: 'Echipa gătește +{0}%', z: 'Localurile din {0} ×{1}' },
+    msT: 'următorul ×2 la {0}', noUps: 'Încă nu sunt îmbunătățiri. Deschide mai multe localuri și servește mai mulți clienți.',
+    locked: 'Se deschide în {0}', zn: ['Piața de Noapte', 'Cheiul Portului', 'Orașul Vechi', 'Parcul Tech', 'Zgârie-norii'],
+    chN: ['Piața de Noapte', 'Cheiul Portului', 'Orașul Vechi', 'Parcul Tech', 'Zgârie-norii'],
+    story: [
+      ['Bine ai venit pe Strada Tăițeilor!', 'Sunt bunica Lin. Căruciorul ăsta cu găluște a fost al meu patruzeci de ani, iar acum e al tău. Atinge strada ca să strângi monede, deschide localuri și gătește fiecare comandă înainte să flămânzească clientul și să plece.'],
+      ['Cheiul Portului.', 'Aici căpitanul Tomas. Pescarii aduc peștele cel mai proaspăt în zori. Cheltuie stelele pe bucătărie: un bucătar gătește pentru tine, un ospătar aduce mai mulți clienți, un cuțit ascuțit face ca fiecare atingere să conteze.'],
+      ['Orașul Vechi.', 'Critica culinară Amara Vale. Scriu despre fiecare tarabă de pe străzile vechi. Când mă așez la tejgheaua ta, gătește-mi repede comanda, iar recenzia mea îți va aduce stele din tot orașul. Și când vine ora de vârf, hotărăște dacă deschizi mese în plus.'],
+      ['Parcul Tech.', 'Yuki, fondatoare de startup. Oamenii de aici comandă din aplicație la miezul nopții. Poți vinde o franciză: localurile o iau de la capăt, dar jetoanele fac fiecare stradă nouă mai bogată. Bucătăria, rețetele și stelele rămân.'],
+      ['Zgârie-norii.', 'Din nou bunica Lin. De pe acoperișuri se vede tot orașul. Construiește Marele Festival al Tăițeilor în trei etape și toată lumea va veni să-ți guste tăițeii.']
+    ],
+    ending: ['🎆 Marele Festival al Tăițeilor!', 'Felinarele plutesc peste oraș, iar coada pentru tăițeii tăi ocolește tot cartierul. Bunica Lin zâmbește: căruciorul cel mic a devenit o legendă. Poți crește în continuare: fiecare rang de Frontieră dă ×1,25 la tot.'],
+    frontier: 'Rang de Frontieră: {0}',
+    obj: { own: 'Deține {0} × {1}', species: 'Învață {0} rețete', served: 'Servește {0} comenzi', whale: 'Primește {0} oaspete VIP', rate: 'Ajungi la {0} monede/s', part: 'Ajungi la {0} niveluri de bucătărie în total', silver: 'Adu {0} rețete la argint', gold: 'Adu {0} rețete la aur', storm: 'Treci prin {0} ore de vârf', wreck: 'Impresionează critica de {0} ori', tides: 'Vinde {0} francize', ach: 'Câștigă {0} trofee' },
+    gate: 'Deschide o sucursală în {0}', lanternB: 'Marele Festival al Tăițeilor: etapa {0}/3', gateNeed: 'Termină toate obiectivele ca să începi construcția.', gateBtn: 'Construiește', chRew: 'Recompensă: un cartier nou, 3 localuri noi, 4 rețete noi, ×1,25 la tot, o culoare nouă de tarabă',
+    newCh: 'Cartier nou: {0}', lanternDone: 'Etapa {0} a festivalului e gata!',
+    tut: ['1/4 Atinge strada de 10 ori ca să strângi monede', '2/4 Deschide un Căruț cu găluște din lista de jos', '3/4 Un client! Atinge-i comanda până e gătită', '4/4 Atinge scuterul VIP ca să primești oaspetele!'],
+    partN: { chef: ['Bucătar', 'Gătește comenzile pentru tine: +0,5 muncă pe secundă'], waiter: ['Ospătar', 'Clienții vin cu 8% mai des, +1 loc la fiecare 3 niveluri'], knife: ['Cuțit de bucătar', 'Fiecare atingere gătește ×1,3'], stove: ['Aragaz', 'Fiecare fel cere cu 6% mai puțină muncă'], sign: ['Firmă cu felinar', 'Clienții așteaptă cu 15% mai mult'] },
+    partInfo: 'Clienții comandă la tejghea. Atinge o comandă ca s-o gătești înainte să se termine cercul răbdării. Servirea rapidă dă stele duble și crește combinația de bacșișuri. Cu stele îmbunătățești bucătăria.',
+    partLv: 'nivelul {0}/{1}', maxed: 'maxim',
+    subStat: { seats: 'Locuri: {0}', arrive: 'Un client la {0} s', pat: 'Răbdare: {0} s', cook: 'Echipa gătește {0} muncă/s', tap: 'O atingere gătește {0}', combo: 'Combinație: {0} (record {1})', pr: 'Cam {0} stele/s cât lipsești' },
+    spN: ['Găluște cu porc', 'Frigărui de pui', 'Tăiței de noapte', 'Oală fierbinte', 'Tempura de creveți', 'Macrou la grătar', 'Inele de calmar', 'Crab cu chili', 'Bile de orez', 'Turtă lunară', 'Curry auriu', 'Tocană la ceaun', 'Cutie bento', 'Platou de sushi', 'Tigaie de paella', 'Pastele bucătarului', 'Bubble tea', 'Budincă cu caramel', 'Tort de sărbătoare', 'Tăițeii dragonului'],
+    dexInfo: 'Fiecare nivel de rețetă dă +5% monede. O gătești o dată ca s-o înveți, de 10 ori pentru argint și de 40 de ori pentru aur. Toate rețetele unui cartier dau ×1,25 la tot.',
+    spLvN: ['Necunoscută', 'Învățată', 'Argint', 'Aur'], scans: 'gătită de {0} ori', dexBonus: 'Bonusul rețetelor: ×{0}', deeper: 'Clienții o comandă după ce deschizi cartierul',
+    discover: 'Rețetă nouă: {0}!', spUp: '{0} a ajuns la {1}!',
+    served: 'Servit', fast: 'Rapid!', lost: 'Un client a plecat flămând', critic: 'Critica',
+    tideHave: 'Jetoane de franciză: {0} · bonus +{1}%', tideInfo: 'Vinde o franciză și începe o stradă nouă: localurile, îmbunătățirile și monedele o iau de la zero. Cartierele, bucătăria, stelele, rețetele și trofeele rămân. Fiecare jeton dă +4% la tot pentru totdeauna, și le poți cheltui pe avantaje.',
+    tideNo: 'Ai nevoie de cel puțin {0} monede câștigate de la ultima franciză.', tideNext: 'Următorul jeton la: ', tideBtn: 'Vinde franciza (+{0} 🏮)', tideQ: 'Vinzi o franciză pentru {0} jetoane? Localurile și îmbunătățirile se resetează.', perks: 'Avantajele francizei',
+    perkN: [['Rețeta secretă', 'Toate monedele ×1,25'], ['Mâini iuți', 'Atingeri ×3'], ['Împrumut de început', 'Fiecare stradă începe cu 100K monede'], ['Nume celebru', 'Stele ×2'], ['Clubul VIP', 'Darurile VIP ×2'], ['Tura de noapte', '+4 h de timp offline'], ['Ajutor de bucătar', 'Echipa gătește +1 muncă pe secundă'], ['Chibzuință', 'Localurile costă cu 10% mai puțin'], ['Cronometru isteț', 'Reîncărcarea abilităților −25%'], ['Clienți calmi', 'Răbdare ×1,5'], ['Moștenire', 'Toate monedele ×1,5'], ['Imperiul gustului', 'Toate monedele ×2']],
+    storm: ['⏰ Ora de vârf!', 'Deschide mese în plus: clienții vin de 2,5 ori mai repede, cu mai puțină răbdare, iar stelele sunt duble 40 s. Sau păstrează calmul: monede ×1,5 timp de 40 s.', 'Mese în plus', 'Calm'],
+    wreck: ['🧐 A venit critica culinară!', 'Gătește-i comanda specială înainte să plece: monede ×5 și stele ×10. Sau oferă o degustare gratuită și ia recompensa mică.', 'Ia comanda', 'Degustare gratuită'],
+    wreckR: { crit: 'Critica așteaptă la tejghea!', c: '+{0} monede' },
+    whaleR: { c: '+{0} monede', boost: 'Monede ×3 timp de 20 s!', pearl: '+{0} stele', taps: 'Atingeri ×7 timp de 25 s!' },
+    abil: [['Goana în bucătărie', 'Echipa gătește ×5 timp de 30 s'], ['Promoție pe stradă', 'Monede ×3 timp de 30 s'], ['Frenezia bețișoarelor', 'Atingeri ×5 și 6 atingeri automate pe secundă timp de 20 s']],
+    sea: { frost: ['Noaptea felinarelor de iarnă', 'Fulgi de zăpadă', 'Fulgii cad peste stradă până pe 15 ianuarie. Atinge-i, învață rețete și termină provocările zilnice pentru recompensele festivalului.'], bloom: ['Târgul florilor de primăvară', 'Flori', 'Petalele de cireș plutesc peste tarabe până pe 30 aprilie. Adună-le pentru recompensele de primăvară.'], sun: ['Petrecerea de vară pe stradă', 'Evantaie', 'Petrecerea de vară ține până pe 31 iulie. Adună evantaie de hârtie pentru recompensele de vară.'], harvest: ['Piața lunii recoltei', 'Felinare', 'Felinarele lunii luminează până pe 5 noiembrie. Adună-le pentru recompensele de toamnă.'] },
+    weekN: { starWeek: 'Săptămâna stelelor: stele ×2', vipWeek: 'Săptămâna VIP: de două ori mai mulți oaspeți VIP', crowdWeek: 'Săptămâna mulțimii: clienții vin cu 50% mai des', tapWeek: 'Săptămâna atingerilor: atingeri ×3' },
+    dch: { taps: 'Atinge de {0} ori', whale: 'Primește {0} oaspeți VIP', served: 'Servește {0} comenzi', buy: 'Deschide {0} localuri', abil: 'Folosește {0} abilități', earn: 'Câștigă {0} monede', fast: 'Servește rapid {0} comenzi', pearl: 'Adună {0} stele' },
+    achN: ['Primele monede', 'Milionar în monede', 'Miliardar în monede', 'Trilionar în monede', 'Bancherul străzii', 'Avere din gătit', 'Degete harnice', 'Întinzător de tăiței', 'Legenda atingerilor', 'Gazdă VIP', 'Preferatul VIP', 'Legenda VIP', 'Stradă mică', 'Stradă aglomerată', 'Orașul gustului', 'Afară din piață', 'La jumătatea drumului', 'Gazda festivalului',
+      'Bucătar acasă', 'Bucătar de linie', 'Mare maestru bucătar', 'Lingura de argint', 'Wok-ul de aur', 'Primii clienți', 'Loc popular', 'Legenda străzii', 'Serie fierbinte', 'De neoprit', 'Constructorul bucătăriei', 'Prima franciză', 'Regele francizelor', 'Supraviețuitor la ora de vârf', 'Alegerea criticii', 'Proprietar fidel', 'Steaua festivalului', 'Tura de noapte'],
+    achD: { life: 'Câștigă {0} monede în total', taps: 'Atinge de {0} ori', whale: 'Primește {0} oaspeți VIP', hab: 'Deține {0} localuri deodată', ch: 'Termină {0} cartiere', species: 'Învață {0} rețete', silver: 'Adu {0} rețete la argint', gold: 'Adu {0} rețete la aur', served: 'Servește {0} comenzi', combo: 'Ajungi la o combinație de {0}', part: 'Ajungi la {0} niveluri de bucătărie', tides: 'Vinde {0} francize', storm: 'Treci prin {0} ore de vârf', wreck: 'Impresionează critica de {0} ori', streak: 'Intră {0} zile la rând', track: 'Ia {0} recompense de festival', away: 'Revino după o pauză' },
+    skinN: ['Roșu clasic', 'Portocaliu de piață', 'Turcoaz de port', 'Maro de oraș vechi', 'Violet tech', 'Negru de zgârie-nori', 'Câmp de zăpadă', 'Brad', 'Gheața aurorei', 'Floare de cireș', 'Frunză nouă', 'Floare de perlă', 'Rază de soare', 'Lagună', 'Evantai de vară', 'Dovleac', 'Vin de toamnă', 'Felinar de lună'],
+    st: { life: 'Monede câștigate', best: 'Cea mai bună producție', taps: 'Atingeri', served: 'Comenzi servite', fast: 'Comenzi rapide', combo: 'Cea mai bună combinație', lost: 'Clienți pierduți', whale: 'Oaspeți VIP', tides: 'Francize', play: 'Timp de joc' },
+    perSec: '/s', diveAway: '{0} comenzi servite'
+  },
+  ru: {
+    sub: 'Превратите крошечную тележку с лапшой в кулинарную империю в пяти районах. Готовьте заказы, наймите кухню, освойте 20 рецептов и устройте Большой фестиваль лапши.',
+    tabs: { main: 'Лавки', ups: 'Улучшения', sub: 'Кухня', dex: 'Рецепты', camp: 'Кампания', tide: 'Франшиза', event: 'События', more: 'Ещё' },
+    c: 'Монеты', pearl: 'Звёзды', tide: 'Жетоны франшизы',
+    hab: ['Тележка с пельменями', 'Гриль с шашлычками', 'Лавка сладкого риса', 'Хижина темпуры', 'Рыбный прилавок', 'Устричный бар', 'Дом рамена', 'Чайная', 'Пекарня лунных пряников', 'Лавка бенто', 'Суши-стойка', 'Бар бабл-ти', 'Бистро на крыше', 'Небесный лаунж', 'Площадь фестиваля'],
+    gup: ['Большой половник', 'Бумажные фонари', 'Банка для чаевых', 'VIP-колокольчик', 'Меню с картинками', 'Сеть Ночного рынка', 'Стальной вок', 'Неоновые вывески', 'Сеть Гавани', 'Гастрогид', 'Золотая банка', 'Приложение доставки', 'Сеть Старого города', 'Знаменитый бренд', 'Сеть Техно-парка', 'Сеть Небоскрёбов'],
+    eff: { all: 'Все монеты ×{0}', tap: 'Касания ×{0}', tapPct: 'Каждое касание даёт ещё {0}% монет в секунду', whale: 'Подарки VIP ×{0}', pearl: 'Звёзды ×{0}', cook: 'Кухня готовит +{0}%', z: 'Лавки района {0} ×{1}' },
+    msT: 'следующий ×2 на {0}', noUps: 'Улучшений пока нет. Открывайте лавки и обслуживайте гостей.',
+    locked: 'Откроется в районе {0}', zn: ['Ночной рынок', 'Гаванский причал', 'Старый город', 'Техно-парк', 'Небоскрёбы'],
+    chN: ['Ночной рынок', 'Гаванский причал', 'Старый город', 'Техно-парк', 'Небоскрёбы'],
+    story: [
+      ['Добро пожаловать на Улицу лапши!', 'Я бабушка Линь. Эта тележка с пельменями была моей сорок лет, а теперь она ваша. Касайтесь улицы, чтобы собирать монеты, открывайте лавки и готовьте каждый заказ, пока гость не проголодался и не ушёл.'],
+      ['Гаванский причал.', 'На связи капитан Томас. Рыбаки привозят самый свежий улов на рассвете. Тратьте звёзды на кухню: повар готовит за вас, официант приводит больше гостей, острый нож делает каждое касание сильнее.'],
+      ['Старый город.', 'Ресторанный критик Амара Вейл. Я пишу о каждой лавке старых улиц. Когда я сяду за вашу стойку, приготовьте мой заказ быстро, и мой отзыв принесёт звёзды со всего города. А в час пик решите, открывать ли дополнительные столы.'],
+      ['Техно-парк.', 'Основательница стартапа Юки. Здесь заказывают через приложение в полночь. Можно продать франшизу: лавки начнутся заново, но жетоны делают каждую новую улицу богаче. Кухня, рецепты и звёзды остаются.'],
+      ['Небоскрёбы.', 'Снова бабушка Линь. С крыш виден весь город. Постройте Большой фестиваль лапши в три этапа, и все придут попробовать вашу лапшу.']
+    ],
+    ending: ['🎆 Большой фестиваль лапши!', 'Фонари плывут над городом, а очередь за вашей лапшой огибает квартал. Бабушка Линь улыбается: маленькая тележка стала легендой. Растите дальше: каждый ранг Фронтира даёт ×1,25 ко всему.'],
+    frontier: 'Ранг Фронтира: {0}',
+    obj: { own: 'Иметь {0} × {1}', species: 'Выучить {0} рецептов', served: 'Обслужить {0} заказов', whale: 'Встретить {0} VIP-гостя', rate: 'Достичь {0} монет/с', part: 'Набрать {0} уровней кухни', silver: 'Довести {0} рецепта до серебра', gold: 'Довести {0} рецепта до золота', storm: 'Пережить {0} часа пик', wreck: 'Впечатлить критика {0} раза', tides: 'Продать франшиз: {0}', ach: 'Получить {0} трофеев' },
+    gate: 'Открыть филиал: {0}', lanternB: 'Большой фестиваль лапши: этап {0}/3', gateNeed: 'Выполните все цели, чтобы начать стройку.', gateBtn: 'Построить', chRew: 'Награда: новый район, 3 новые лавки, 4 новых рецепта, ×1,25 ко всему, новый цвет лавки',
+    newCh: 'Новый район: {0}', lanternDone: 'Этап фестиваля {0} готов!',
+    tut: ['1/4 Коснитесь улицы 10 раз, чтобы собрать монеты', '2/4 Откройте Тележку с пельменями в списке ниже', '3/4 Гость! Касайтесь его заказа, пока блюдо не будет готово', '4/4 Коснитесь VIP-скутера, чтобы встретить гостя!'],
+    partN: { chef: ['Повар', 'Готовит заказы за вас: +0,5 работы в секунду'], waiter: ['Официант', 'Гости приходят на 8% чаще, +1 место каждые 3 уровня'], knife: ['Поварской нож', 'Каждое касание готовит ×1,3'], stove: ['Плита', 'Каждое блюдо требует на 6% меньше работы'], sign: ['Вывеска-фонарь', 'Гости ждут на 15% дольше'] },
+    partInfo: 'Гости заказывают у стойки. Касайтесь заказа, чтобы приготовить его, пока не закончилось кольцо терпения. Быстрая подача даёт двойные звёзды и растит комбо чаевых. Звёзды улучшают кухню.',
+    partLv: 'уровень {0}/{1}', maxed: 'макс.',
+    subStat: { seats: 'Мест: {0}', arrive: 'Гость раз в {0} с', pat: 'Терпение: {0} с', cook: 'Кухня готовит {0} работы/с', tap: 'Касание готовит {0}', combo: 'Комбо: {0} (рекорд {1})', pr: 'Около {0} звёзд/с, пока вас нет' },
+    spN: ['Пельмени со свининой', 'Куриные шашлычки', 'Ночная лапша', 'Хого', 'Темпура из креветок', 'Скумбрия на гриле', 'Кольца кальмара', 'Краб чили', 'Рисовые шарики', 'Лунный пряник', 'Золотое карри', 'Рагу в горшочке', 'Коробка бенто', 'Сет суши', 'Паэлья', 'Паста от шефа', 'Бабл-ти', 'Карамельный пудинг', 'Праздничный торт', 'Лапша дракона'],
+    dexInfo: 'Каждый уровень рецепта даёт +5% монет. Приготовьте блюдо 1 раз, чтобы выучить, 10 раз для серебра и 40 раз для золота. Все рецепты района дают ×1,25 ко всему.',
+    spLvN: ['Неизвестен', 'Выучен', 'Серебро', 'Золото'], scans: 'приготовлено: {0}', dexBonus: 'Бонус рецептов: ×{0}', deeper: 'Гости закажут его, когда откроется этот район',
+    discover: 'Новый рецепт: {0}!', spUp: '{0}: {1}!',
+    served: 'Подано', fast: 'Быстро!', lost: 'Гость ушёл голодным', critic: 'Критик',
+    tideHave: 'Жетоны франшизы: {0} · бонус +{1}%', tideInfo: 'Продайте франшизу и начните новую улицу: лавки, улучшения и монеты обнуляются. Районы, кухня, звёзды, рецепты и трофеи остаются. Каждый жетон даёт +4% ко всему навсегда, и их можно тратить на навыки.',
+    tideNo: 'Нужно заработать хотя бы {0} монет с последней франшизы.', tideNext: 'Следующий жетон на: ', tideBtn: 'Продать франшизу (+{0} 🏮)', tideQ: 'Продать франшизу за {0} жетонов? Лавки и улучшения обнулятся.', perks: 'Навыки франшизы',
+    perkN: [['Секретный рецепт', 'Все монеты ×1,25'], ['Быстрые руки', 'Касания ×3'], ['Стартовый кредит', 'Каждая улица начинается со 100K монет'], ['Громкое имя', 'Звёзды ×2'], ['VIP-клуб', 'Подарки VIP ×2'], ['Ночная смена', '+4 ч офлайн'], ['Су-шеф', 'Кухня готовит +1 работу в секунду'], ['Бережливость', 'Лавки на 10% дешевле'], ['Умный таймер', 'Перезарядка способностей −25%'], ['Спокойные гости', 'Терпение ×1,5'], ['Наследие', 'Все монеты ×1,5'], ['Империя вкуса', 'Все монеты ×2']],
+    storm: ['⏰ Час пик!', 'Откройте дополнительные столы: гости идут в 2,5 раза чаще и с меньшим терпением, а звёзды удваиваются на 40 с. Или сохраняйте спокойствие: монеты ×1,5 на 40 с.', 'Ещё столы', 'Спокойно'],
+    wreck: ['🧐 Пришёл ресторанный критик!', 'Приготовьте её особый заказ, пока она не ушла: монеты ×5 и звёзды ×10. Или предложите бесплатную дегустацию и получите малую награду.', 'Принять заказ', 'Дегустация'],
+    wreckR: { crit: 'Критик ждёт у стойки!', c: '+{0} монет' },
+    whaleR: { c: '+{0} монет', boost: 'Монеты ×3 на 20 с!', pearl: '+{0} звёзд', taps: 'Касания ×7 на 25 с!' },
+    abil: [['Кухонный аврал', 'Кухня готовит ×5 на 30 с'], ['Уличная акция', 'Монеты ×3 на 30 с'], ['Палочковое безумие', 'Касания ×5 и 6 автокасаний в секунду на 20 с']],
+    sea: { frost: ['Ночь зимних фонарей', 'Снежинки', 'Снежинки падают на улицу до 15 января. Касайтесь их, учите рецепты и выполняйте задания дня ради наград праздника.'], bloom: ['Весенняя ярмарка цветов', 'Цветы', 'Лепестки вишни летят над лавками до 30 апреля. Собирайте их ради весенних наград.'], sun: ['Летняя уличная вечеринка', 'Веера', 'Летняя вечеринка идёт до 31 июля. Собирайте бумажные веера ради летних наград.'], harvest: ['Рынок луны урожая', 'Фонарики', 'Лунные фонарики светятся до 5 ноября. Собирайте их ради осенних наград.'] },
+    weekN: { starWeek: 'Неделя звёзд: звёзды ×2', vipWeek: 'VIP-неделя: VIP-гостей вдвое больше', crowdWeek: 'Неделя толпы: гости приходят на 50% чаще', tapWeek: 'Неделя касаний: касания ×3' },
+    dch: { taps: 'Коснуться {0} раз', whale: 'Встретить {0} VIP-гостей', served: 'Обслужить {0} заказов', buy: 'Открыть {0} лавок', abil: 'Применить {0} способности', earn: 'Заработать {0} монет', fast: 'Быстро подать {0} заказов', pearl: 'Собрать {0} звёзд' },
+    achN: ['Первые монеты', 'Монетный миллионер', 'Монетный миллиардер', 'Монетный триллионер', 'Банкир улицы', 'Вкусное богатство', 'Ловкие пальцы', 'Мастер лапши', 'Легенда касаний', 'VIP-хозяин', 'Любимец VIP', 'VIP-легенда', 'Маленькая улица', 'Шумная улица', 'Город вкуса', 'Прощай, рынок', 'На полпути', 'Хозяин фестиваля',
+      'Домашний повар', 'Линейный повар', 'Шеф-повар', 'Серебряная ложка', 'Золотой вок', 'Первые гости', 'Популярное место', 'Легенда улицы', 'Горячая серия', 'Неудержимый', 'Строитель кухни', 'Первая франшиза', 'Король франшиз', 'Переживший час пик', 'Выбор критика', 'Верный хозяин', 'Звезда праздника', 'Ночная смена'],
+    achD: { life: 'Заработать всего {0} монет', taps: 'Коснуться {0} раз', whale: 'Встретить {0} VIP-гостей', hab: 'Иметь {0} лавок одновременно', ch: 'Пройти {0} районов', species: 'Выучить {0} рецептов', silver: 'Довести {0} рецептов до серебра', gold: 'Довести {0} рецептов до золота', served: 'Обслужить {0} заказов', combo: 'Достичь комбо {0}', part: 'Набрать {0} уровней кухни', tides: 'Продать франшиз: {0}', storm: 'Пережить {0} часов пик', wreck: 'Впечатлить критика {0} раз', streak: 'Заходить {0} дней подряд', track: 'Забрать {0} наград праздника', away: 'Вернуться после перерыва' },
+    skinN: ['Классический красный', 'Рыночный оранжевый', 'Бирюза гавани', 'Коричневый Старого города', 'Тех-фиолетовый', 'Чёрный небоскрёб', 'Снежное поле', 'Ёлочный', 'Лёд сияния', 'Вишнёвый цвет', 'Свежий лист', 'Жемчужный цвет', 'Солнечная вспышка', 'Лагуна', 'Летний веер', 'Тыква', 'Осеннее вино', 'Лунный фонарь'],
+    st: { life: 'Заработано монет', best: 'Лучшая выработка', taps: 'Касания', served: 'Подано заказов', fast: 'Быстрых заказов', combo: 'Лучшее комбо', lost: 'Ушедших гостей', whale: 'VIP-гости', tides: 'Франшизы', play: 'Время в игре' },
+    perSec: '/с', diveAway: 'подано заказов: {0}'
+  }
+};
+
+// ---- kit/meta.js ----
+// ===== kit comun pentru jocurile idle complexe (fără DOM; rulează și în Node) =====
+// Jocul definește înainte: VERSION, SAVE_KEY, newState(), WEEKLY, TRACK, DAILY, LOGIN, ACH, ACH_BONUS,
+// iar în engine: giveReward(r), achVal(a), dailyOk(d), dailyN(d), tickGame(dt), offlineGain(sec,k), rate().
+const CLOCK = { skew: 0, fake: null, forceSeason: null };
+function now() { return CLOCK.fake != null ? CLOCK.fake : Date.now() + CLOCK.skew; }
+const LISTEN = [];
+function emit(k, d) { for (const f of LISTEN) f(k, d); }
+const has = (arr, id) => arr.indexOf(id) >= 0;
+let S = null;
+function rnd() { let t = (S.seed = (S.seed + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+function rr(a, b) { return a + rnd() * (b - a); }
+function pick(a) { return a[Math.floor(rnd() * a.length)]; }
+
+// ---------- săptămâna și efecte temporare ----------
+function isoWeek(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); }
+function weekly() { return WEEKLY[isoWeek(new Date(now())) % WEEKLY.length]; }
+function weekM(e) { const w = weekly(); return w.e === e ? w.m : 1; }
+function buffM(k) { let m = 1; const t = now(); for (const b of S.buffs) if (b.k === k && b.end > t) m *= b.m; return m; }
+function addBuff(k, m, sec, src) { S.buffs.push({ k, m, end: now() + sec * 1000, src }); emit('buff', src); }
+function achM() { return 1 + ACH_BONUS * S.ach.length; }
+
+// ---------- festivaluri după calendarul real ----------
+const SEASONS = [
+  { id: 'frost', from: [12, 1], to: [1, 15] },
+  { id: 'bloom', from: [3, 15], to: [4, 30] },
+  { id: 'sun', from: [6, 15], to: [7, 31] },
+  { id: 'harvest', from: [9, 20], to: [11, 5] }
+];
+function md(d) { return (d.getMonth() + 1) * 100 + d.getDate(); }
+function endOf(s, y) { const ey = s.to[0] < s.from[0] ? y + 1 : y; return new Date(ey, s.to[0] - 1, s.to[1], 23, 59, 59).getTime(); }
+function seasonAt(ts) {
+  const d = new Date(ts), x = md(d);
+  for (const s of SEASONS) {
+    const a = s.from[0] * 100 + s.from[1], b = s.to[0] * 100 + s.to[1];
+    if (a <= b ? x >= a && x <= b : x >= a || x <= b) { const y = a <= b || x >= a ? d.getFullYear() : d.getFullYear() - 1; return { s, key: s.id + '-' + y, endTs: endOf(s, y) }; }
+  }
+  return null;
+}
+function season() { if (CLOCK.forceSeason) { const s = SEASONS.find(x => x.id === CLOCK.forceSeason); return { s, key: s.id + '-x', endTs: now() + 864e5 * 10 }; } return seasonAt(now()); }
+function nextSeasonStart() {
+  const d = new Date(now()); let best = null;
+  for (const s of SEASONS) { let st = new Date(d.getFullYear(), s.from[0] - 1, s.from[1]); if (st < d) st = new Date(d.getFullYear() + 1, s.from[0] - 1, s.from[1]); if (!best || st < best.st) best = { s, st }; }
+  return best;
+}
+function evSync() {
+  const z = season();
+  if (!z) { if (S.ev && !S.ev.ended) { S.ev.ended = 1; emit('evEnd'); } return null; }
+  if (!S.ev || S.ev.key !== z.key) { S.ev = { key: z.key, id: z.s.id, cur: 0, tot: 0, claimed: 0, bonus: 0 }; S.next.tok = now() + 20000; emit('evStart', z.s.id); }
+  return z;
+}
+function evGain(n) { if (!season() || !S.ev || S.ev.ended) return; n = Math.round(n); if (n <= 0) return; S.ev.cur += n; S.ev.tot += n; S.st.tok = (S.st.tok || 0) + n; emit('evGain', n); }
+function spawnTok() { LIVE.tok = { t0: now(), dur: 9000, x: rr(0.15, 0.85) }; }
+function catchTok() { if (!LIVE.tok) return 0; LIVE.tok = null; const n = 1 + Math.floor(rnd() * 3); evGain(n); S.next.tok = now() + rr(35, 70) * 1000; return n; }
+function trackReady(i) { return !!S.ev && !S.ev.ended && S.ev.claimed === i && i < TRACK.length && S.ev.tot >= TRACK[i].at; }
+function claimTrack(i) { if (!trackReady(i)) return null; const r = TRACK[i].r; S.ev.claimed++; if (r[0] === 'skin') gainSkin(S.ev.id + r[1]); else giveReward(r); emit('track', i); return r; }
+function bonusAt() { return TRACK[TRACK.length - 1].at + 100 * ((S.ev.bonus || 0) + 1); }
+function bonusReady() { return !!S.ev && !S.ev.ended && S.ev.claimed >= TRACK.length && S.ev.tot >= bonusAt(); }
+function claimBonus() { if (!bonusReady()) return false; S.ev.bonus = (S.ev.bonus || 0) + 1; giveReward(BONUS_REW); emit('bonus'); return true; }
+let accTok = 0;
+function seasonTick(dt) {
+  const z = evSync(); if (!z || S.tut < 4) return; const t = now();
+  if (LIVE.tok && t - LIVE.tok.t0 > LIVE.tok.dur) { LIVE.tok = null; S.next.tok = t + rr(35, 70) * 1000; }
+  if (!LIVE.tok && t >= S.next.tok) spawnTok();
+  accTok += dt; if (accTok >= 120) { accTok -= 120; evGain(1); }
+}
+function gainSkin(id) { if (!has(S.skins, id)) { S.skins.push(id); emit('skin', id); } }
+
+// ---------- zilnic ----------
+function dayKey(ts) { const d = new Date(ts); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function daySync() {
+  const k = dayKey(now()); if (S.day && S.day.key === k) return;
+  const y = dayKey(now() - 864e5); const streak = S.day && S.day.key === y ? S.day.streak + 1 : 1;
+  const pool = DAILY.filter(dailyOk); const ch = []; let sd = k.split('-').reduce((a, b) => a * 37 + +b, 7);
+  while (ch.length < 3 && pool.length) { sd = (sd * 1103515245 + 12345) % 2147483648; const d = pool.splice(sd % pool.length, 1)[0]; ch.push({ k: d[0], n: dailyN(d), p: 0, done: 0, got: 0 }); }
+  S.day = { key: k, streak, login: 1, ch }; S.st.streak = Math.max(S.st.streak || 0, streak); emit('day');
+}
+function loginReward() { return LOGIN[(S.day.streak - 1) % LOGIN.length]; }
+function claimLogin() { if (!S.day || !S.day.login) return null; const r = loginReward(); S.day.login = 0; giveReward(r); emit('login', r); return r; }
+function claimDaily(i) { const d = S.day && S.day.ch[i]; if (!d || !d.done || d.got) return false; d.got = 1; giveReward(DAILY_REW); evGain(10); emit('dailyGot', i); return true; }
+function dayProg(k, n) { if (S.day) for (const d of S.day.ch) if (d.k === k && !d.done) { d.p += n; if (d.p >= d.n) { d.done = 1; emit('dailyDone', d); } } }
+
+// ---------- trofee ----------
+function checkAch() { for (let i = 0; i < ACH.length; i++) if (!has(S.ach, i) && achVal(ACH[i]) >= ACH[i][1]) { S.ach.push(i); emit('ach', i); } }
+
+// ---------- buclă comună, offline, salvare ----------
+let accMeta = 0;
+function tick(dt) {
+  tickGame(dt); S.st.play += dt; seasonTick(dt);
+  accMeta += dt; if (accMeta >= 0.5) { accMeta = 0; const t = now(); S.buffs = S.buffs.filter(b => b.end > t); daySync(); tickSlow(); checkAch(); }
+}
+function applyOffline(sec) {
+  if (sec < 60) return null; const t = now(); const saved = S.buffs; S.buffs = [];
+  const r = offlineGain(sec); S.buffs = saved.filter(b => b.end > t); S.st.away++; return r;
+}
+function serialize() { S.last = now(); return JSON.stringify(S); }
+function deserialize(txt) {
+  const d = JSON.parse(txt); if (!d || typeof d !== 'object' || d.game !== GAME_ID) throw new Error('bad save');
+  const b = newState();
+  for (const k in b) if (!(k in d)) d[k] = b[k];
+  for (const k of ['st', 'opts', 'next']) d[k] = Object.assign(b[k], d[k]);
+  if (typeof fixSave === 'function') fixSave(d, b);
+  return d;
+}
+function resetState(keepOpts) { const o = S && S.opts, l = S && S.lang; S = newState(); if (keepOpts && o) { S.opts = o; S.lang = l; } }
+
+// ---- engine.js ----
+// ===== Noodle Street — motorul jocului (fără DOM, rulează și în Node pentru simulări) =====
+function newState() {
+  return {
+    game: GAME_ID, v: VERSION, lang: null, created: now(), last: now(), seed: (Math.random() * 2 ** 31) | 0,
+    c: 5, total: 0, life: 0, pearl: 0, tide: 0, tideEarned: 0,
+    own: HAB.map(() => 0), gup: [], perk: [], part: { chef: 0, waiter: 0, knife: 0, stove: 0, sign: 0 }, sp: SPECIES.map(() => 0),
+    ch: 0, obj: [0, 0, 0, 0, 0], lantern: 0, won: 0, orders: [], combo: 0,
+    st: { taps: 0, whale: 0, bought: 0, ups: 0, served: 0, lost: 0, fast: 0, combo: 0, pearlT: 0, storm: 0, wreck: 0, abil: 0, tides: 0, streak: 0, away: 0, play: 0, best: 0, tok: 0 },
+    buffs: [], cd: {}, storm: null, wreck: null,
+    next: { whale: 0, storm: 0, order: 0, tok: 0 },
+    ach: [], ev: null, day: null, skin: 'classic', skins: ['classic'],
+    tut: 0, story: -1, opts: { sfx: 1, mus: 1, vol: 0.6, sci: 0, motion: 1 }
+  };
+}
+const LIVE = { whale: null, tok: null };
+
+// ---------- multiplicatori ----------
+function perkM(e) { let m = 1; for (const r of PERK) if (r.e === e && r.m && has(S.perk, r.id)) m *= r.m; return m; }
+function perkHas(e) { return PERK.some(r => r.e === e && has(S.perk, r.id)); }
+function gupM(e) { let m = 1; for (const g of GUP) if (g.e === e && has(S.gup, g.id)) m *= g.m; return m; }
+function gupSum(e) { let m = 0; for (const g of GUP) if (g.e === e && has(S.gup, g.id)) m += g.m; return m; }
+function frontier() { return S.won ? Math.max(0, Math.floor(Math.log10(Math.max(1, S.life))) - 21) : 0; }
+function spLv(i) { let l = 0; for (const t of SCAN_LV) if (S.sp[i] >= t) l++; return l; }
+function spCount() { return S.sp.filter(x => x > 0).length; }
+function spAt(n) { return S.sp.filter(x => x >= n).length; }
+function zoneDone(z) { for (let i = z * 4; i < z * 4 + 4; i++) if (!S.sp[i]) return false; return true; }
+function spM() { let l = 0; for (let i = 0; i < SPECIES.length; i++) l += spLv(i); let m = 1 + SP_BONUS * l; for (let z = 0; z < 5; z++) if (zoneDone(z)) m *= 1.25; return m; }
+function globalM() {
+  return achM() * (1 + 0.04 * S.tideEarned) * gupM('all') * perkM('all') * Math.pow(1.25, S.ch) * spM() * Math.pow(1.25, frontier()) * buffM('prod');
+}
+function habM(i) { let m = 1; for (const t of HAB_MS) if (S.own[i] >= t) m *= 2; return m * gupM('z' + Math.floor(i / 3)); }
+function habRate(i) { return HAB[i].r * S.own[i] * habM(i) * globalM(); }
+function rate() { let r = 0; for (let i = 0; i < HAB.length; i++) if (S.own[i]) r += HAB[i].r * S.own[i] * habM(i); return r * globalM(); }
+function tapPower() { return (gupM('tap') * perkM('tap') * weekM('tap') * achM() + gupSum('tapPct') * rate()) * buffM('tap'); }
+function whaleFreq() { return weekM('whaleFreq'); }
+function pearlM() { return gupM('pearl') * perkM('pearl') * weekM('pearl') * buffM('pearl'); }
+function offCap() { return 3600 * (4 + (perkHas('offCap') ? 4 : 0)); }
+function offEff() { return 0.5; }
+function costMul() { return perkHas('cost') ? 0.9 : 1; }
+function earn(g) { S.c += g; S.total += g; S.life += g; if (g) prog('earn', g); }
+function addPearl(n) { S.pearl += n; S.st.pearlT += n; if (n) prog('pearl', n); }
+
+// ---------- habitate ----------
+function costOf(i, k) { return HAB[i].c * Math.pow(COST_GROW, k) * costMul(); }
+function costN(i, k, n) { return HAB[i].c * costMul() * Math.pow(COST_GROW, k) * (Math.pow(COST_GROW, n) - 1) / (COST_GROW - 1); }
+function maxBuy(i, k, money) { const c = HAB[i].c * costMul() * Math.pow(COST_GROW, k); return Math.max(0, Math.floor(Math.log(money * (COST_GROW - 1) / c + 1) / Math.log(COST_GROW) + 1e-9)); }
+function habOpen(i) { return Math.floor(i / 3) <= S.ch; }
+function buyHab(i, n) {
+  if (!habOpen(i)) return 0;
+  if (n === 'max') n = maxBuy(i, S.own[i], S.c);
+  if (n < 1) return 0;
+  const c = costN(i, S.own[i], n); if (c > S.c * (1 + 1e-9)) return 0;
+  S.c = Math.max(0, S.c - c); S.own[i] += n; S.st.bought += n; prog('buy', n);
+  if (S.tut === 1 && i === 0) { S.tut = 2; emit('tut'); }
+  emit('buy', i); return n;
+}
+function totalHab() { return S.own.reduce((a, b) => a + b, 0); }
+function gupVisible(g) { return !has(S.gup, g.id) && g.req(S); }
+function buyGup(id) { const g = GUP.find(x => x.id === id); if (!g || !gupVisible(g)) return false; const c = g.c * costMul(); if (S.c < c * (1 - 1e-9)) return false; S.c = Math.max(0, S.c - c); S.gup.push(id); S.st.ups++; emit('up', id); return true; }
+function upsAvailable() { return GUP.filter(g => gupVisible(g) && S.c >= g.c * costMul()).length; }
+
+// ---------- bucătăria (îmbunătățiri pe stele) ----------
+function partLv(id) { return S.part[id] || 0; }
+function partCost(id) { const p = PART.find(x => x.id === id), l = partLv(id); return l >= PART_MAX ? null : Math.ceil(p.c * Math.pow(PART_GROW, l)); }
+function buyPart(id) { const c = partCost(id); if (c == null || S.pearl < c) return false; S.pearl -= c; S.part[id] = partLv(id) + 1; prog('part', 1); emit('part', id); return true; }
+function partTotal() { return PART.reduce((a, p) => a + partLv(p.id), 0); }
+function seats() { return SEATS0 + Math.floor(partLv('waiter') / 3); }
+function arriveInt() { return ARRIVE * Math.pow(0.92, partLv('waiter')) / weekM('crowd') / (S.buffs.some(b => b.src === 'rushOn' && b.end > now()) ? 2.5 : 1); }
+function patience() { return PATIENCE * (1 + 0.15 * partLv('sign')) * (perkHas('patience') ? 1.5 : 1) * (S.buffs.some(b => b.src === 'rushOn' && b.end > now()) ? 0.75 : 1); }
+function cookTap() { return Math.pow(1.3, partLv('knife')); }
+function cookRate() { return (0.5 * partLv('chef') + (perkHas('cook') ? 1 : 0)) * (1 + gupSum('cook')) * buffM('cook'); }
+function workOf(i) { return WORK0 * SPECIES[i].k * Math.pow(0.94, partLv('stove')) * (1 + 0.15 * Math.floor(i / 4)); }
+function dishVal(i) { return Math.max(3, rate() * 1.2 + tapPower() * 3) * SPECIES[i].v; }
+function starVal(fast) { return (1 + S.ch) * (fast ? 2 : 1) * pearlM(); }
+function pickSpecies() {
+  const top = Math.min(4, S.ch); let tot = 0; for (let i = 0; i < (top + 1) * 4; i++) tot += SPECIES[i].w * (Math.floor(i / 4) === top ? 1.5 : 1);
+  let x = rnd() * tot; for (let i = 0; i < (top + 1) * 4; i++) { x -= SPECIES[i].w * (Math.floor(i / 4) === top ? 1.5 : 1); if (x <= 0) return i; } return 0;
+}
+function scanSp(i, n = 1) {
+  const was = S.sp[i], l0 = spLv(i); S.sp[i] += n; const l1 = spLv(i);
+  if (!was) { evGain(2); emit('discover', i); } else if (l1 > l0) emit('spUp', { i, l: l1 });
+  return l1 > l0;
+}
+function newOrder(t) { const i = pickSpecies(), pt = patience(); S.orders.push({ i, w: 0, need: workOf(i), t0: t, end: t + pt * 1000, pt, crit: 0 }); emit('order'); }
+function serve(k) {
+  const o = S.orders[k]; if (!o) return null; S.orders.splice(k, 1); const t = now(); const left = Math.max(0, (o.end - t) / (o.pt * 1000)); const fast = left > 0.5;
+  S.combo++; if (S.combo > S.st.combo) S.st.combo = S.combo;
+  const tip = 1 + 0.5 * left + Math.min(0.5, S.combo * 0.02); const g = dishVal(o.i) * tip * (o.crit ? 5 : 1); earn(g);
+  const st = starVal(fast) * (o.crit ? 10 : 1); addPearl(st);
+  S.st.served++; prog('served', 1); if (fast) { S.st.fast++; prog('fast', 1); }
+  const up = scanSp(o.i); if (o.crit) { S.st.wreck++; prog('wreck', 1); }
+  if (S.tut === 2) { S.tut = 3; emit('tut'); }
+  emit('served', { i: o.i, g, st, fast, up, crit: o.crit }); return { i: o.i, g, st, fast, up, crit: o.crit };
+}
+function cook(k, amt) { const o = S.orders[k]; if (!o) return null; o.w += amt; if (o.w >= o.need) return serve(k); return null; }
+function tapOrder(k) { const o = S.orders[k]; if (!o) return null; S.st.taps++; prog('taps', 1); const r = cook(k, cookTap()); return r || { w: o.w / o.need }; }
+function orderTick(t, dt) {
+  if (t >= S.next.order) { if (S.orders.length < seats()) newOrder(t); S.next.order = t + arriveInt() * 1000 * rr(0.7, 1.3); }
+  let a = cookRate() * dt;
+  while (a > 0 && S.orders.length) { const o = S.orders[0]; const need = o.need - o.w; if (a >= need) { a -= need; serve(0); } else { o.w += a; a = 0; } }
+  for (let k = S.orders.length - 1; k >= 0; k--) if (S.orders[k].end <= t) { S.orders.splice(k, 1); S.combo = 0; S.st.lost++; emit('lost'); }
+}
+// estimare pentru offline și interfață: comenzi/s servite de bucătari și stele/s
+function autoServe() { const per = workOf(Math.min(4, S.ch) * 4) * 1.3; return Math.min(1 / arriveInt(), cookRate() / per); }
+function pearlRate() { return autoServe() * starVal(false); }
+
+// ---------- atingere ----------
+function tap(auto) {
+  const g = tapPower(); earn(g);
+  if (!auto) { S.st.taps++; prog('taps', 1); if (S.tut === 0 && S.st.taps >= 10) { S.tut = 1; emit('tut'); } }
+  return g;
+}
+
+// ---------- prestigiu: franciza ----------
+function tideOpen() { return S.ch >= 3; }
+function tidesFor(t) { return Math.floor(Math.pow(t / 1e10, 0.2)); }
+function canTide() { return tideOpen() && tidesFor(S.total) >= 1; }
+function newTide() {
+  if (!canTide()) return 0;
+  const n = tidesFor(S.total); S.tide += n; S.tideEarned += n; S.st.tides++;
+  S.c = perkHas('start') ? 1e5 : 0; S.total = 0; S.own = HAB.map(() => 0); S.gup = []; S.buffs = []; S.orders = [];
+  emit('tide', n); return n;
+}
+function buyPerk(id) { const r = PERK.find(x => x.id === id); const i = PERK.indexOf(r); if (!r || has(S.perk, id) || S.tide < r.c) return false; if (i > 0 && !has(S.perk, PERK[i - 1].id)) return false; S.tide -= r.c; S.perk.push(id); emit('perk', id); return true; }
+
+// ---------- abilități ----------
+function abilOpen(a) { return S.ch >= a.unlock; }
+function abilCd(a) { return a.cd * (perkHas('cd') ? 0.75 : 1) * 1000; }
+function abilReady(id) { const a = ABIL.find(x => x.id === id); return abilOpen(a) && (S.cd[id] || 0) <= now(); }
+function useAbil(id) {
+  const a = ABIL.find(x => x.id === id); if (!a || !abilReady(id)) return false;
+  S.cd[id] = now() + abilCd(a);
+  if (id === 'rush') addBuff('cook', 5, a.dur, 'rush');
+  if (id === 'promo') addBuff('prod', 3, a.dur, 'promo');
+  if (id === 'frenzy') addBuff('tap', 5, a.dur, 'frenzy');
+  S.st.abil++; prog('abil', 1); emit('abil', id); return true;
+}
+
+// ---------- balena ----------
+function schedWhale(first) { S.next.whale = now() + (first ? 4000 : rr(55, 140) * 1000 / whaleFreq()); }
+function spawnWhale() { LIVE.whale = { t0: now(), dur: 14000, y: rr(0.16, 0.3) }; emit('whale'); }
+function catchWhale() {
+  if (!LIVE.whale) return null; LIVE.whale = null; S.st.whale++; prog('whale', 1);
+  const m = gupM('whale') * perkM('whale'); const x = rnd(); let r;
+  if (S.tut === 3) { S.tut = 4; emit('tut'); }
+  if (x < 0.42) { const g = Math.max(40, rate() * 75 + tapPower() * 30) * m; earn(g); r = { k: 'c', n: g }; }
+  else if (x < 0.75) { addBuff('prod', 3, 20 * Math.sqrt(m), 'whale'); r = { k: 'boost' }; }
+  else if (x < 0.9) { const n = Math.max(5, starVal(true) * 6 * Math.sqrt(m)); addPearl(n); r = { k: 'pearl', n }; }
+  else { addBuff('tap', 7, 25, 'whaleTap'); r = { k: 'taps' }; }
+  schedWhale(); emit('whaleCaught', r); return r;
+}
+
+// ---------- ora de vârf și criticul culinar (cartierul 3+) ----------
+function schedStorm() { S.next.storm = now() + rr(240, 400) * 1000; }
+function spawnStorm() { S.storm = { end: now() + 30000 }; emit('storm'); }
+function stormChoose(c) {
+  if (!S.storm) return false;
+  if (c === 0) { addBuff('none', 1, 40, 'rushOn'); addBuff('pearl', 2, 40, 'rushStar'); }
+  else { addBuff('prod', 1.5, 40, 'calm'); }
+  S.storm = null; schedStorm(); S.st.storm++; prog('storm', 1); emit('stormDone', c); return true;
+}
+function spawnWreck() { S.wreck = { end: now() + 30000 }; emit('wreck'); }
+function wreckChoose(c) {
+  if (!S.wreck) return null; let out;
+  if (c === 0) { const i = Math.min(4, S.ch) * 4 + 3, t = now(), pt = 20 * (1 + 0.15 * partLv('sign')); S.orders.unshift({ i, w: 0, need: workOf(i) * 3, t0: t, end: t + pt * 1000, pt, crit: 1 }); if (S.orders.length > seats() + 1) S.orders.pop(); out = { k: 'crit' }; }
+  else { out = { k: 'c', n: Math.max(300, rate() * 60) }; earn(out.n); }
+  S.wreck = null; emit('wreckDone', out); return out;
+}
+
+// ---------- campania ----------
+function objVal(o) {
+  switch (o[0]) {
+    case 'own': return S.own[o[2]]; case 'species': return spCount(); case 'served': return S.st.served; case 'whale': return S.st.whale;
+    case 'rate': return rate(); case 'part': return partTotal(); case 'silver': return spAt(SCAN_LV[1]); case 'gold': return spAt(SCAN_LV[2]);
+    case 'storm': return S.st.storm; case 'wreck': return S.st.wreck; case 'tides': return S.st.tides; case 'ach': return S.ach.length;
+  }
+  return 0;
+}
+function objDone(ch, j) { return !!(S.obj[ch] & (1 << j)); }
+function chObjDone(ch) { return CH[ch].o.every((_, j) => objDone(ch, j)); }
+function checkObj() {
+  if (S.won) return; const ch = S.ch;
+  CH[ch].o.forEach((o, j) => { if (!objDone(ch, j) && objVal(o) >= o[1]) { S.obj[ch] |= 1 << j; addPearl(5 * (ch + 1)); emit('obj', { ch, j }); } });
+}
+function gateCost() { const C = CH[S.ch]; return C.lantern ? { c: C.lantern[S.lantern], pearl: C.lanternP[S.lantern] } : C.gate; }
+function canPay(c) { return S.c >= (c.c || 0) * (1 - 1e-9) && S.pearl >= (c.pearl || 0) * (1 - 1e-9); }
+function pay(c) { S.c = Math.max(0, S.c - (c.c || 0)); S.pearl = Math.max(0, S.pearl - (c.pearl || 0)); }
+function canGate() { return !S.won && chObjDone(S.ch) && canPay(gateCost()); }
+function buildGate() {
+  if (!canGate()) return false; pay(gateCost()); const C = CH[S.ch];
+  if (C.lantern) { S.lantern++; emit('lantern', S.lantern); if (S.lantern >= C.lantern.length) { S.won = 1; gainSkin('skyline'); emit('won'); } return true; }
+  gainSkin(SKINS.find(s => s.ch === S.ch).id); S.ch++;
+  if (S.ch === 2) { schedStorm(); S.next.critic = now() + rr(300, 500) * 1000; }
+  emit('chapter', S.ch); return true;
+}
+
+// ---------- recompense, trofee, zilnic (pentru kit) ----------
+function giveReward(r) {
+  const [k, n] = r;
+  if (k === 'pearl') addPearl(Math.max(n, starVal(false) * n / 2));
+  else if (k === 'c') earn(Math.max(n, rate() * n));
+  else if (k === 'tide') { S.tide += n; S.tideEarned += n; }
+  else if (k === 'scan') for (let j = 0; j < n; j++) scanSp(pickSpecies(), 5);
+}
+function achVal(a) {
+  switch (a[0]) {
+    case 'life': return S.life; case 'taps': return S.st.taps; case 'whale': return S.st.whale; case 'hab': return totalHab();
+    case 'ch': return S.ch + (S.won ? 1 : 0); case 'species': return spCount(); case 'silver': return spAt(SCAN_LV[1]); case 'gold': return spAt(SCAN_LV[2]);
+    case 'served': return S.st.served; case 'combo': return S.st.combo; case 'part': return partTotal(); case 'tides': return S.st.tides;
+    case 'storm': return S.st.storm; case 'wreck': return S.st.wreck; case 'streak': return S.st.streak; case 'track': return S.ev ? S.ev.claimed : 0; case 'away': return S.st.away;
+  }
+  return 0;
+}
+function dailyOk(d) { return !(d[0] === 'abil' && S.ch < 1) && !(d[0] === 'pearl' && S.ch < 1); }
+function dailyN(d) { return d[0] === 'earn' ? Math.max(2000, rate() * 60 * d[1]) : d[0] === 'pearl' ? Math.max(40, Math.round(starVal(false) * 40)) : d[1]; }
+function prog(k, n) { dayProg(k, n); }
+
+// ---------- buclă ----------
+function tickGame(dt) {
+  const t = now(); const r = rate();
+  earn(r * dt); if (r > S.st.best) S.st.best = r;
+  if (S.buffs.some(b => b.src === 'frenzy' && b.end > t)) { S._fa = (S._fa || 0) + dt * 6; while (S._fa >= 1) { S._fa--; tap(true); } }
+  if (S.tut >= 2) orderTick(t, dt);
+  if (S.tut >= 3) {
+    if (!S.next.whale) schedWhale(S.tut === 3);
+    if (LIVE.whale && t - LIVE.whale.t0 > LIVE.whale.dur) { LIVE.whale = null; if (S.tut === 3) S.next.whale = t + 1500; else schedWhale(); }
+    if (!LIVE.whale && t >= S.next.whale) spawnWhale();
+  }
+  if (S.ch >= 2) {
+    if (!S.next.storm) schedStorm();
+    if (S.storm && S.storm.end <= t) stormChoose(1);
+    if (!S.storm && t >= S.next.storm) spawnStorm();
+    if (!S.next.critic) S.next.critic = t + rr(300, 500) * 1000;
+    if (S.wreck && S.wreck.end <= t) { wreckChoose(1); }
+    if (!S.wreck && !S.storm && t >= S.next.critic) { spawnWreck(); S.next.critic = t + rr(300, 500) * 1000; }
+  }
+}
+function tickSlow() { checkObj(); }
+
+// ---------- offline ----------
+function offlineGain(sec) {
+  const eff = Math.min(sec, offCap()), k = offEff();
+  const dv = Math.floor(autoServe() * eff * k); const g = rate() * eff * k + dv * dishVal(Math.min(4, S.ch) * 4), p = pearlRate() * eff * k;
+  earn(g); addPearl(p); S.st.served += dv; S.orders = []; S.combo = 0;
+  return { sec, cap: offCap(), eff: k, g, p, dv };
+}
+function fixSave(d, b) {
+  while (d.own.length < HAB.length) d.own.push(0); while (d.sp.length < SPECIES.length) d.sp.push(0);
+  d.part = Object.assign(b.part, d.part); d.orders = [];
+}
+if (typeof module !== 'undefined') module.exports = {};
+
+// ---- kit/audio.js ----
+// ===== kit comun: sunet (WebAudio). Jocul definește MUSIC = { chords, scale, step, pad?, lead? } =====
+const AU = { ctx: null, master: null, sfxG: null, musG: null, nextNote: 0, step: 0, chord: 0 };
+function auInit() {
+  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  AU.ctx = new C(); AU.master = AU.ctx.createGain(); AU.master.connect(AU.ctx.destination);
+  AU.sfxG = AU.ctx.createGain(); AU.sfxG.connect(AU.master); AU.musG = AU.ctx.createGain(); AU.musG.connect(AU.master);
+  const d = AU.ctx.createDelay(); d.delayTime.value = 0.33; const fb = AU.ctx.createGain(); fb.gain.value = 0.32; AU.musG.connect(d); d.connect(fb); fb.connect(d); d.connect(AU.master);
+  auVol();
+}
+function auVol() { if (!AU.ctx) return; AU.master.gain.value = S.opts.vol; AU.sfxG.gain.value = S.opts.sfx ? 0.5 : 0; AU.musG.gain.value = S.opts.mus ? 0.16 : 0; }
+function tone(f, t0, dur, type, g, dest, slide) {
+  const c = AU.ctx, o = c.createOscillator(), a = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur);
+  a.gain.setValueAtTime(0.0001, t0); a.gain.exponentialRampToValueAtTime(g || 0.3, t0 + 0.012); a.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(a); a.connect(dest || AU.sfxG); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+let lastTap = 0;
+function sfx(k) {
+  if (!AU.ctx || !S.opts.sfx) return; const t = AU.ctx.currentTime;
+  if (k === 'tap') { if (t - lastTap < 0.05) return; lastTap = t; tone(660 + Math.random() * 120, t, 0.09, 'triangle', 0.18); }
+  else if (k === 'buy') { tone(523, t, 0.1, 'triangle', 0.25); tone(784, t + 0.07, 0.14, 'triangle', 0.22); }
+  else if (k === 'up') { [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.06, 0.16, 'triangle', 0.2)); }
+  else if (k === 'bonus' || k === 'air') { [880, 1109, 1319, 1760].forEach((f, i) => tone(f, t + i * 0.08, 0.3, 'sine', 0.22)); }
+  else if (k === 'ach') { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.09, 0.35, 'square', 0.08)); }
+  else if (k === 'ev') { tone(1568, t, 0.5, 'sine', 0.2); tone(2093, t + 0.12, 0.6, 'sine', 0.15); }
+  else if (k === 'err') tone(180, t, 0.18, 'sawtooth', 0.12, null, 120);
+  else if (k === 'abil' || k === 'whistle') { tone(1200, t, 0.25, 'sine', 0.12, null, 1500); }
+  else if (k === 'bad' || k === 'storm') { tone(70, t, 1.2, 'sawtooth', 0.15, null, 40); }
+  else if (k === 'big' || k === 'bridge') { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.12, 0.5, 'triangle', 0.2)); }
+}
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+function musicTick() {
+  if (!AU.ctx || !S.opts.mus) return; const c = AU.ctx; if (AU.nextNote < c.currentTime) AU.nextNote = c.currentTime + 0.05;
+  while (AU.nextNote < c.currentTime + 0.4) {
+    const t = AU.nextNote, s = AU.step++;
+    if (s % 16 === 0) { AU.chord = (AU.chord + 1) % MUSIC.chords.length; for (const m of MUSIC.chords[AU.chord]) tone(mf(m), t, MUSIC.step * 15, MUSIC.pad || 'sine', 0.06, AU.musG); }
+    if (s % 2 === 0 && Math.random() < 0.7) { const root = MUSIC.chords[AU.chord][0] + 24; tone(mf(root + MUSIC.scale[Math.floor(Math.random() * MUSIC.scale.length)]), t, MUSIC.step * 2.4, MUSIC.lead || 'triangle', 0.07, AU.musG); }
+    AU.nextNote += MUSIC.step;
+  }
+}
+
+// ---- scene.js ----
+// ===== Noodle Street — scena (canvas): strada de noapte, taraba, clienții cu comenzi, scuterul VIP =====
+const SC = { cv: null, cx: null, w: 1, h: 1, dpr: 1, t: 0, parts: [], floats: [], stars: [], steam: [] };
+const DIST_C = [
+  { sky: ['#1a1036', '#4a2a5a'], bld: '#2a1a40', win: '#ffcf6b' },
+  { sky: ['#0d2a3a', '#2a6a7a'], bld: '#16384a', win: '#9fe8ff' },
+  { sky: ['#2a1a10', '#6a4a2a'], bld: '#3a2618', win: '#ffd6a0' },
+  { sky: ['#0a0a2a', '#2e294e'], bld: '#1a1838', win: '#7fe0ff' },
+  { sky: ['#05050f', '#1a1a3a'], bld: '#0e0e1e', win: '#ffcf3f' }
+];
+function sceneInit() {
+  SC.cv = document.getElementById('sc'); SC.cx = SC.cv.getContext('2d');
+  for (let i = 0; i < 60; i++) SC.stars.push([Math.random(), Math.random() * 0.35, Math.random()]);
+  sceneResize(); addEventListener('resize', sceneResize);
+}
+function sceneResize() { const r = SC.cv.getBoundingClientRect(); SC.dpr = Math.min(2, devicePixelRatio || 1); SC.w = Math.max(1, r.width); SC.h = Math.max(1, r.height); SC.cv.width = SC.w * SC.dpr; SC.cv.height = SC.h * SC.dpr; }
+function kk() { return Math.min(SC.w / 640, SC.h / 400) + 0.25; }
+function counterY() { return SC.h * 0.7; }
+function orderPos(k) { const n = Math.max(seats(), S.orders.length), x0 = SC.w * 0.1, x1 = SC.w * 0.9; return { x: x0 + (x1 - x0) * (k + 0.5) / n, y: counterY() - 70 * kk() }; }
+function whalePos() { const a = LIVE.whale, p = Math.min(1, (now() - a.t0) / a.dur); return { x: SC.w * (1.1 - 1.2 * p), y: SC.h * 0.9 + Math.sin(p * 40) * 1.5 }; }
+function tokPos() { const a = LIVE.tok, p = (now() - a.t0) / a.dur; return { x: SC.w * a.x + Math.sin(p * 6) * 30, y: SC.h * (0.3 + 0.08 * Math.sin(p * 3)) }; }
+function sceneHit(x, y) {
+  const k = kk();
+  if (LIVE.whale) { const a = whalePos(); if (Math.hypot(x - a.x, y - a.y) < 46 * k) return { t: 'whale' }; }
+  if (LIVE.tok) { const a = tokPos(); if (Math.hypot(x - a.x, y - a.y) < 30 * k) return { t: 'tok' }; }
+  for (let i = 0; i < S.orders.length; i++) { const a = orderPos(i); if (Math.abs(x - a.x) < 42 * k && y > a.y - 40 * k && y < counterY() + 10 * k) return { t: 'order', i }; }
+  return null;
+}
+function draw(dt) {
+  const c = SC.cx, w = SC.w, h = SC.h, k = kk(); SC.t += dt; const T = SC.t, mo = S.opts.motion;
+  c.setTransform(SC.dpr, 0, 0, SC.dpr, 0, 0);
+  const z = Math.min(4, S.ch), P = DIST_C[z], rush = S.buffs.some(b => b.src === 'rushOn' && b.end > now()) || !!S.storm;
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, P.sky[0]); g.addColorStop(1, P.sky[1]); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#fff'; for (const s of SC.stars) { c.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(T + s[2] * 9)); c.fillRect(s[0] * w, s[1] * h, 1.5, 1.5); } c.globalAlpha = 1;
+  // clădiri
+  for (let i = 0; i < 9; i++) {
+    const bw = w / 8, x = i * bw - bw * 0.3, bh = h * (0.28 + 0.18 * ((i * 37 + z * 11) % 7) / 7) * (z >= 3 ? 1.5 : 1);
+    c.fillStyle = P.bld; c.fillRect(x, h * 0.6 - bh, bw * 0.92, bh);
+    for (let yy = h * 0.6 - bh + 10 * k; yy < h * 0.56; yy += 16 * k) for (let xx = x + 6 * k; xx < x + bw * 0.85; xx += 14 * k) { if (((xx * 7 + yy * 3 + i) | 0) % 5 < 2) { c.fillStyle = P.win; c.globalAlpha = 0.55; c.fillRect(xx, yy, 6 * k, 8 * k); c.globalAlpha = 1; } }
+  }
+  // ghirlandă de felinare
+  c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, h * 0.14); c.quadraticCurveTo(w / 2, h * 0.24, w, h * 0.14); c.stroke();
+  for (let i = 1; i < 10; i++) { const x = w * i / 10, y = h * 0.14 + Math.sin(Math.PI * i / 10) * h * 0.1 * 0.95; c.fillStyle = ['#ff4d4d', '#ffcf3f', '#ff8c42'][i % 3]; c.shadowColor = c.fillStyle; c.shadowBlur = 12 * k; c.beginPath(); c.ellipse(x, y + 8 * k, 7 * k, 9 * k, 0, 0, 7); c.fill(); c.shadowBlur = 0; }
+  // stradă
+  c.fillStyle = '#2a2a33'; c.fillRect(0, h * 0.84, w, h * 0.16); c.fillStyle = 'rgba(255,255,255,.25)'; for (let x = (T * 20) % 60 - 60; x < w; x += 60) c.fillRect(x, h * 0.92, 30 * k, 3 * k);
+  // taraba
+  const sk = SKINS.find(s => s.id === S.skin) || SKINS[0]; stall(w, h, k, sk, T);
+  // clienții și comenzile
+  S.orders.forEach((o, i) => { const p = orderPos(i); customer(p.x, counterY() - 4 * k, k, i + o.t0 % 7, T, o.crit); bubble(p.x, p.y, k, o, T); });
+  // aburi
+  if (mo && Math.random() < dt * 8) SC.steam.push({ x: w * (0.2 + Math.random() * 0.6), y: counterY() + 10 * k, t: 0 });
+  for (let i = SC.steam.length - 1; i >= 0; i--) { const s = SC.steam[i]; s.t += dt; if (s.t > 2) { SC.steam.splice(i, 1); continue; } c.fillStyle = `rgba(255,255,255,${0.18 * (1 - s.t / 2)})`; c.beginPath(); c.arc(s.x + Math.sin(s.t * 3) * 6, s.y - s.t * 30 * k, (4 + s.t * 6) * k, 0, 7); c.fill(); }
+  if (LIVE.whale) { const a = whalePos(); scooter(a.x, a.y, k, T); }
+  if (LIVE.tok) { const a = tokPos(), zz = season(); c.shadowColor = '#fff'; c.shadowBlur = 16 * k; c.font = (26 * k) + 'px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(zz ? SEASON_ICO[zz.s.id] : '❄️', a.x, a.y); c.shadowBlur = 0; c.textBaseline = 'alphabetic'; }
+  const zs = S.tut >= 4 ? season() : null;
+  if (zs && mo) {
+    if (SC.parts.length < 30 && Math.random() < dt * 6) SC.parts.push({ x: Math.random() * w, y: -10, v: 16 + Math.random() * 22, s: Math.random() * 6.28 });
+    for (let i = SC.parts.length - 1; i >= 0; i--) { const p = SC.parts[i]; p.y += p.v * dt * k; p.x += Math.sin(T + p.s) * 10 * dt; if (p.y > h + 10) { SC.parts.splice(i, 1); continue; } c.fillStyle = { frost: 'rgba(255,255,255,.9)', bloom: 'rgba(255,183,208,.9)', sun: 'rgba(255,220,90,.9)', harvest: 'rgba(240,140,50,.9)' }[zs.s.id]; c.beginPath(); c.arc(p.x, p.y, 2.2 * k, 0, 7); c.fill(); }
+  }
+  // starea cozii
+  const L0 = L(); c.textAlign = 'right'; c.font = 'bold ' + 12 * k + 'px Trebuchet MS'; c.fillStyle = rush ? '#ffcf3f' : '#fff'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 3;
+  if (S.tut >= 2) { const s1 = '🪑 ' + S.orders.length + '/' + seats() + (S.combo > 1 ? '  🔥×' + S.combo : ''); c.strokeText(s1, w - 10 * k, h * 0.8); c.fillText(s1, w - 10 * k, h * 0.8); }
+  c.textAlign = 'center';
+  for (let i = SC.floats.length - 1; i >= 0; i--) { const f = SC.floats[i]; f.t += dt; if (f.t > 1) { SC.floats.splice(i, 1); continue; } c.globalAlpha = 1 - f.t; c.font = 'bold ' + (15 * k) + 'px Trebuchet MS,sans-serif'; c.fillStyle = f.col || '#fff'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 3; c.strokeText(f.s, f.x, f.y - f.t * 40); c.fillText(f.s, f.x, f.y - f.t * 40); }
+  c.globalAlpha = 1;
+}
+function stall(w, h, k, sk, T) {
+  const c = SC.cx, y = counterY();
+  c.fillStyle = '#5a3a24'; c.fillRect(w * 0.04, y, w * 0.92, h * 0.14);
+  c.fillStyle = '#7a5234'; c.fillRect(w * 0.03, y - 6 * k, w * 0.94, 10 * k);
+  c.fillStyle = 'rgba(0,0,0,.2)'; for (let x = w * 0.06; x < w * 0.94; x += 26 * k) c.fillRect(x, y + 8 * k, 2, h * 0.12);
+  // copertina în dungi
+  const top = h * 0.33, n = 12; for (let i = 0; i < n; i++) { c.fillStyle = i % 2 ? sk.a : sk.b; c.beginPath(); c.moveTo(w * 0.02 + i * w * 0.96 / n, top); c.lineTo(w * 0.02 + (i + 1) * w * 0.96 / n, top); c.lineTo(w * 0.02 + (i + 1) * w * 0.96 / n, top + 22 * k); c.arc(w * 0.02 + (i + 0.5) * w * 0.96 / n, top + 22 * k, w * 0.48 / n, 0, Math.PI); c.fill(); }
+  c.fillStyle = '#3a2618'; c.fillRect(w * 0.05, top, 5 * k, y - top); c.fillRect(w * 0.95 - 5 * k, top, 5 * k, y - top);
+  // oale pe tejghea
+  c.font = 22 * k + 'px serif'; c.textBaseline = 'middle'; const dishes = HAB_ICO.slice(0, Math.min(15, 3 * (Math.min(4, S.ch) + 1))).filter((_, i) => S.own[i] > 0);
+  dishes.slice(0, 8).forEach((d, i) => c.fillText(d, w * 0.1 + i * w * 0.8 / 8 + w * 0.05, y + h * 0.07 + Math.sin(T * 2 + i) * 1.5)); c.textBaseline = 'alphabetic';
+}
+function customer(x, y, k, seed, T, crit) {
+  const c = SC.cx, cols = ['#ff7f6b', '#5fd3c6', '#ffcf3f', '#c77dff', '#9be15d', '#6aa8ff', '#ff9fd5'], col = crit ? '#222' : cols[Math.floor(seed) % cols.length];
+  const b = Math.sin(T * 3 + seed) * 1.5 * k;
+  c.fillStyle = col; c.beginPath(); c.ellipse(x, y - 14 * k + b, 15 * k, 14 * k, 0, Math.PI, 0); c.fill(); c.fillRect(x - 15 * k, y - 14 * k + b, 30 * k, 14 * k);
+  c.fillStyle = '#f2c9a0'; c.beginPath(); c.arc(x, y - 36 * k + b, 11 * k, 0, 7); c.fill();
+  c.fillStyle = '#222'; c.fillRect(x - 5 * k, y - 38 * k + b, 2.5 * k, 2.5 * k); c.fillRect(x + 3 * k, y - 38 * k + b, 2.5 * k, 2.5 * k);
+  if (crit) { c.fillStyle = '#222'; c.fillRect(x - 13 * k, y - 50 * k + b, 26 * k, 4 * k); c.fillRect(x - 8 * k, y - 60 * k + b, 16 * k, 10 * k); c.strokeStyle = '#ffcf3f'; c.lineWidth = 1.5; c.strokeRect(x - 7 * k, y - 40 * k + b, 6 * k, 5 * k); }
+}
+function bubble(x, y, k, o, T) {
+  const c = SC.cx, t = now(), left = Math.max(0, (o.end - t) / (o.pt * 1000)), r = 24 * k, by = y - 30 * k;
+  c.fillStyle = o.crit ? '#fff4c4' : '#ffffff'; c.beginPath(); c.arc(x, by, r, 0, 7); c.fill();
+  c.strokeStyle = left > 0.5 ? '#3bce7a' : left > 0.25 ? '#ffb347' : '#ff4d4d'; c.lineWidth = 4 * k; c.beginPath(); c.arc(x, by, r + 3 * k, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left); c.stroke();
+  c.font = 26 * k + 'px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(SPECIES[o.i].ico, x, by + Math.sin(T * 4) * 1); c.textBaseline = 'alphabetic';
+  const bw = 44 * k; c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(x - bw / 2, by + r + 7 * k, bw, 6 * k); c.fillStyle = '#ffcf3f'; c.fillRect(x - bw / 2, by + r + 7 * k, bw * Math.min(1, o.w / o.need), 6 * k);
+  if (!S.sp[o.i]) { c.font = 'bold ' + 12 * k + 'px Trebuchet MS'; c.fillStyle = '#ff4d4d'; c.fillText('NEW', x + r, by - r); }
+}
+function scooter(x, y, k, T) {
+  const c = SC.cx; c.fillStyle = '#ffcf3f'; c.shadowColor = '#ffcf3f'; c.shadowBlur = 18 * k;
+  c.beginPath(); c.ellipse(x, y - 14 * k, 28 * k, 12 * k, 0, 0, 7); c.fill(); c.shadowBlur = 0;
+  c.fillStyle = '#222'; for (const dx of [-18, 18]) { c.beginPath(); c.arc(x + dx * k, y, 8 * k, 0, 7); c.fill(); c.fillStyle = '#888'; c.beginPath(); c.arc(x + dx * k, y, 3 * k, 0, 7); c.fill(); c.fillStyle = '#222'; }
+  c.fillStyle = '#f2c9a0'; c.beginPath(); c.arc(x + 4 * k, y - 38 * k, 9 * k, 0, 7); c.fill(); c.fillStyle = '#d7263d'; c.beginPath(); c.arc(x + 4 * k, y - 41 * k, 9 * k, Math.PI, 0); c.fill();
+  c.font = 18 * k + 'px serif'; c.textAlign = 'center'; c.fillText('👑', x + 4 * k, y - 52 * k);
+}
+
+// ---- kit/ui.js ----
+// ===== kit comun: interfața (meniu, file, listă, ferestre, setări, salvare, buclă) =====
+// Jocul definește în ui.js: TABS, badge(id), RENDER{tab:(it,T)}, toolsHtml(), ACT{a:(i,el)}, hudUpdate(), bannerHtml(),
+// tipState(), sceneTap(x,y), keyTap(), onStart(), ICO, rewText(r), skinSwatch(s), statVal(k), PORT, onEmit(k,d).
+const $ = id => document.getElementById(id);
+for (const l of LANGS) TX[l] = Object.assign({}, TXC[l], TX[l]);
+let tab = 'main', buyN = 1, playing = false, lastWall = 0, accUi = 0, accSave = 0;
+const LIST = { tab: null, map: {} }; const MQ = []; let modalOpen = false; let bannerH = '';
+const L = () => TX[S.lang] || TX.en;
+function fs(s, ...a) { return String(s).replace(/\{(\d)\}/g, (_, i) => a[i]); }
+const SUF = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td', 'Qad', 'Qid'];
+function fmt(n) {
+  if (!isFinite(n)) return '∞'; if (n < 0) return '-' + fmt(-n);
+  if (n < 1000) return n < 10 && n % 1 > 0.05 ? n.toFixed(1) : String(Math.floor(n));
+  if (S.opts.sci && n >= 1e6) return n.toExponential(2).replace('e+', 'e');
+  const e = Math.floor(Math.log10(n) / 3); if (e - 1 >= SUF.length) return n.toExponential(2).replace('e+', 'e');
+  const v = n / Math.pow(10, e * 3); return (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v)) + SUF[e - 1];
+}
+function fmtT(sec) {
+  sec = Math.max(0, Math.ceil(sec)); const T = L(), d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  if (d) return d + T.d + ' ' + h + T.h; if (h) return h + T.h + ' ' + String(m).padStart(2, '0') + T.m; if (m) return m + T.m + ' ' + String(s).padStart(2, '0') + T.s; return s + T.s;
+}
+function toast(msg, gold) { const d = document.createElement('div'); d.className = 'toast' + (gold ? ' gold' : ''); d.textContent = msg; $('toasts').appendChild(d); setTimeout(() => d.remove(), 2600); while ($('toasts').children.length > 4) $('toasts').firstChild.remove(); }
+function float(x, y, s, col) { SC.floats.push({ x, y, s, t: 0, col }); if (SC.floats.length > 30) SC.floats.shift(); }
+const btn = (a, i, inner, cls, dis) => `<button class="${cls || ''}" data-a="${a}"${i != null ? ` data-i="${i}"` : ''}${dis ? ' disabled' : ''}>${inner}</button>`;
+
+// ---------- listă cu actualizare pe bucăți ----------
+function setList(items) {
+  const Lr = $('list');
+  if (LIST.tab !== tab) { Lr.innerHTML = ''; LIST.map = {}; LIST.tab = tab; Lr.scrollTop = 0; }
+  const seen = {}; let prev = null;
+  for (const it of items) {
+    let e = LIST.map[it.k]; if (!e) { e = document.createElement('div'); e.dataset.k = it.k; LIST.map[it.k] = e; e._h = null; }
+    if (e._h !== it.h) { e.innerHTML = it.h; e._h = it.h; }
+    const nx = prev ? prev.nextSibling : Lr.firstChild; if (nx !== e) Lr.insertBefore(e, nx); prev = e; seen[it.k] = 1;
+  }
+  for (const k in LIST.map) if (!seen[k]) { LIST.map[k].remove(); delete LIST.map[k]; }
+  updateLive(Lr);
+}
+const LV = {
+  cd: ts => fmtT((+ts - now()) / 1000),
+  day: i => { const d = S.day && S.day.ch[i]; return d ? fmt(Math.min(d.p, d.n)) + ' / ' + fmt(d.n) : ''; },
+  dayB: i => { const d = S.day && S.day.ch[i]; return d ? Math.min(100, d.p / d.n * 100) : 0; },
+  evt: () => S.ev ? fmt(S.ev.tot) : '0',
+  stat: k => statVal(k)
+};
+function updateLive(root) {
+  for (const e of root.querySelectorAll('[data-lv]')) { const [f, x] = e.dataset.lv.split('|'); const v = String(LV[f](x)); if (e.textContent !== v) e.textContent = v; }
+  for (const e of root.querySelectorAll('[data-bar]')) { const [f, x] = e.dataset.bar.split('|'); e.style.width = Math.max(0, Math.min(100, LV[f](x))).toFixed(1) + '%'; }
+}
+
+// ---------- file ----------
+let tabsH = '';
+function renderTabs() {
+  const wide = $('panel').clientWidth > 560; const z = S.tut >= 4 ? season() : null;
+  const h = TABS.filter(x => !x.show || x.show()).map(x => {
+    const ico = x.id === 'event' && z ? SEASON_ICO[z.s.id] : x.ico; const b = x.id === 'event' ? eventBadge() : badge(x.id);
+    return `<button data-tab="${x.id}" class="${x.id === tab ? 'on' : ''}${tabHl(x.id) ? ' hl' : ''}">${ico}${wide || x.id === tab ? ' ' + L().tabs[x.id] : ''}${b ? '<em>' + b + '</em>' : ''}</button>`;
+  }).join('');
+  if (h !== tabsH) { $('tabs').innerHTML = h; tabsH = h; }
+}
+function eventBadge() { return (S.ev && !S.ev.ended && (TRACK.some((_, i) => trackReady(i)) || bonusReady())) || (S.day && (S.day.login || S.day.ch.some(d => d.done && !d.got))) ? '!' : 0; }
+function setTab(id) { tab = id; LIST.tab = null; renderTabs(); renderPanel(); if (typeof onTab === 'function') onTab(id); }
+function renderPanel() {
+  const th = toolsHtml(); if ($('tools')._h !== th) { $('tools').innerHTML = th; $('tools')._h = th; }
+  const it = []; const f = RENDER[tab]; if (f) f(it, L()); setList(it);
+}
+function renderEvent(it, T) {
+  const z = S.tut >= 4 ? season() : null;
+  if (z) {
+    const N = T.sea[z.s.id], ico = SEASON_ICO[z.s.id];
+    it.push({ k: 'eh' + z.key, h: `<div class="h3"><span>${ico} ${N[0]}</span><span class="small">${T.evEnds} <b data-lv="cd|${z.endTs}"></b></span></div><div class="note">${N[2]}</div><div class="card"><b>${ico} ${N[1]}: <span data-lv="evt|0"></span></b></div><div class="h3">${T.evTrack}</div>` });
+    TRACK.forEach((tr, i) => {
+      const got = S.ev && S.ev.claimed > i, rd = trackReady(i), r = tr.r;
+      const txt = r[0] === 'skin' ? '🎨 ' + T.skinN[SKINS.findIndex(s => s.id === z.s.id + r[1])] : rewText(r);
+      it.push({ k: 't' + i + got + rd, h: `<div class="trk ${got ? 'got' : ''}"><div class="at">${tr.at}</div><div class="tx">${txt}</div>${got ? '✅' : btn('tr', i, T.claim, rd ? 'pri' : '', !rd)}</div>` });
+    });
+    if (S.ev && S.ev.claimed >= TRACK.length) it.push({ k: 'bo' + bonusReady() + (S.ev.bonus || 0), h: `<div class="trk"><div class="at">${bonusAt()}</div><div class="tx">${T.evBonus}: ${rewText(BONUS_REW)}</div>${btn('bo', null, T.claim, bonusReady() ? 'pri' : '', !bonusReady())}</div>` });
+  } else { const n = nextSeasonStart(); it.push({ k: 'none', h: `<div class="note">${fs(T.evNone, n.st.toLocaleDateString(S.lang))}</div>` }); }
+  if (S.day) {
+    it.push({ k: 'lg' + S.day.key + S.day.login, h: `<div class="h3">📅 ${T.login}<span class="small">${fs(T.streak, S.day.streak)}</span></div><div class="trk ${S.day.login ? '' : 'got'}"><div class="at">${fs(T.loginT, S.day.streak)}</div><div class="tx">${rewText(loginReward())}</div>${S.day.login ? btn('lg', null, T.claim, 'pri') : '✅'}</div><div class="h3">${T.daily}</div>` });
+    S.day.ch.forEach((d, i) => it.push({ k: 'd' + S.day.key + i + d.done + d.got, h: `<div class="obj ${d.got ? 'done' : ''}"><div class="ck">${d.got ? '✅' : '🎯'}</div><div class="tx"><div>${fs(T.dch[d.k], fmt(d.n))}</div>${d.done ? '' : `<div class="small" data-lv="day|${i}"></div><div class="bar"><i data-bar="dayB|${i}"></i></div>`}</div>${d.done && !d.got ? btn('dl', i, T.claim + ' ' + rewText(DAILY_REW), 'pri') : ''}</div>` }));
+  }
+  it.push({ k: 'wk' + weekly().id, h: `<div class="note">📆 ${fs(T.week, T.weekN[weekly().id])}</div>` });
+}
+function renderMore(it, T) {
+  it.push({ k: 'set', h: `<div class="row" style="display:flex;gap:8px">${btn('set', null, '⚙️ ' + T.settings, '', 0).replace('<button', '<button style="flex:1"')}</div>` });
+  it.push({ k: 'achh' + S.ach.length, h: `<div class="h3">🏆 ${T.ach}<span class="small">${fs(T.achInfo, S.ach.length, ACH.length, Math.round(ACH_BONUS * 100 * S.ach.length))}</span></div><div class="grid">${ACH.map((a, i) => `<div class="ach ${has(S.ach, i) ? '' : 'off'}"><div class="i">${has(S.ach, i) ? '🏆' : '🔒'}</div><b>${T.achN[i]}</b>${fs(T.achD[a[0]], fmt(a[1]))}</div>`).join('')}</div>` });
+  it.push({ k: 'sk' + S.skin + S.skins.length, h: `<div class="h3">🎨 ${T.skins}</div>` + SKINS.map((s, i) => has(S.skins, s.id) ? `<div class="trk">${skinSwatch(s)}<div class="tx">${T.skinN[i]}</div>${S.skin === s.id ? `<span class="small">${T.inUse}</span>` : btn('sk', s.id, T.use)}</div>` : '').join('') + `<div class="small">${S.skins.length}/${SKINS.length}</div>` });
+  it.push({ k: 'st', h: `<div class="h3">📊 ${T.stats}</div>` + Object.keys(T.st).map(k => `<div class="stat"><span>${T.st[k]}</span><b data-lv="stat|${k}"></b></div>`).join('') });
+}
+function renderBanner() {
+  const h = bannerHtml() || '';
+  if (h !== bannerH) { bannerH = h; $('banner').innerHTML = h; $('banner').classList.toggle('on', !!h); }
+  if (h) updateLive($('banner'));
+}
+function updateTip() {
+  const s = tipState(); const tip = $('tip'); const on = playing && !modalOpen && !!s;
+  tip.classList.toggle('on', on); if (on) { tip.textContent = s.text; tip.style.top = s.top || '44%'; }
+}
+
+// ---------- ferestre ----------
+function openModal(h, onClose) { modalOpen = true; $('mbox').innerHTML = h; $('modal').classList.add('on'); $('modal')._close = onClose; $('modal').scrollTop = 0; updateTip(); }
+function closeModal() { $('modal').classList.remove('on'); modalOpen = false; const f = $('modal')._close; $('modal')._close = null; if (f) f(); if (MQ.length) MQ.shift()(); updateTip(); }
+function queue(f) { if (modalOpen) MQ.push(f); else f(); }
+function showStory(k) { const T = L(); openModal(`<h2>${fs(T.chapter, k + 1)} · ${T.chN[k]}</h2><div class="story"><div class="pt">${PORT[k]}</div><div><b>${T.story[k][0]}</b><br>${T.story[k][1]}</div></div><div class="row"><button class="pri" data-m="close">${T.ok}</button></div>`, () => { if (S.story < k) S.story = k; }); }
+function showEnding() { const T = L(); openModal(`<h2>${T.ending[0]}</h2><div class="story"><div class="pt">🎆</div><div>${T.ending[1]}</div></div><div class="row"><button class="pri" data-m="close">${T.ok}</button></div>`); }
+function showAway(r) { const T = L(); openModal(`<h2>${T.away}</h2><div class="note" style="text-align:center">${fs(T.awayT, fmtT(r.sec))}</div><div style="text-align:center;font-size:22px;font-weight:900;color:var(--acc)">${(r.lines || awayLines(r)).join('<br>')}</div><div class="small" style="text-align:center">${fs(T.awayCap, fmtT(r.cap), Math.round(r.eff * 100))}</div><div class="row"><button class="pri" data-m="close">${T.ok}</button></div>`); }
+function showLogin() { const T = L(); openModal(`<h2>📅 ${T.login}</h2><div class="note" style="text-align:center">${fs(T.loginT, S.day.streak)}</div><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">${LOGIN.map((r, i) => `<div class="ach ${i === (S.day.streak - 1) % LOGIN.length ? '' : 'off'}" style="min-width:52px">${i + 1}<br>${rewText(r).split(' ')[0]}</div>`).join('')}</div><div class="row"><button class="pri" data-m="login">${T.claim}: ${rewText(loginReward())}</button></div>`); }
+function showSettings() {
+  const T = L(), o = S.opts, tg = v => v ? T.on : T.off;
+  openModal(`<h2>⚙️ ${T.settings}</h2>
+  <div class="set"><span>${T.lang}</span><button data-m="lang">🌐 ${S.lang.toUpperCase()}</button></div>
+  <div class="set"><span>${T.sfx}</span><button data-m="sfx">${tg(o.sfx)}</button></div>
+  <div class="set"><span>${T.music}</span><button data-m="mus">${tg(o.mus)}</button></div>
+  <div class="set"><span>${T.vol}</span><input type="range" id="vol" min="0" max="1" step="0.05" value="${o.vol}"></div>
+  <div class="set"><span>${T.sci}</span><button data-m="sci">${tg(o.sci)}</button></div>
+  <div class="set"><span>${T.motion}</span><button data-m="motion">${tg(o.motion)}</button></div>
+  <div class="set"><button data-m="export">${T.exp}</button><button data-m="import">${T.imp}</button></div>
+  <div class="set"><span></span><button data-m="reset" style="color:var(--bad)">${T.reset}</button></div>
+  <div id="ioBox"></div><div class="small" style="text-align:center;margin-top:8px">${fs(T.ver, VERSION)}</div>
+  <div class="row"><button class="pri" data-m="close">${T.close}</button></div>`);
+  $('vol').oninput = e => { S.opts.vol = +e.target.value; auVol(); };
+}
+function confirmBox(q, yes) { const T = L(); openModal(`<h2>❓</h2><div class="note" style="text-align:center">${q}</div><div class="row"><button data-m="close">${T.cancel}</button><button class="pri" data-m="yes">${T.confirm}</button></div>`); $('modal')._yes = yes; }
+function modalAct(a) {
+  const T = L();
+  if (a === 'close') return closeModal();
+  if (a === 'yes') { const f = $('modal')._yes; $('modal')._yes = null; closeModal(); if (f) f(); return; }
+  if (a === 'login') { claimLogin(); sfx('up'); return closeModal(); }
+  if (a === 'lang') { S.lang = LANGS[(LANGS.indexOf(S.lang) + 1) % LANGS.length]; applyLang(); return showSettings(); }
+  if (['sfx', 'mus', 'sci', 'motion'].includes(a)) { S.opts[a] = S.opts[a] ? 0 : 1; auVol(); LIST.tab = null; return showSettings(); }
+  if (a === 'export') { const code = btoa(unescape(encodeURIComponent(serialize()))); $('ioBox').innerHTML = `<textarea id="ioT" style="width:100%;height:80px;font-size:11px" readonly>${code}</textarea>`; try { navigator.clipboard.writeText(code).then(() => toast(T.copied), () => { }); } catch (e) { } return; }
+  if (a === 'import') { $('ioBox').innerHTML = `<div class="small">${T.impQ}</div><textarea id="ioT" style="width:100%;height:80px;font-size:11px"></textarea><div class="row"><button class="pri" data-m="doImport">${T.imp}</button></div>`; return; }
+  if (a === 'doImport') { try { S = deserialize(decodeURIComponent(escape(atob($('ioT').value.trim())))); save(); location.reload(); } catch (e) { toast(T.impBad); sfx('err'); } return; }
+  if (a === 'reset') return confirmBox(T.resetQ, () => { resetState(true); save(); location.reload(); });
+}
+
+// ---------- acțiuni ----------
+const ACT_COMMON = {
+  mode: i => { buyN = i === 'max' ? 'max' : +i; return true; },
+  tr: i => { const ok = !!claimTrack(+i); if (ok) sfx('ev'); return ok; },
+  bo: () => { const ok = claimBonus(); if (ok) sfx('ev'); return ok; },
+  lg: () => { const ok = !!claimLogin(); if (ok) sfx('up'); return ok; },
+  dl: i => { const ok = claimDaily(+i); if (ok) sfx('up'); return ok; },
+  sk: i => { if (has(S.skins, i)) S.skin = i; return true; },
+  set: () => { showSettings(); return null; },
+  story: i => { showStory(+i); return null; }
+};
+function act(a, i, el) {
+  const f = ACT[a] || ACT_COMMON[a]; if (!f) return; const ok = f(i, el);
+  if (ok === null) return; if (!ok) sfx('err');
+  renderPanel(); hudUpdate(); renderBanner(); renderTabs();
+}
+LISTEN.push((k, d) => {
+  const T = L();
+  if (k === 'ach') { toast('🏆 ' + fs(T.achGot, T.achN[d]), true); sfx('ach'); }
+  else if (k === 'skin') toast('🎨 ' + fs(T.skinGot, T.skinN[SKINS.findIndex(s => s.id === d)]), true);
+  else if (k === 'dailyDone') { toast('🎯 ' + T.dailyDone); sfx('up'); }
+  else if (k === 'won') queue(showEnding);
+  if (typeof onEmit === 'function') onEmit(k, d);
+});
+
+// ---------- buclă, salvare, pornire ----------
+function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e) { } }
+function refresh() { renderTabs(); renderPanel(); hudUpdate(); renderBanner(); updateTip(); }
+function loop() {
+  const wall = Date.now(); let dt = lastWall ? (wall - lastWall) / 1000 : 0; lastWall = wall;
+  if (playing) {
+    if (dt > 60) { const r = applyOffline(dt); if (r) queue(() => showAway(r)); dt = 0; }
+    let left = Math.min(dt, 5); while (left > 0) { const s = Math.min(0.25, left); tick(s); left -= s; }
+    accUi += dt; accSave += dt;
+    if (accUi >= 0.25) { accUi = 0; refresh(); if (S.story < S.ch && !S.won && !modalOpen && S.tut >= 4) queue(() => showStory(S.ch)); }
+    if (accSave >= 5) { accSave = 0; save(); }
+  }
+  draw(Math.min(dt, 0.1)); musicTick();
+  requestAnimationFrame(loop);
+}
+function applyLang() {
+  const T = L(); document.documentElement.lang = S.lang; $('mSub').textContent = T.sub; $('bPlay').textContent = hasSave ? T.cont : T.play;
+  $('bNew').textContent = T.newGame; $('bNew').style.display = hasSave ? '' : 'none'; $('bMSet').textContent = '⚙️ ' + T.settings; $('bLang').textContent = '🌐 ' + S.lang.toUpperCase();
+  $('ver').textContent = fs(T.ver, VERSION); LIST.tab = null; tabsH = ''; bannerH = ''; for (const id of ['res', 'abils', 'tools']) $(id)._h = null;
+  if (playing) refresh();
+}
+let hasSave = false, pendingAway = null;
+function boot() {
+  S = newState();
+  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) { S = deserialize(raw); hasSave = true; } } catch (e) { hasSave = false; S = newState(); }
+  if (!S.lang) { const n = (navigator.language || 'en').slice(0, 2).toLowerCase(); S.lang = LANGS.includes(n) ? n : 'en'; }
+  if (hasSave) pendingAway = applyOffline((now() - S.last) / 1000);
+  sceneInit(); applyLang(); $('menu').classList.add('on');
+  $('bPlay').onclick = start; $('bNew').onclick = () => confirmBox(L().resetQ, () => { resetState(true); hasSave = false; start(); });
+  $('bMSet').onclick = () => { auInit(); showSettings(); }; $('bLang').onclick = () => { S.lang = LANGS[(LANGS.indexOf(S.lang) + 1) % LANGS.length]; applyLang(); };
+  $('bSet').onclick = showSettings;
+  $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { setTab(b.dataset.tab); sfx('tap'); } };
+  const clickAct = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act(b.dataset.a, b.dataset.i, b); };
+  for (const id of ['list', 'tools', 'banner', 'abils']) $(id).onclick = clickAct;
+  $('mbox').onclick = e => { const b = e.target.closest('[data-m]'); if (b) modalAct(b.dataset.m); };
+  $('sc').addEventListener('pointerdown', e => { auInit(); if (!playing) return; const r = SC.cv.getBoundingClientRect(); sceneTap(e.clientX - r.left, e.clientY - r.top); refresh(); });
+  addEventListener('keydown', e => { if (e.code === 'Space' && playing && !modalOpen) { e.preventDefault(); sceneTap(SC.w / 2, SC.h / 2, true); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  addEventListener('pagehide', save);
+  requestAnimationFrame(loop);
+}
+function start() {
+  auInit(); $('menu').classList.remove('on'); playing = true; lastWall = Date.now(); daySync(); sceneResize();
+  if (S.story < 0) queue(() => showStory(0));
+  if (pendingAway) { const r = pendingAway; pendingAway = null; queue(() => showAway(r)); }
+  if (S.day && S.day.login && S.tut >= 4) queue(showLogin);
+  onStart(); refresh(); save();
+}
+
+// ---- ui.js ----
+// ===== Noodle Street — interfața proprie jocului (peste kit/ui.js) =====
+const ICO = { c: '🪙', pearl: '⭐', tide: '🏮' };
+const PORT = ['👵', '👨‍✈️', '🧐', '👩‍💻', '👵'];
+tab = 'main';
+const TABS = [
+  { id: 'main', ico: '🏮' }, { id: 'ups', ico: '⬆️' }, { id: 'sub', ico: '👨‍🍳', show: () => S.tut >= 2 }, { id: 'dex', ico: '📖', show: () => S.tut >= 3 },
+  { id: 'camp', ico: '📜' }, { id: 'tide', ico: '🏢', show: () => tideOpen() }, { id: 'event', ico: '📅' }, { id: 'more', ico: '⋯' }
+];
+function costH(c) {
+  const p = (k, v, okv) => `<span class="cost ${okv ? '' : 'no'}">${ICO[k]} ${fmt(v)}</span> `; let h = '';
+  if (c.c) h += p('c', c.c, S.c >= c.c * (1 - 1e-9)); if (c.pearl) h += p('pearl', c.pearl, S.pearl >= c.pearl * (1 - 1e-9)); if (c.tide) h += p('tide', c.tide, S.tide >= c.tide);
+  return h;
+}
+function rewText(r) { const T = L(); const [k, n] = r; if (k === 'pearl') return ICO.pearl + ' ' + T.pearl; if (k === 'tide') return ICO.tide + ' ' + n; if (k === 'scan') return '📖 +' + n * 5; return ICO.c + ' ' + T.c; }
+function skinSwatch(s) { return `<span class="sw" style="background:linear-gradient(90deg,${s.b} 70%,${s.a} 70%)"></span>`; }
+function statVal(k) { return k === 'play' ? fmtT(S.st.play) : k === 'life' ? fmt(S.life) : k === 'best' ? fmt(S.st.best) + L().perSec : fmt(S.st[k] || 0); }
+const num = v => String(v).replace('.', S.lang === 'en' ? '.' : ',');
+function effText(e, m) {
+  const E = L().eff; if (e[0] === 'z' && e.length === 2) return fs(E.z, L().zn[+e[1]], m);
+  if (e === 'tapPct' || e === 'scan') return fs(E[e], Math.round(m * 100));
+  return fs(E[e], num(m));
+}
+function awayLines(r) { return [ICO.c + ' ' + fmt(r.g), r.p >= 1 && ICO.pearl + ' ' + fmt(r.p), r.dv >= 1 && '🍜 ' + fs(L().diveAway, fmt(r.dv))].filter(Boolean); }
+Object.assign(LV, {
+  obj: j => { const o = CH[S.ch].o[j]; return fmt(Math.min(objVal(o), o[1])) + ' / ' + fmt(o[1]); },
+  objB: j => { const o = CH[S.ch].o[j]; return objVal(o) / o[1] * 100; },
+  gateB: () => { const c = gateCost(); return Math.min(S.c / c.c, c.pearl ? S.pearl / c.pearl : 1) * 100; },
+  tideNext: () => fmt(1e10 * Math.pow(tidesFor(S.total) + 1, 5)),
+  pearls: () => ICO.pearl + ' ' + fmt(S.pearl)
+});
+function badge(id) {
+  if (id === 'ups') return upsAvailable();
+  if (id === 'camp') return canGate() ? '!' : 0;
+  if (id === 'sub') return PART.some(p => { const c = partCost(p.id); return c != null && S.pearl >= c; }) ? '!' : 0;
+  if (id === 'tide') return PERK.some((r, i) => !has(S.perk, r.id) && S.tide >= r.c && (i === 0 || has(S.perk, PERK[i - 1].id))) ? '!' : 0;
+  return 0;
+}
+function tabHl() { return false; }
+function onTab() { }
+function toolsHtml() {
+  if (tab === 'main') return `${L().buyX}: ` + [1, 10, 'max'].map(n => btn('mode', n, n === 'max' ? 'Max' : '×' + n, buyN === n ? 'on' : '')).join('');
+  return '';
+}
+const RENDER = {
+  main(it, T) {
+    for (let i = 0; i < HAB.length; i++) {
+      const z = Math.floor(i / 3);
+      if (z > S.ch + 1) break;
+      if (z === S.ch + 1) { it.push({ k: 'b' + i, h: `<div class="it lock"><div class="ic">🔒</div><div class="tx"><div class="nm">${T.hab[i]}</div><div class="ds">${fs(T.locked, T.zn[z])}</div></div></div>` }); continue; }
+      const n = buyN === 'max' ? Math.max(1, maxBuy(i, S.own[i], S.c)) : buyN; const c = costN(i, S.own[i], n); const can = S.c >= c * (1 - 1e-9);
+      const nx = HAB_MS.find(x => x > S.own[i]);
+      it.push({ k: 'b' + i, h: `<button class="it ${can ? 'can' : ''}${S.tut === 1 && i === 0 ? ' hl' : ''}" data-a="b" data-i="${i}"><div class="ic">${HAB_ICO[i]}</div><div class="tx"><div class="nm">${T.hab[i]}${n > 1 ? ' <span class="pill">×' + n + '</span>' : ''}</div><div class="ds">+${fmt(HAB[i].r * habM(i) * globalM())}${T.perSec} ${T.each}${nx ? ' · ' + fs(T.msT, nx) : ''}</div></div><div class="rt">${costH({ c })}</div><div class="cnt">${S.own[i]}</div></button>` });
+    }
+  },
+  ups(it, T) {
+    const ups = [];
+    GUP.forEach((g, gi) => { if (gupVisible(g)) { const c = { c: g.c * costMul() }; ups.push({ c, k: 'g' + g.id, h: `<button class="it ${canPay(c) ? 'can' : ''}" data-a="g" data-i="${g.id}"><div class="ic">✨</div><div class="tx"><div class="nm">${T.gup[gi]}</div><div class="ds">${effText(g.e, g.m)}</div></div><div class="rt">${costH(c)}</div></button>` }); } });
+    ups.sort((a, b) => a.c.c - b.c.c); for (const u of ups) it.push(u);
+    if (!ups.length) it.push({ k: 'none', h: `<div class="note">${T.noUps}</div>` });
+  },
+  sub(it, T) {
+    const X = T.subStat;
+    it.push({ k: 'si', h: `<div class="note">${T.partInfo}</div>` });
+    it.push({ k: 'ss' + [seats(), arriveInt(), patience(), cookRate(), cookTap(), S.combo, S.st.combo, partTotal()].map(v => Math.round(v * 100)).join(), h: `<div class="card"><div class="h3" style="margin:0"><span data-lv="pearls|0"></span></div><div class="small">${[fs(X.seats, seats()), fs(X.arrive, num(arriveInt().toFixed(1))), fs(X.pat, Math.round(patience())), fs(X.cook, num(cookRate().toFixed(1))), fs(X.tap, num(cookTap().toFixed(1))), fs(X.combo, S.combo, S.st.combo), fs(X.pr, num(pearlRate().toFixed(2)))].join('<br>')}</div></div>` });
+    PART.forEach(p => { const l = partLv(p.id), c = partCost(p.id), N = T.partN[p.id]; it.push({ k: 'p' + p.id + l, h: `<button class="it ${c != null && S.pearl >= c ? 'can' : ''}" data-a="pt" data-i="${p.id}" ${c == null ? 'disabled' : ''}><div class="ic">${p.ico}</div><div class="tx"><div class="nm">${N[0]} <span class="pill">${fs(T.partLv, l, PART_MAX)}</span></div><div class="ds">${N[1]}</div></div><div class="rt">${c == null ? T.maxed : costH({ pearl: c })}</div></button>` }); });
+  },
+  dex(it, T) {
+    it.push({ k: 'di' + spCount(), h: `<div class="note">${T.dexInfo}</div><div class="h3">📖 ${spCount()}/${SPECIES.length}<span class="small">${fs(T.dexBonus, num(spM().toFixed(2)))}</span></div>` });
+    for (let z = 0; z <= Math.min(4, S.ch + 1); z++) it.push({ k: 'dg' + z + S.sp.slice(z * 4, z * 4 + 4).join() + S.ch, h: `<div class="h3">${T.zn[z]}${zoneDone(z) ? ' ✅' : ''}</div><div class="grid">${SPECIES.slice(z * 4, z * 4 + 4).map((s, j) => { const i = z * 4 + j, n = S.sp[i], l = spLv(i); return `<div class="ach ${n ? '' : 'off'} lv${l}"><div class="i">${n || z <= S.ch ? s.ico : '❔'}</div><b>${n || z <= S.ch ? T.spN[i] : '???'}</b>${T.spLvN[l]}${n ? '<br>' + fs(T.scans, n) : z > S.ch ? '<br>' + T.deeper : ''}</div>`; }).join('')}</div>` });
+  },
+  camp(it, T) {
+    if (S.won) it.push({ k: 'end', h: `<div class="story"><div class="pt">🐲</div><div><b>${T.ending[0]}</b><br>${T.ending[1]}<br><br><b>${fs(T.frontier, frontier())}</b></div></div>` });
+    else {
+      const k = S.ch, C = CH[k];
+      it.push({ k: 'hd' + k, h: `<div class="h3"><span>${fs(T.chapter, k + 1)}/5 · ${T.zn[k]}</span>${btn('story', k, '💬')}</div><div class="story"><div class="pt">${PORT[k]}</div><div><b>${T.story[k][0]}</b><br>${T.story[k][1]}</div></div>` });
+      C.o.forEach((o, j) => {
+        const d = objDone(k, j); const txt = o[0] === 'own' ? fs(T.obj.own, fmt(o[1]), T.hab[o[2]]) : fs(T.obj[o[0]], fmt(o[1]));
+        it.push({ k: 'o' + k + j + d, h: `<div class="obj ${d ? 'done' : ''}"><div class="ck">${d ? '✅' : '⬜'}</div><div class="tx"><div>${txt}</div>${d ? '' : `<div class="small" data-lv="obj|${j}"></div><div class="bar"><i data-bar="objB|${j}"></i></div>`}</div></div>` });
+      });
+      const gc = gateCost(), ready = chObjDone(k), title = C.lantern ? fs(T.lanternB, S.lantern + 1) : fs(T.gate, T.zn[k + 1]);
+      it.push({ k: 'gt' + k + S.lantern + ready + canGate(), h: `<div class="h3">${C.lantern ? '🎆' : '🏪'} ${title}</div><div class="card"><div>${costH(gc)}</div>${ready ? `<div class="bar"><i data-bar="gateB|0"></i></div>` : `<div class="small">${T.gateNeed}</div>`}<div class="small" style="margin-top:4px">${C.lantern ? '' : T.chRew}</div><div class="row">${btn('gate', null, T.gateBtn, 'pri', !canGate())}</div></div>` });
+    }
+    if (S.ch > 0) it.push({ k: 'past' + S.ch + S.won, h: `<div class="h3">🗺️</div>` + T.zn.slice(0, S.ch + (S.won ? 1 : 0)).map((n, i) => `<div class="obj done"><div class="ck">✅</div><div class="tx">${fs(T.chapter, i + 1)} · ${n}</div>${btn('story', i, '💬')}</div>`).join('') });
+  },
+  tide(it, T) {
+    it.push({ k: 'hd' + S.tide + S.tideEarned, h: `<div class="h3">🌊 ${fs(T.tideHave, S.tide, 4 * S.tideEarned)}</div><div class="note">${T.tideInfo}</div>` });
+    const n = tidesFor(S.total);
+    it.push({ k: 'btn' + n, h: `<div class="card">${n >= 1 ? '' : `<div class="small">${fs(T.tideNo, fmt(1e10))}</div>`}<div class="small">${T.tideNext}<span data-lv="tideNext|0"></span></div><div class="row">${btn('td', null, fs(T.tideBtn, n), 'pri', n < 1)}</div></div>` });
+    it.push({ k: 'ph', h: `<div class="h3">${T.perks}</div>` });
+    PERK.forEach((r, i) => { const own = has(S.perk, r.id), open = i === 0 || has(S.perk, PERK[i - 1].id); it.push({ k: 'p' + i + own + open, h: `<button class="it ${!own && open && S.tide >= r.c ? 'can' : ''} ${open || own ? '' : 'lock'}" data-a="pk" data-i="${r.id}" ${own || !open ? 'disabled' : ''}><div class="ic">${own ? '✅' : open ? '🌊' : '🔒'}</div><div class="tx"><div class="nm">${T.perkN[i][0]}</div><div class="ds">${T.perkN[i][1]}</div></div><div class="rt">${own ? '' : costH({ tide: r.c })}</div></button>` }); });
+  },
+  event: renderEvent, more: renderMore
+};
+const ACT = {
+  b: i => buyHab(+i, buyN) > 0,
+  g: i => { const ok = buyGup(i); if (ok) sfx('up'); return ok; },
+  pt: i => { const ok = buyPart(i); if (ok) sfx('up'); return ok; },
+  pk: i => { const ok = buyPerk(i); if (ok) sfx('up'); return ok; },
+  gate: () => buildGate(),
+  td: () => { confirmBox(fs(L().tideQ, tidesFor(S.total)), () => { const n = newTide(); if (n) { sfx('big'); toast('🏮 +' + n, true); LIST.tab = null; refresh(); } }); return null; },
+  sm: i => stormChoose(+i),
+  wk: i => { const r = wreckChoose(+i); if (r) { const T = L(); toast('🧐 ' + fs(T.wreckR[r.k], r.n ? fmt(r.n) : ''), true); sfx('bonus'); } return !!r; },
+  ab: i => useAbil(i)
+};
+const BUFF_L = { promo: '📣×3', whale: '👑×3', whaleTap: '👑👆×7', rushOn: '⏰🪑', rushStar: '⭐×2', calm: '😌×1.5', frenzy: '🥢👆×5', rush: '⚡👨‍🍳×5' };
+function hudUpdate() {
+  const T = L(); $('coins').textContent = ICO.c + ' ' + fmt(S.c); $('rate').textContent = '+' + fmt(rate()) + T.perSec + '  ·  👆 ' + fmt(tapPower());
+  const z = S.tut >= 4 ? season() : null;
+  const r = [(S.tut >= 2 || S.pearl > 0) && `${ICO.pearl} ${fmt(S.pearl)}`, S.tut >= 3 && `📖 ${spCount()}/20`, S.tideEarned > 0 && `${ICO.tide} ${S.tide}`, z && S.ev && `${SEASON_ICO[z.s.id]} ${fmt(S.ev.cur)}`].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+  if ($('res')._h !== r) { $('res').innerHTML = r; $('res')._h = r; }
+  const t0 = now(); const b = S.buffs.filter(x => x.end > t0 && BUFF_L[x.src]).map(x => `<span class="${x.m < 1 ? 'neg' : ''}">${BUFF_L[x.src]} ${Math.ceil((x.end - t0) / 1000)}s</span>`).join('');
+  if ($('buffs')._h !== b) { $('buffs').innerHTML = b; $('buffs')._h = b; }
+  const ab = ABIL.filter(abilOpen).map(a => { const j = ABIL.indexOf(a); const cd = (S.cd[a.id] || 0) - t0; const N = T.abil[j]; return `<button data-a="ab" data-i="${a.id}" class="${cd <= 0 ? 'rdy' : ''}" title="${N[0]}: ${N[1]}" aria-label="${N[0]}">${a.ico}<i>${cd <= 0 ? T.abilReady : Math.floor(Math.ceil(cd / 1000) / 60) + ':' + String(Math.ceil(cd / 1000) % 60).padStart(2, '0')}</i></button>`; }).join('');
+  if ($('abils')._h !== ab) { $('abils').innerHTML = ab; $('abils')._h = ab; }
+}
+function bannerHtml() {
+  const T = L();
+  if (S.storm) { const W = T.storm; return `<b>${W[0]}</b> <span class="small">⏳ <span data-lv="cd|${S.storm.end}"></span></span><div class="small">${W[1]}</div><div class="row">${btn('sm', 0, W[2], 'pri')}${btn('sm', 1, W[3])}</div>`; }
+  if (S.wreck) { const W = T.wreck; return `<b>${W[0]}</b> <span class="small">⏳ <span data-lv="cd|${S.wreck.end}"></span></span><div class="small">${W[1]}</div><div class="row">${btn('wk', 0, W[2], 'pri')}${btn('wk', 1, W[3])}</div>`; }
+  return '';
+}
+function tipState() { if (S.tut >= 4 || (S.tut === 3 && !LIVE.whale) || (S.tut === 2 && !S.orders.length)) return null; return { text: L().tut[S.tut], top: S.tut === 2 ? '12%' : S.tut === 3 ? '40%' : '44%' }; }
+function sceneTap(x, y, key) {
+  const T = L(); const hit = key ? null : sceneHit(x, y);
+  if (hit && hit.t === 'whale') { const rw = catchWhale(); sfx('bonus'); float(x, y, rw.k === 'c' ? '+' + fmt(rw.n) : rw.k === 'pearl' ? '+' + fmt(rw.n) + ' ' + ICO.pearl : rw.k === 'boost' ? '×3!' : '👆×7', '#ffd36b'); toast('👑 ' + fs(T.whaleR[rw.k], rw.n ? fmt(rw.n) : ''), true); updateTip(); }
+  else if (hit && hit.t === 'order') { const r = tapOrder(hit.i); if (r && r.g != null) { sfx(r.up ? 'up' : 'buy'); float(x, y - 40, '+' + fmt(r.g) + ' · +' + fmt(r.st) + ' ' + ICO.pearl, r.fast ? '#7fffb0' : '#ffffff'); updateTip(); } else sfx('tap'); }
+  else if (hit && hit.t === 'tok') { const n = catchTok(); const z = season(); sfx('ev'); float(x, y, '+' + n + ' ' + (z ? SEASON_ICO[z.s.id] : ''), '#bfe6ff'); }
+  else if (key && S.orders.length) { const r = tapOrder(0); if (r && r.g != null) sfx('buy'); else sfx('tap'); }
+  else { const g = tap(); sfx('tap'); float(x, y, '+' + fmt(g)); }
+}
+function onStart() { }
+function onEmit(k, d) {
+  const T = L();
+  if (k === 'buy') sfx('buy');
+  else if (k === 'obj') { toast('✅ ' + T.objDone); sfx('up'); }
+  else if (k === 'chapter') { sfx('big'); toast('🏪 ' + fs(T.newCh, T.zn[d]), true); queue(() => showStory(d)); }
+  else if (k === 'lantern') { sfx('big'); toast('🎆 ' + fs(T.lanternDone, d), true); }
+  else if (k === 'discover') { sfx('ach'); toast('📖 ' + fs(T.discover, SPECIES[d].ico + ' ' + T.spN[d]), true); }
+  else if (k === 'lost') { sfx('bad'); toast('😢 ' + T.lost); }
+  else if (k === 'order') sfx('tap');
+  else if (k === 'spUp') toast('📖 ' + fs(T.spUp, T.spN[d.i], T.spLvN[d.l]));
+  else if (k === 'storm') sfx('bad'); else if (k === 'wreck' || k === 'whale') sfx('ev');
+  else if (k === 'tut') updateTip(); else if (k === 'part' || k === 'perk') sfx('up'); else if (k === 'abil') sfx('abil');
+}
+
+boot();
+
+</script>
+</body>
+</html>
