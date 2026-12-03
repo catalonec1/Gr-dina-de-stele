@@ -94,7 +94,9 @@ jobs:
         run: node ember/tests/run.js
       - name: Teste Abyss Reef
         run: node reef/tests/run.js
-      - name: Meniuri derulabile cu degetul (14 jocuri)
+      - name: Teste Noodle Street
+        run: node noodle/tests/run.js
+      - name: Meniuri derulabile cu degetul (15 jocuri)
         run: node tests/menu-touch.js
       - name: Teste Grădina de stele v1.7
         run: node tests/v17.js
@@ -204,6 +206,10 @@ jobs:
         run: |
           mkdir -p dist/web/reef
           cp reef/index.html reef/launch/cover-630x500.png reef/launch/icon-512.png dist/web/reef/
+      - name: Adaugă Noodle Street în /noodle/ (nelistat)
+        run: |
+          mkdir -p dist/web/noodle
+          cp noodle/index.html noodle/launch/cover-630x500.png noodle/launch/icon-512.png dist/web/noodle/
       - name: Pagini SQL Pocket (politică de confidențialitate)
         run: cp -r sql-pocket dist/web/
       - name: Pagini extensii Pocket (suport + confidențialitate)
