@@ -1,0 +1,12 @@
+/* Ember Guild: temă fantasy, jar și piatră */
+:root{--bg:#140b08;--panel:#1f1310;--panel2:#2a1a14;--card:#38231a;--line:rgba(255,190,140,.16);--ink:#fff3e6;--dim:#c9a98f;--acc:#ffb347;--acc2:#ff7a2f}
+#menu{background:radial-gradient(circle at 50% 115%,rgba(255,122,47,.55),rgba(20,11,8,.85) 60%)}
+#menu h1{text-shadow:0 4px 0 #7a2a10,0 8px 0 rgba(0,0,0,.3),0 0 40px rgba(255,140,60,.5)}
+#menu h1 span{text-shadow:0 4px 0 #5a3a12,0 7px 0 rgba(0,0,0,.3)}
+.stg{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:4px 0 8px}
+.stg button{min-height:40px;padding:4px;font-size:14px;border-radius:10px}
+.stg button.on{border-color:var(--acc);background:#5a3218}
+.stg button.boss{color:#ffb37a}
+.note.warn{color:#ffb37a}
+.obj button{min-width:38px;padding:6px 8px}
+#banner{bottom:70px}

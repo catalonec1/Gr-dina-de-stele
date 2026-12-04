@@ -1,0 +1,1417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Abyss Reef</title>
+<meta name="description" content="Idle ocean game with a five-zone campaign. Grow a living reef, upgrade your submarine, dive deeper, discover 40 sea creatures, face storms, explore shipwrecks, greet whales and wake the legendary Leviathan. Progress continues offline.">
+<meta name="theme-color" content="#06243a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306243a'/%3E%3Cellipse cx='32' cy='30' rx='18' ry='10' fill='%23ffcf3f'/%3E%3Crect x='26' y='15' width='10' height='8' fill='%23ffcf3f'/%3E%3Ccircle cx='39' cy='29' r='4' fill='%23bfefff'/%3E%3Cpath d='M6 52q8-8 14 0t14 0t14 0t14 0v12H6z' fill='%23ff7f6b'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0f1c3a;--panel:#14213f;--panel2:#1c2c52;--card:#22355f;--line:rgba(170,200,255,.16);--ink:#f5f2e8;--dim:#a9b8d8;--acc:#ffcf6b;--acc2:#7fe0d0;--ok:#7bd88f;--bad:#ff7a6b;--ore:#e0965a;--bp:#8fc1ff;--seal:#d7a6ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:rgba(170,200,255,.09);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;transition:transform .08s,background .15s}
+button:hover{background:rgba(170,200,255,.17)}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.42;cursor:default;transform:none}
+button.pri{background:linear-gradient(180deg,#ffe19a,#f2a63d);color:#3b1f00;border:none;font-weight:800;box-shadow:0 4px 0 #a5620f}
+button.pri:active{transform:translateY(2px);box-shadow:0 2px 0 #a5620f}
+button.pri:disabled{box-shadow:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#scene{position:relative;flex:0 0 42%;min-height:220px;overflow:hidden}
+#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+#panel{flex:1;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line);min-height:0;box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+@media (min-width:860px) and (min-aspect-ratio:1/1){#app{flex-direction:row}#scene{flex:1 1 auto;min-height:0}#panel{flex:0 0 440px;border-top:none;border-left:1px solid var(--line)}}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(6px + env(safe-area-inset-top)) 10px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.75);z-index:3}
+#hud .l{display:flex;flex-direction:column;gap:1px}
+#coins{font-size:28px;font-weight:900;line-height:1.05;color:#fff6dc}
+#rate{font-size:14px;color:var(--acc)}
+#res{display:flex;gap:10px;font-size:13px;margin-top:2px;flex-wrap:wrap}
+#res span{background:rgba(10,18,40,.55);border-radius:10px;padding:1px 8px}
+#hud button{pointer-events:auto;background:rgba(10,18,40,.6);min-width:42px;min-height:40px;font-size:18px;padding:4px 8px}
+#buffs{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+#buffs span{font-size:12px;background:linear-gradient(90deg,#ffe19a,#ff9f5a);color:#3b1f00;border-radius:10px;padding:2px 8px;font-weight:800}
+#buffs span.neg{background:linear-gradient(90deg,#8a9bb8,#5b6a88);color:#fff}
+#abils{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;z-index:3}
+#abils button{width:54px;height:54px;border-radius:16px;font-size:24px;padding:0;position:relative;background:rgba(10,18,40,.72);overflow:hidden}
+#abils button i{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);font-style:normal;font-size:11px;font-weight:800;line-height:16px}
+#abils button.rdy{box-shadow:0 0 0 2px var(--acc),0 0 16px rgba(255,200,100,.5)}
+#banner{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:4;width:min(94%,420px);display:none}
+#banner.on{display:block;animation:pop .3s ease}
+.card{background:rgba(18,30,60,.95);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.card b{color:var(--acc)}
+.card .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.card .row button{flex:1;min-width:110px}
+#banner .row button{padding:6px 8px;font-size:14px}
+@media (max-width:600px){#banner{font-size:13px}#toasts{top:96px}.toast{font-size:13px;padding:5px 10px}}
+#toasts{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:94%}
+.toast{background:rgba(14,24,50,.94);border:1px solid var(--line);border-radius:14px;padding:7px 14px;font-size:14px;font-weight:700;animation:pop .3s ease;box-shadow:0 6px 20px rgba(0,0,0,.4);text-align:center}
+.toast.gold{border-color:var(--acc);color:var(--acc)}
+#tip{position:absolute;left:50%;transform:translateX(-50%);top:44%;z-index:5;background:#fff6dc;color:#3b1f00;border-radius:16px;padding:9px 14px;font-weight:800;font-size:15px;width:min(90%,360px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none;pointer-events:none;animation:bob 1.6s ease-in-out infinite}
+#tip.on{display:block}
+@keyframes bob{0%,100%{margin-top:0}50%{margin-top:-6px}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+#banner.on{animation:none}
+.hl{animation:hl 1.2s ease-in-out infinite!important}
+@keyframes hl{0%,100%{box-shadow:0 0 0 2px var(--acc)}50%{box-shadow:0 0 0 5px rgba(255,207,107,.35),0 0 22px rgba(255,207,107,.6)}}
+#tabs{display:flex;gap:3px;padding:6px 6px 0;overflow-x:auto;scrollbar-width:none;flex:0 0 auto}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:1 0 auto;padding:7px 9px;font-size:13px;border-radius:12px 12px 0 0;border-bottom:none;background:rgba(170,200,255,.05);white-space:nowrap;position:relative}
+#tabs button.on{background:var(--panel2);color:var(--acc);font-weight:800}
+#tabs button em{position:absolute;top:1px;right:2px;background:var(--bad);color:#fff;font-style:normal;font-size:10px;font-weight:800;border-radius:8px;padding:0 4px;line-height:14px;min-width:14px}
+#tools{display:flex;gap:6px;padding:6px 8px;align-items:center;font-size:13px;color:var(--dim);background:var(--panel2);flex:0 0 auto}
+#tools:empty{display:none}
+#tools button{padding:4px 10px;font-size:13px;border-radius:10px}
+#tools button.on{background:var(--acc);color:#3b1f00;border-color:transparent;font-weight:800}
+#list{flex:1;overflow-y:auto;padding:6px 8px calc(12px + env(safe-area-inset-bottom));background:var(--panel2);-webkit-overflow-scrolling:touch}
+.it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:5px 0;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.it.can{border-color:rgba(255,207,107,.55)}
+.it.lock{opacity:.5}
+.it .ic{font-size:26px;width:36px;text-align:center;flex:0 0 36px}
+.it .tx{flex:1;min-width:0}
+.it .nm{font-weight:800;font-size:15px}
+.it .ds{font-size:12px;color:var(--dim);margin-top:1px}
+.it .rt{text-align:right;font-size:13px;white-space:nowrap}
+.it .cnt{font-size:20px;font-weight:900;color:var(--acc2);min-width:34px;text-align:right}
+.cost{font-weight:800;color:var(--acc);white-space:nowrap}
+.cost.no{color:var(--bad)}
+.note{color:var(--dim);font-size:13px;padding:6px 4px;line-height:1.35}
+.h3{font-size:16px;font-weight:900;margin:10px 2px 4px;color:#fff6dc;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar{height:8px;background:rgba(0,0,0,.3);border-radius:6px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),#4fb3ff);border-radius:6px}
+.obj{display:flex;gap:8px;align-items:center;padding:7px 10px;margin:4px 0;border-radius:12px;background:var(--card)}
+.obj .ck{font-size:18px;width:22px;text-align:center}
+.obj.done{opacity:.65}
+.obj .tx{flex:1}
+.story{display:flex;gap:10px;align-items:flex-start;background:rgba(255,246,220,.07);border-radius:14px;padding:10px;margin:6px 0;font-size:14px;line-height:1.4}
+.story .pt{font-size:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.ach{background:var(--card);border-radius:12px;padding:8px;text-align:center;font-size:12px;border:1px solid var(--line)}
+.ach b{display:block;font-size:13px;margin-bottom:2px}
+.ach.off{opacity:.38}
+.ach .i{font-size:22px}
+.trk{display:flex;align-items:center;gap:8px;padding:7px 10px;margin:4px 0;background:var(--card);border-radius:12px}
+.trk .at{font-weight:900;color:var(--acc2);min-width:42px}
+.trk .tx{flex:1;font-size:14px}
+.trk.got{opacity:.55}
+.sw{display:inline-block;width:46px;height:20px;border-radius:5px;vertical-align:middle;margin-right:6px;border:2px solid rgba(0,0,0,.3)}
+.stat{display:flex;justify-content:space-between;padding:5px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.stat b{color:var(--acc)}
+.screen{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(5,10,26,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:12px}
+.screen.on{display:flex}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;width:min(94vw,440px);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:pop .3s ease}
+.box h2{margin:0 0 10px;text-align:center;font-size:22px;color:#fff6dc}
+.box .row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.set{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);gap:10px;min-height:46px}
+.set button{min-width:92px}
+.set input[type=range]{width:140px;accent-color:var(--acc)}
+#menu{background:linear-gradient(180deg,rgba(10,20,50,.25),rgba(5,10,26,.75));flex-direction:column;text-align:center}
+#menu h1{margin:0;font-size:clamp(44px,12vw,78px);line-height:.95;color:#fff6dc;font-weight:900;text-shadow:0 4px 0 #b4621c,0 8px 0 rgba(0,0,0,.3),0 0 40px rgba(255,200,100,.5)}
+#menu h1 span{display:block;color:var(--acc2);font-size:.62em;text-shadow:0 4px 0 #1c6a72,0 7px 0 rgba(0,0,0,.3)}
+#menu .sub{color:var(--dim);max-width:380px;margin:12px auto 16px;font-size:15px;line-height:1.35}
+#menu .mb{display:flex;flex-direction:column;gap:8px;align-items:center}
+#menu .mb button{width:min(78vw,280px);font-size:19px;padding:12px 0}
+#ver{font-size:12px;color:var(--dim);margin-top:12px;opacity:.75}
+.pill{display:inline-block;background:rgba(170,200,255,.12);border-radius:10px;padding:1px 8px;font-size:12px;margin-left:4px}
+.small{font-size:12px;color:var(--dim)}
+/* meniu derulabil la atingere: centrat, dar accesibil când nu încape */
+.screen{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.screen>:first-child{margin-top:auto!important}.screen>:last-child{margin-bottom:auto!important}
+
+/* Abyss Reef: temă oceanică */
+:root{--bg:#06243a;--panel:#0a2e48;--panel2:#0f3a5a;--card:#134a6e;--line:rgba(140,220,255,.18);--ink:#eefaff;--dim:#9cc4d8;--acc:#ffcf3f;--acc2:#5fd3c6}
+#menu{background:radial-gradient(circle at 50% 120%,rgba(95,211,198,.5),rgba(6,36,58,.85) 60%)}
+#menu h1{text-shadow:0 4px 0 #0e5a6e,0 8px 0 rgba(0,0,0,.3),0 0 40px rgba(127,224,255,.5)}
+#menu h1 span{text-shadow:0 4px 0 #7a3a2a,0 7px 0 rgba(0,0,0,.3);color:#ff9f7f}
+.note.warn{color:#ffb37a}
+.ach.lv2{border-color:#c0d0e0}.ach.lv3{border-color:#ffcf3f;box-shadow:0 0 10px rgba(255,207,63,.35)}
+#banner{bottom:70px}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="scene">
+    <canvas id="sc" aria-label="ocean"></canvas>
+    <div id="hud">
+      <div class="l"><span id="coins">0</span><span id="rate"></span><div id="res"></div><div id="buffs"></div></div>
+      <div><button id="bSet" aria-label="settings">⚙️</button></div>
+    </div>
+    <div id="abils"></div>
+    <div id="banner" class="card"></div>
+    <div id="toasts"></div>
+    <div id="tip"></div>
+  </div>
+  <div id="panel">
+    <div id="tabs"></div>
+    <div id="tools"></div>
+    <div id="list"></div>
+  </div>
+</div>
+<div id="menu" class="screen">
+  <h1 id="mTitle">Abyss<span>Reef</span></h1>
+  <div class="sub" id="mSub"></div>
+  <div class="mb">
+    <button class="pri" id="bPlay"></button>
+    <button id="bNew"></button>
+    <button id="bMSet"></button>
+    <button id="bLang">🌐</button>
+  </div>
+  <div id="ver"></div>
+</div>
+<div id="modal" class="screen"><div class="box" id="mbox"></div></div>
+<script>
+// ---- kit/i18n.js ----
+// ===== kit comun: texte de interfață comune (RO/EN/RU); jocul adaugă TX cu textele proprii =====
+const LANGS = ['en', 'ro', 'ru'];
+const TXC = {
+  en: {
+    play: 'Play', cont: 'Continue', newGame: 'New game', settings: 'Settings', lang: 'Language', sfx: 'Sound effects', music: 'Music', vol: 'Volume',
+    sci: 'Scientific numbers', motion: 'Animations', exp: 'Export save', imp: 'Import save', impQ: 'Paste a save code:', impBad: 'That save code is not valid.', copied: 'Save code copied',
+    reset: 'Delete progress', resetQ: 'Start over? All progress will be lost.', close: 'Close', cancel: 'Cancel', confirm: 'Confirm', ok: 'OK', on: 'On', off: 'Off', ver: 'Version {0}',
+    d: 'd', h: 'h', m: 'm', s: 's', perSec: '/s', claim: 'Claim', each: 'each', buyX: 'Buy',
+    away: 'Welcome back!', awayT: 'You were away for {0}. Your crew kept working:', awayCap: 'Offline earnings: up to {0} at {1}% speed.',
+    login: 'Daily reward', loginT: 'Day {0}', streak: '{0}-day streak', daily: 'Daily challenges', dailyDone: 'Daily challenge complete!',
+    evEnds: 'ends in', evTrack: 'Festival rewards', evBonus: 'Bonus chest', evNone: 'No festival right now. The next one starts on {0}.', week: 'This week: {0}',
+    ach: 'Trophies', achInfo: '{0}/{1} · +{2}% to everything', achGot: 'Trophy: {0}', skins: 'Styles', inUse: 'in use', use: 'Use', skinGot: 'New style: {0}',
+    stats: 'Statistics', chapter: 'Chapter {0}', objDone: 'Goal complete!', abilReady: 'ready'
+  },
+  ro: {
+    play: 'Joacă', cont: 'Continuă', newGame: 'Joc nou', settings: 'Setări', lang: 'Limba', sfx: 'Efecte sonore', music: 'Muzică', vol: 'Volum',
+    sci: 'Numere științifice', motion: 'Animații', exp: 'Exportă salvarea', imp: 'Importă salvarea', impQ: 'Lipește un cod de salvare:', impBad: 'Codul de salvare nu este valid.', copied: 'Codul de salvare a fost copiat',
+    reset: 'Șterge progresul', resetQ: 'O iei de la capăt? Tot progresul se pierde.', close: 'Închide', cancel: 'Renunță', confirm: 'Confirmă', ok: 'Bine', on: 'Pornit', off: 'Oprit', ver: 'Versiunea {0}',
+    d: 'z', h: 'h', m: 'm', s: 's', perSec: '/s', claim: 'Ia', each: 'fiecare', buyX: 'Cumpără',
+    away: 'Bine ai revenit!', awayT: 'Ai lipsit {0}. Echipajul a muncit în continuare:', awayCap: 'Câștig offline: până la {0}, la {1}% din viteză.',
+    login: 'Recompensa zilei', loginT: 'Ziua {0}', streak: '{0} zile la rând', daily: 'Provocările zilei', dailyDone: 'Provocare zilnică îndeplinită!',
+    evEnds: 'se termină în', evTrack: 'Recompensele festivalului', evBonus: 'Cufăr bonus', evNone: 'Acum nu e niciun festival. Următorul începe pe {0}.', week: 'Săptămâna aceasta: {0}',
+    ach: 'Trofee', achInfo: '{0}/{1} · +{2}% la tot', achGot: 'Trofeu: {0}', skins: 'Stiluri', inUse: 'folosit', use: 'Folosește', skinGot: 'Stil nou: {0}',
+    stats: 'Statistici', chapter: 'Capitolul {0}', objDone: 'Obiectiv îndeplinit!', abilReady: 'gata'
+  },
+  ru: {
+    play: 'Играть', cont: 'Продолжить', newGame: 'Новая игра', settings: 'Настройки', lang: 'Язык', sfx: 'Звуки', music: 'Музыка', vol: 'Громкость',
+    sci: 'Научная запись', motion: 'Анимации', exp: 'Экспорт сохранения', imp: 'Импорт сохранения', impQ: 'Вставьте код сохранения:', impBad: 'Код сохранения неверный.', copied: 'Код сохранения скопирован',
+    reset: 'Удалить прогресс', resetQ: 'Начать заново? Весь прогресс будет потерян.', close: 'Закрыть', cancel: 'Отмена', confirm: 'Подтвердить', ok: 'ОК', on: 'Вкл', off: 'Выкл', ver: 'Версия {0}',
+    d: 'д', h: 'ч', m: 'м', s: 'с', perSec: '/с', claim: 'Забрать', each: 'каждый', buyX: 'Купить',
+    away: 'С возвращением!', awayT: 'Вас не было {0}. Команда продолжала работать:', awayCap: 'Офлайн-доход: до {0}, на {1}% скорости.',
+    login: 'Награда дня', loginT: 'День {0}', streak: '{0} дн. подряд', daily: 'Задания дня', dailyDone: 'Задание дня выполнено!',
+    evEnds: 'закончится через', evTrack: 'Награды праздника', evBonus: 'Бонусный сундук', evNone: 'Сейчас праздника нет. Следующий начнётся {0}.', week: 'На этой неделе: {0}',
+    ach: 'Трофеи', achInfo: '{0}/{1} · +{2}% ко всему', achGot: 'Трофей: {0}', skins: 'Стили', inUse: 'выбран', use: 'Выбрать', skinGot: 'Новый стиль: {0}',
+    stats: 'Статистика', chapter: 'Глава {0}', objDone: 'Цель выполнена!', abilReady: 'готово'
+  }
+};
+
+// ---- data.js ----
+// ===== Abyss Reef — date de joc (fără DOM) =====
+const VERSION = '1.0';
+const GAME_ID = 'abyssreef';
+const SAVE_KEY = 'abyss-reef-v1';
+
+// 15 habitate de recif (3 pe zonă). c = cost în scoici 🐚, r = scoici/s
+const HAB = [
+  { c: 15, r: 0.15 }, { c: 120, r: 1 }, { c: 1.1e3, r: 8 },
+  { c: 1.3e4, r: 50 }, { c: 1.5e5, r: 260 }, { c: 1.8e6, r: 1700 },
+  { c: 2.4e7, r: 1.05e4 }, { c: 3.2e8, r: 5e4 }, { c: 4.5e9, r: 4.2e5 },
+  { c: 1e11, r: 2.8e6 }, { c: 2.4e12, r: 1.9e7 }, { c: 6e13, r: 1e8 },
+  { c: 1.5e15, r: 9e8 }, { c: 4e16, r: 6.4e9 }, { c: 1.2e18, r: 4.6e10 }
+];
+const HAB_ICO = ['🌿', '🪸', '🐚', '🦀', '🌾', '🫧', '🪼', '🐠', '🏮', '🦑', '🌋', '💎', '🕳️', '🔮', '🌌'];
+const COST_GROW = 1.15;
+const HAB_MS = [25, 50, 100, 150, 200, 300]; // la fiecare prag habitatul produce ×2
+
+// Îmbunătățiri ale stației (scoici). e: all, tap, tapPct, whale, pearl, scan, zK
+const GUP = [
+  { id: 'net', c: 400, e: 'tap', m: 2, req: s => s.st.taps >= 25 },
+  { id: 'pump', c: 6e3, e: 'all', m: 1.5, req: s => s.st.bought >= 20 },
+  { id: 'gloves', c: 6e4, e: 'tapPct', m: 0.01, req: s => s.st.taps >= 200 },
+  { id: 'hydro', c: 2.5e5, e: 'whale', m: 2, req: s => s.st.whale >= 3 },
+  { id: 'sieve', c: 3e5, e: 'pearl', m: 1.5, req: s => s.st.dives >= 10 },
+  { id: 'z0', c: 2e7, e: 'z0', m: 3, req: s => s.own[0] >= 50 && s.own[1] >= 50 && s.own[2] >= 50 },
+  { id: 'lens', c: 8e7, e: 'scan', m: 0.1, req: s => s.ch >= 1 },
+  { id: 'current', c: 2e9, e: 'all', m: 2, req: s => s.ch >= 2 },
+  { id: 'z1', c: 1e10, e: 'z1', m: 3, req: s => s.own[3] >= 50 && s.own[4] >= 50 && s.own[5] >= 50 },
+  { id: 'pearl2', c: 4e10, e: 'pearl', m: 1.5, req: s => s.st.pearlT >= 5e3 },
+  { id: 'gloves2', c: 5e10, e: 'tapPct', m: 0.02, req: s => s.st.taps >= 2000 },
+  { id: 'vents', c: 2e12, e: 'all', m: 2, req: s => s.ch >= 3 },
+  { id: 'z2', c: 1e13, e: 'z2', m: 3, req: s => s.own[6] >= 50 && s.own[7] >= 50 && s.own[8] >= 50 },
+  { id: 'abyss', c: 1e18, e: 'all', m: 2.5, req: s => s.ch >= 4 },
+  { id: 'z3', c: 1e19, e: 'z3', m: 3, req: s => s.own[9] >= 50 && s.own[10] >= 50 && s.own[11] >= 50 },
+  { id: 'z4', c: 5e21, e: 'z4', m: 3, req: s => s.own[12] >= 50 && s.own[13] >= 50 && s.own[14] >= 50 }
+];
+
+// Submarinul: 5 piese îmbunătățite cu perle ⚪. Nivel 0..12
+const PART = [
+  { id: 'hull', ico: '🛡️', c: 12 },   // adâncimea maximă: 50 m × 1.32^nivel
+  { id: 'motor', ico: '⚙️', c: 8 },  // viteză de coborâre: 3 m/s × 1.25^nivel
+  { id: 'tank', ico: '🫁', c: 8 },   // oxigen: 40 s × (1 + 0.2 × nivel)
+  { id: 'sonar', ico: '📡', c: 15 },  // scanare automată: 8% pe nivel
+  { id: 'lamp', ico: '🔦', c: 15 }    // creaturi mai dese: −7% interval pe nivel
+];
+const PART_MAX = 12, PART_GROW = 2;
+const SURFACE_T = 8; // secunde la suprafață între scufundări
+
+// Zonele (capitole). d = adâncimea maximă a zonei (m)
+const ZONE_D = [60, 140, 260, 400, 600];
+// 40 de specii, 8 pe zonă: d = adâncime (m), w = frecvență
+const SPECIES = [
+  { d: 4, w: 10, ico: '🐟' }, { d: 10, w: 8, ico: '🦐' }, { d: 18, w: 8, ico: '🐡' }, { d: 25, w: 6, ico: '🦀' }, { d: 32, w: 6, ico: '🐢' }, { d: 40, w: 4, ico: '🐬' }, { d: 50, w: 3, ico: '🦭' }, { d: 57, w: 1.2, ico: '🐋' },
+  { d: 64, w: 10, ico: '🐠' }, { d: 74, w: 8, ico: '🦞' }, { d: 85, w: 7, ico: '🪼' }, { d: 96, w: 6, ico: '🐙' }, { d: 106, w: 5, ico: '🦦' }, { d: 116, w: 4, ico: '🐊' }, { d: 126, w: 3, ico: '🦈' }, { d: 136, w: 1.2, ico: '🐳' },
+  { d: 145, w: 10, ico: '🦑' }, { d: 160, w: 8, ico: '🐚' }, { d: 175, w: 7, ico: '🪸' }, { d: 190, w: 6, ico: '🐌' }, { d: 205, w: 5, ico: '🦂' }, { d: 220, w: 4, ico: '🐉' }, { d: 238, w: 3, ico: '🧜' }, { d: 254, w: 1.2, ico: '🦕' },
+  { d: 266, w: 10, ico: '🦠' }, { d: 285, w: 8, ico: '🪱' }, { d: 305, w: 7, ico: '🕷️' }, { d: 325, w: 6, ico: '👁️' }, { d: 345, w: 5, ico: '🦴' }, { d: 365, w: 4, ico: '🏮' }, { d: 380, w: 3, ico: '👻' }, { d: 395, w: 1.2, ico: '🌑' },
+  { d: 410, w: 10, ico: '✨' }, { d: 440, w: 8, ico: '💠' }, { d: 470, w: 7, ico: '🌀' }, { d: 500, w: 6, ico: '🔱' }, { d: 525, w: 5, ico: '🪐' }, { d: 550, w: 4, ico: '☄️' }, { d: 575, w: 3, ico: '🌋' }, { d: 595, w: 1.2, ico: '🐲' }
+];
+const SCAN_LV = [1, 5, 15]; // descoperită / argint / aur
+const SP_BONUS = 0.05;      // +5% scoici pe nivel de specie
+
+// Maree (prestigiu: expediție nouă) → semne ale mareei 🌊
+const PERK = [
+  { id: 'swell', c: 1, e: 'all', m: 1.25 },
+  { id: 'hands', c: 2, e: 'tap', m: 3 },
+  { id: 'cache', c: 3, e: 'start' },
+  { id: 'oyster', c: 5, e: 'pearl', m: 2 },
+  { id: 'song', c: 8, e: 'whale', m: 2 },
+  { id: 'cove', c: 12, e: 'offCap' },
+  { id: 'eyes', c: 18, e: 'scan' },
+  { id: 'thrift', c: 26, e: 'cost' },
+  { id: 'clock', c: 36, e: 'cd' },
+  { id: 'breath', c: 50, e: 'o2' },
+  { id: 'legacy', c: 70, e: 'all', m: 1.5 },
+  { id: 'trident', c: 100, e: 'all', m: 2 }
+];
+
+// Abilități active
+const ABIL = [
+  { id: 'ping', unlock: 1, dur: 30, cd: 300, ico: '📡' },   // sonar total: scanează automat tot 30 s
+  { id: 'tide', unlock: 2, dur: 30, cd: 300, ico: '🌊' },   // maree înaltă: scoici ×3
+  { id: 'frenzy', unlock: 3, dur: 20, cd: 240, ico: '🐟' }  // banc de pești: 6 atingeri/s, atingeri ×5
+];
+
+// Campania: 5 zone. Obiective: [tip, țintă, extra]
+const CH = [
+  { o: [['own', 10, 0], ['species', 4], ['dives', 3], ['whale', 1], ['rate', 25]], gate: { c: 2.5e4, pearl: 40 } },
+  { o: [['own', 10, 3], ['species', 12], ['part', 10], ['silver', 3], ['rate', 1e5]], gate: { c: 3e9, pearl: 900 } },
+  { o: [['storm', 2], ['wreck', 2], ['own', 25, 6], ['species', 20], ['rate', 3e7]], gate: { c: 1e13, pearl: 8e3 } },
+  { o: [['own', 25, 9], ['tides', 1], ['species', 28], ['gold', 5], ['rate', 1e11]], gate: { c: 2e17, pearl: 4e4 } },
+  { o: [['own', 25, 12], ['species', 36], ['tides', 2], ['ach', 20], ['rate', 1e16]], lantern: [1e20, 5e20, 2e21], lanternP: [1e5, 2e5, 4e5] }
+];
+
+const SEASON_ICO = { frost: '❄️', bloom: '🌸', sun: '☀️', harvest: '🎃' };
+const TRACK = [
+  { at: 10, r: ['pearl', 20] }, { at: 25, r: ['skin', 0] }, { at: 50, r: ['c', 1800] }, { at: 80, r: ['pearl', 60] },
+  { at: 120, r: ['scan', 1] }, { at: 170, r: ['skin', 1] }, { at: 230, r: ['tide', 3] }, { at: 300, r: ['pearl', 200] },
+  { at: 400, r: ['scan', 2] }, { at: 500, r: ['skin', 2] }
+];
+const BONUS_REW = ['pearl', 25];
+const WEEKLY = [
+  { id: 'pearlWeek', e: 'pearl', m: 2 },
+  { id: 'whaleWeek', e: 'whaleFreq', m: 2 },
+  { id: 'scanWeek', e: 'scan', m: 2 },
+  { id: 'tapWeek', e: 'tap', m: 3 }
+];
+
+// Culori pentru submarin
+const SKINS = [
+  { id: 'classic', b: '#ffcf3f', a: '#2a6f97' },
+  { id: 'shallows', b: '#5fd3c6', a: '#fff3a8', ch: 0 },
+  { id: 'kelp', b: '#4f9a4a', a: '#d8f0a0', ch: 1 },
+  { id: 'coral', b: '#ff7f6b', a: '#ffe0d6', ch: 2 },
+  { id: 'trench', b: '#3a3f8a', a: '#7fe0ff', ch: 3 },
+  { id: 'leviathan', b: '#1b1035', a: '#6bffd5', ch: 4 },
+  { id: 'frost0', b: '#e9f6ff', a: '#6aa8d8' }, { id: 'frost1', b: '#2e7d4f', a: '#ff4d4d' }, { id: 'frost2', b: '#bfe6ff', a: '#ffffff', glow: 1 },
+  { id: 'bloom0', b: '#ffb7d0', a: '#7a3d5c' }, { id: 'bloom1', b: '#b7e3a0', a: '#ffd1e8' }, { id: 'bloom2', b: '#f5f0ff', a: '#ffb7d0', glow: 1 },
+  { id: 'sun0', b: '#ffd23f', a: '#ee4266' }, { id: 'sun1', b: '#3bceac', a: '#ffd23f' }, { id: 'sun2', b: '#ff9f1c', a: '#ffffff', glow: 1 },
+  { id: 'harvest0', b: '#d9822b', a: '#5c3317' }, { id: 'harvest1', b: '#8c2f39', a: '#f4a259' }, { id: 'harvest2', b: '#f2c14e', a: '#fff1c1', glow: 1 }
+];
+
+const ACH = [
+  ['life', 1e3], ['life', 1e6], ['life', 1e9], ['life', 1e12], ['life', 1e15], ['life', 1e18],
+  ['taps', 100], ['taps', 1000], ['taps', 10000],
+  ['whale', 1], ['whale', 10], ['whale', 50],
+  ['hab', 50], ['hab', 250], ['hab', 750],
+  ['ch', 1], ['ch', 3], ['ch', 5],
+  ['species', 8], ['species', 20], ['species', 40], ['silver', 10], ['gold', 10],
+  ['dives', 10], ['dives', 100], ['dives', 500], ['depth', 300], ['depth', 600],
+  ['part', 25], ['tides', 1], ['tides', 5], ['storm', 10], ['wreck', 10],
+  ['streak', 7], ['track', 10], ['away', 1]
+];
+const ACH_BONUS = 0.03;
+
+const DAILY = [['taps', 300], ['whale', 3], ['scan', 25], ['buy', 40], ['abil', 2], ['earn', 15], ['dives', 15], ['pearl', 1]];
+const DAILY_REW = ['pearl', 15];
+const LOGIN = [['pearl', 10], ['c', 600], ['pearl', 20], ['c', 900], ['pearl', 40], ['c', 1800], ['tide', 1]];
+
+const MUSIC = { chords: [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]], scale: [0, 2, 4, 7, 9, 12, 14], step: 0.34, pad: 'sine', lead: 'triangle' };
+
+// ---- i18n.js ----
+// ===== Abyss Reef — texte RO/EN/RU =====
+const TX = {
+  en: {
+    sub: 'Run an ocean research station. Grow a living reef, dive deeper in your submarine, discover 40 sea creatures and find the legendary Leviathan.',
+    tabs: { main: 'Reef', ups: 'Upgrades', sub: 'Submarine', dex: 'Species', camp: 'Campaign', tide: 'Tides', event: 'Events', more: 'More' },
+    c: 'Shells', pearl: 'Pearls', tide: 'Tide marks',
+    hab: ['Seagrass Bed', 'Coral Nursery', 'Shell Garden', 'Crab Burrows', 'Kelp Forest', 'Bubble Vents', 'Jelly Lagoon', 'Fish School', 'Lantern Grotto', 'Squid Caves', 'Thermal Vents', 'Crystal Reef', 'Abyss Pit', 'Mirror Pool', 'Star Trench'],
+    gup: ['Fine Nets', 'Water Pumps', 'Diving Gloves', 'Hydrophone', 'Pearl Sieve', 'Shallows Network', 'Sonar Lens', 'Ocean Current', 'Kelp Network', 'Oyster Farm', 'Pro Gloves', 'Vent Power', 'Coral Network', 'Abyss Engine', 'Trench Network', 'Star Network'],
+    eff: { all: 'All shells ×{0}', tap: 'Taps ×{0}', tapPct: 'Each tap also gives {0}% of shells per second', whale: 'Whale gifts ×{0}', pearl: 'Pearls ×{0}', scan: 'Auto-scan +{0}%', z: '{0} habitats ×{1}' },
+    msT: 'next ×2 at {0}', noUps: 'No upgrades yet. Keep growing the reef and diving.',
+    locked: 'Opens in {0}', zn: ['Sunlit Shallows', 'Kelp Forest', 'Coral Twilight', 'Midnight Trench', 'Hadal Abyss'],
+    chN: ['Sunlit Shallows', 'Kelp Forest', 'Coral Twilight', 'Midnight Trench', 'Hadal Abyss'],
+    story: [
+      ['Welcome aboard the Seastar station!', 'I am Captain Maren. The reef below us is empty and sleepy. Tap the water to gather shells, grow seagrass, and send our little submarine down to scan the creatures of the Sunlit Shallows.'],
+      ['The Kelp Forest.', 'Diver Kofi here. Under the kelp the light turns green and the animals get shy. Improve the submarine with pearls: a stronger hull goes deeper, a bigger tank stays down longer, and the sonar scans creatures for you.'],
+      ['Coral Twilight.', 'Dr. Ines, marine biologist. Down here the colors glow on their own. Storms roll over the surface and shipwrecks hide old treasure. Choose wisely: some wrecks have eels inside.'],
+      ['The Midnight Trench.', 'Kofi again. No sunlight reaches this place. Our station can start a new expedition with the next tide: the reef starts over, but the tide marks we carry make every new reef richer. Our species log and submarine stay with us.'],
+      ['The Hadal Abyss.', 'Maren speaking. Old sailors told of a Leviathan that sleeps at the very bottom. Build the Abyssal Lantern in three stages, and its light will wake it.']
+    ],
+    ending: ['🐲 The Leviathan rises!', 'The ancient giant circles your submarine, glowing like a galaxy, and swims away into the deep. The whole ocean is now in your species log. Keep growing: every Frontier rank gives ×1.25 to everything.'],
+    frontier: 'Frontier rank: {0}',
+    obj: { own: 'Own {0} × {1}', species: 'Discover {0} species', dives: 'Finish {0} dives', whale: 'Greet {0} whale', rate: 'Reach {0} shells/s', part: 'Reach {0} submarine levels in total', silver: 'Get {0} species to silver', gold: 'Get {0} species to gold', storm: 'Face {0} storms', wreck: 'Explore {0} shipwrecks', tides: 'Start {0} new tides', ach: 'Earn {0} trophies' },
+    gate: 'Depth station: {0}', lanternB: 'Abyssal Lantern: stage {0}/3', gateNeed: 'Finish all goals to start building.', gateBtn: 'Build', chRew: 'Reward: a deeper zone, 3 new habitats, 8 new species, ×1.25 to everything, a new submarine color',
+    newCh: 'New zone: {0}', lanternDone: 'Lantern stage {0} complete!',
+    tut: ['1/4 Tap the water 10 times to gather shells', '2/4 Grow a Seagrass Bed in the list below', '3/4 The submarine is diving! Tap a creature to scan it', '4/4 Tap the whale to say hello!'],
+    partN: { hull: ['Hull', 'Max depth ×1.32'], motor: ['Motor', 'Dives down 25% faster'], tank: ['Air Tank', 'Oxygen +20%'], sonar: ['Sonar', 'Scans 8% of creatures for you, collects more lost pearls'], lamp: ['Floodlight', 'Creatures show up 7% more often'] },
+    partInfo: 'The submarine dives on its own. Tap creatures to scan them and tap bubbles for pearls. Pearls upgrade the submarine.',
+    partLv: 'level {0}/{1}', maxed: 'max',
+    diveT: 'Diving', surfT: 'At the surface', nextDive: 'next dive in', shelter: 'Sheltering from the storm',
+    subStat: { maxD: 'Max depth: {0} m', zone: 'Zone limit: {0} m', spd: 'Speed: {0} m/s', o2: 'Oxygen: {0} s', scan: 'Auto-scan: {0}%', spawn: 'Creature every {0} s', pr: 'About {0} pearls/s while you are away' },
+    spN: ['Silver Sardine', 'Glass Shrimp', 'Puffer Pip', 'Hermit Crab', 'Sea Turtle', 'Bottlenose Dolphin', 'Harbor Seal', 'Humpback Whale',
+      'Clownfish', 'Spiny Lobster', 'Moon Jelly', 'Reef Octopus', 'Sea Otter', 'Kelp Croc', 'Reef Shark', 'Blue Whale',
+      'Glow Squid', 'Spiral Nautilus', 'Fire Coral Fan', 'Velvet Sea Slug', 'Bone Scorpionfish', 'Sea Dragon', 'Coral Siren', 'Plesio Shadow',
+      'Glimmer Plankton', 'Bobbit Worm', 'Sea Spider', 'Barreleye', 'Whalefall Crab', 'Anglerfish', 'Ghost Shark', 'Black Swallower',
+      'Star Dust Swarm', 'Crystal Medusa', 'Vortex Eel', 'Trident Fish', 'Ring Ray', 'Comet Shrimp', 'Lava Snail', 'Leviathan'],
+    dexInfo: 'Every species level gives +5% shells. Scan 1× to discover, 5× for silver and 15× for gold. A complete zone gives ×1.25 to everything.',
+    spLvN: ['Unknown', 'Discovered', 'Silver', 'Gold'], scans: '{0} scans', dexBonus: 'Species bonus: ×{0}', deeper: 'Lives deeper than your submarine can go',
+    discover: 'New species: {0}!', spUp: '{0} reached {1}!',
+    tideHave: 'Tide marks: {0} · bonus +{1}%', tideInfo: 'Start a new expedition with the next tide: habitats, upgrades and shells reset. Zones, the submarine, pearls, species and trophies stay. Every tide mark gives +4% to everything forever, and you can spend them on perks.',
+    tideNo: 'You need at least {0} shells earned since the last tide.', tideNext: 'Next tide mark at: ', tideBtn: 'New tide (+{0} 🌊)', tideQ: 'Start a new tide for {0} tide marks? Habitats and upgrades will reset.', perks: 'Tide perks',
+    perkN: [['Swell', 'All shells ×1.25'], ['Strong Strokes', 'Taps ×3'], ['Treasure Chest', 'Start each tide with 100K shells'], ['Oyster Bed', 'Pearls ×2'], ['Whale Song', 'Whale gifts ×2'], ['Quiet Cove', '+4 h offline time'], ['Sharp Eyes', 'Auto-scan +15%'], ['Thrift', 'Habitats cost 10% less'], ['Tide Clock', 'Ability cooldowns −25%'], ['Deep Breath', 'Oxygen ×1.5'], ['Legacy', 'All shells ×1.5'], ['Trident', 'All shells ×2']],
+    storm: ['🌩️ A storm is coming!', 'Bring the submarine home and wait it out, or keep diving: shells drop to half for 45 s, but the waves stir up double pearls.', 'Shelter (45 s)', 'Keep diving'],
+    wreck: ['⚓ A shipwreck below!', 'Grab the captain\'s chest, or search the hull for pearls (an eel might be hiding there).', 'Take the chest', 'Search the hull'],
+    wreckR: { c: '+{0} shells', pearl: '+{0} pearls', eel: 'An eel! Next dive has half the oxygen' },
+    whaleR: { c: '+{0} shells', boost: 'Shells ×3 for 20 s!', pearl: '+{0} pearls', taps: 'Taps ×7 for 25 s!' },
+    abil: [['Sonar Ping', 'Every creature is scanned for you for 30 s'], ['High Tide', 'Shells ×3 for 30 s'], ['Fish Frenzy', 'Taps ×5 and 6 automatic taps per second for 20 s']],
+    sea: { frost: ['Winter Solstice', 'Snowflakes', 'Snowflakes fall on the waves until January 15. Tap them, scan new species and finish daily challenges for festival rewards.'], bloom: ['Spring Spawning', 'Blossoms', 'Petals float on the sea until April 30. Collect them for spring rewards.'], sun: ['Summer Regatta', 'Sun sails', 'Sailboats race until July 31. Collect sun sails for summer rewards.'], harvest: ['Harvest Moon', 'Lanterns', 'Floating lanterns glow until November 5. Collect them for autumn rewards.'] },
+    weekN: { pearlWeek: 'Pearl week: pearls ×2', whaleWeek: 'Whale week: twice as many whales', scanWeek: 'Scan week: species are easier to scan', tapWeek: 'Tap week: taps ×3' },
+    dch: { taps: 'Tap {0} times', whale: 'Greet {0} whales', scan: 'Scan {0} creatures', buy: 'Grow {0} habitats', abil: 'Use {0} abilities', earn: 'Earn {0} shells', dives: 'Finish {0} dives', pearl: 'Collect {0} pearls' },
+    achN: ['First Shells', 'Shell Millionaire', 'Shell Billionaire', 'Shell Trillionaire', 'Ocean Banker', 'Sea Fortune', 'Busy Fingers', 'Wave Maker', 'Tap Legend', 'Whale Friend', 'Whale Whisperer', 'Whale Legend', 'Small Reef', 'Big Reef', 'Great Barrier', 'Out of the Shallows', 'Halfway Down', 'Leviathan Seeker',
+      'Naturalist', 'Marine Biologist', 'Complete Log', 'Silver Collector', 'Golden Collector', 'First Dives', 'Deep Diver', 'Dive Master', 'Twilight Zone', 'Bottom of the Sea', 'Engineer', 'First Tide', 'Tide Master', 'Storm Chaser', 'Wreck Hunter', 'Loyal Captain', 'Festival Star', 'Sleeping Station'],
+    achD: { life: 'Earn {0} shells in total', taps: 'Tap {0} times', whale: 'Greet {0} whales', hab: 'Own {0} habitats at once', ch: 'Complete {0} zones', species: 'Discover {0} species', silver: 'Get {0} species to silver', gold: 'Get {0} species to gold', dives: 'Finish {0} dives', depth: 'Reach a depth of {0} m', part: 'Reach {0} submarine levels', tides: 'Start {0} new tides', storm: 'Face {0} storms', wreck: 'Explore {0} shipwrecks', streak: 'Log in {0} days in a row', track: 'Claim {0} festival rewards', away: 'Come back after time away' },
+    skinN: ['Classic Yellow', 'Lagoon Teal', 'Kelp Green', 'Coral Red', 'Trench Indigo', 'Leviathan Glow', 'Snowfield', 'Evergreen', 'Aurora Ice', 'Cherry Bloom', 'Fresh Leaf', 'Pearl Blossom', 'Sunflare', 'Lagoon', 'Solar Sail', 'Pumpkin', 'Harvest Wine', 'Moon Lantern'],
+    st: { life: 'Shells earned', best: 'Best production', taps: 'Taps', whale: 'Whales greeted', dives: 'Dives', scan: 'Creatures scanned', pearlT: 'Pearls collected', tides: 'Tides', storm: 'Storms', play: 'Play time' },
+    perSec: '/s', diveAway: '{0} dives'
+  },
+  ro: {
+    sub: 'Conduci o stație de cercetare în ocean. Crește un recif viu, coboară tot mai adânc cu submarinul, descoperă 40 de creaturi marine și găsește legendarul Leviatan.',
+    tabs: { main: 'Recif', ups: 'Îmbunătățiri', sub: 'Submarin', dex: 'Specii', camp: 'Campanie', tide: 'Maree', event: 'Evenimente', more: 'Mai mult' },
+    c: 'Scoici', pearl: 'Perle', tide: 'Semne ale mareei',
+    hab: ['Pajiște de iarbă-de-mare', 'Pepinieră de corali', 'Grădină de scoici', 'Vizuini de crabi', 'Pădure de alge', 'Izvoare de bule', 'Laguna meduzelor', 'Banc de pești', 'Grota felinarelor', 'Peșterile calmarilor', 'Izvoare termale', 'Recif de cristal', 'Groapa hăului', 'Bazinul oglindă', 'Șanțul stelelor'],
+    gup: ['Plase fine', 'Pompe de apă', 'Mănuși de scufundare', 'Hidrofon', 'Sită de perle', 'Rețeaua Apelor Mici', 'Lentila sonarului', 'Curent oceanic', 'Rețeaua Algelor', 'Fermă de stridii', 'Mănuși profesionale', 'Puterea izvoarelor', 'Rețeaua Coralilor', 'Motorul hăului', 'Rețeaua Șanțului', 'Rețeaua Stelelor'],
+    eff: { all: 'Toate scoicile ×{0}', tap: 'Atingeri ×{0}', tapPct: 'Fiecare atingere mai dă {0}% din scoicile pe secundă', whale: 'Darurile balenei ×{0}', pearl: 'Perle ×{0}', scan: 'Scanare automată +{0}%', z: 'Habitatele din {0} ×{1}' },
+    msT: 'următorul ×2 la {0}', noUps: 'Încă nu sunt îmbunătățiri. Crește reciful și scufundă-te în continuare.',
+    locked: 'Se deschide în {0}', zn: ['Apele Însorite', 'Pădurea de Alge', 'Amurgul Coralilor', 'Șanțul de la Miezul Nopții', 'Hăul Hadal'],
+    chN: ['Apele Însorite', 'Pădurea de Alge', 'Amurgul Coralilor', 'Șanțul de la Miezul Nopții', 'Hăul Hadal'],
+    story: [
+      ['Bine ai venit pe stația Steaua Mării!', 'Sunt căpitanul Maren. Reciful de sub noi e gol și adormit. Atinge apa ca să strângi scoici, plantează iarbă-de-mare și trimite micul nostru submarin să scaneze creaturile din Apele Însorite.'],
+      ['Pădurea de Alge.', 'Aici scafandrul Kofi. Sub alge lumina devine verde și animalele sunt sfioase. Îmbunătățește submarinul cu perle: o carenă mai tare coboară mai adânc, un rezervor mai mare stă mai mult jos, iar sonarul scanează creaturile în locul tău.'],
+      ['Amurgul Coralilor.', 'Dr. Ines, biolog marin. Aici jos culorile strălucesc singure. Furtunile trec peste valuri, iar epavele ascund comori vechi. Alege cu grijă: în unele epave se ascund țipari.'],
+      ['Șanțul de la Miezul Nopții.', 'Din nou Kofi. Lumina soarelui nu ajunge aici. Stația poate porni o expediție nouă odată cu mareea următoare: reciful o ia de la capăt, dar semnele mareei pe care le luăm cu noi fac fiecare recif nou mai bogat. Jurnalul speciilor și submarinul rămân.'],
+      ['Hăul Hadal.', 'Vorbește Maren. Marinarii vechi povesteau despre un Leviatan care doarme chiar pe fundul oceanului. Construiește Felinarul Hăului în trei etape, iar lumina lui îl va trezi.']
+    ],
+    ending: ['🐲 Leviatanul se ridică!', 'Uriașul străvechi dă un ocol submarinului, strălucind ca o galaxie, și se întoarce în adânc. Tot oceanul e acum în jurnalul tău de specii. Poți crește în continuare: fiecare rang de Frontieră dă ×1,25 la tot.'],
+    frontier: 'Rang de Frontieră: {0}',
+    obj: { own: 'Deține {0} × {1}', species: 'Descoperă {0} specii', dives: 'Termină {0} scufundări', whale: 'Salută {0} balenă', rate: 'Ajungi la {0} scoici/s', part: 'Ajungi la {0} niveluri de submarin în total', silver: 'Adu {0} specii la argint', gold: 'Adu {0} specii la aur', storm: 'Înfruntă {0} furtuni', wreck: 'Explorează {0} epave', tides: 'Pornește {0} maree noi', ach: 'Câștigă {0} trofee' },
+    gate: 'Stație de adâncime: {0}', lanternB: 'Felinarul Hăului: etapa {0}/3', gateNeed: 'Termină toate obiectivele ca să începi construcția.', gateBtn: 'Construiește', chRew: 'Recompensă: o zonă mai adâncă, 3 habitate noi, 8 specii noi, ×1,25 la tot, o culoare nouă de submarin',
+    newCh: 'Zonă nouă: {0}', lanternDone: 'Etapa {0} a felinarului e gata!',
+    tut: ['1/4 Atinge apa de 10 ori ca să strângi scoici', '2/4 Plantează o Pajiște de iarbă-de-mare din lista de jos', '3/4 Submarinul se scufundă! Atinge o creatură ca s-o scanezi', '4/4 Atinge balena ca s-o saluți!'],
+    partN: { hull: ['Carena', 'Adâncime maximă ×1,32'], motor: ['Motorul', 'Coboară cu 25% mai repede'], tank: ['Rezervorul de aer', 'Oxigen +20%'], sonar: ['Sonarul', 'Scanează singur 8% din creaturi și adună mai multe perle pierdute'], lamp: ['Reflectorul', 'Creaturile apar cu 7% mai des'] },
+    partInfo: 'Submarinul se scufundă singur. Atinge creaturile ca să le scanezi și bulele ca să iei perle. Cu perle îmbunătățești submarinul.',
+    partLv: 'nivelul {0}/{1}', maxed: 'maxim',
+    diveT: 'Scufundare', surfT: 'La suprafață', nextDive: 'următoarea scufundare în', shelter: 'Se adăpostește de furtună',
+    subStat: { maxD: 'Adâncime maximă: {0} m', zone: 'Limita zonei: {0} m', spd: 'Viteză: {0} m/s', o2: 'Oxigen: {0} s', scan: 'Scanare automată: {0}%', spawn: 'O creatură la {0} s', pr: 'Cam {0} perle/s cât lipsești' },
+    spN: ['Sardina argintie', 'Creveta de sticlă', 'Peștele-balon Pip', 'Crabul pustnic', 'Broasca țestoasă de mare', 'Delfinul', 'Foca de port', 'Balena cu cocoașă',
+      'Peștele-clovn', 'Langusta țepoasă', 'Meduza-lună', 'Caracatița de recif', 'Vidra de mare', 'Crocodilul algelor', 'Rechinul de recif', 'Balena albastră',
+      'Calmarul luminos', 'Nautilul spiralat', 'Evantaiul de foc', 'Melcul de catifea', 'Peștele-scorpion de os', 'Dragonul de mare', 'Sirena coralilor', 'Umbra plesiozaurului',
+      'Planctonul sclipitor', 'Viermele Bobbit', 'Păianjenul de mare', 'Ochiul-butoi', 'Crabul de os', 'Peștele-undițar', 'Rechinul-fantomă', 'Înghițitorul negru',
+      'Roiul de praf stelar', 'Meduza de cristal', 'Țiparul vârtej', 'Peștele-trident', 'Raia-inel', 'Creveta-cometă', 'Melcul de lavă', 'Leviatanul'],
+    dexInfo: 'Fiecare nivel de specie dă +5% scoici. Scanezi o dată ca s-o descoperi, de 5 ori pentru argint și de 15 ori pentru aur. O zonă completă dă ×1,25 la tot.',
+    spLvN: ['Necunoscută', 'Descoperită', 'Argint', 'Aur'], scans: '{0} scanări', dexBonus: 'Bonusul speciilor: ×{0}', deeper: 'Trăiește mai adânc decât poate coborî submarinul',
+    discover: 'Specie nouă: {0}!', spUp: '{0} a ajuns la {1}!',
+    tideHave: 'Semne ale mareei: {0} · bonus +{1}%', tideInfo: 'Pornește o expediție nouă cu mareea următoare: habitatele, îmbunătățirile și scoicile o iau de la zero. Zonele, submarinul, perlele, speciile și trofeele rămân. Fiecare semn al mareei dă +4% la tot pentru totdeauna, și le poți cheltui pe avantaje.',
+    tideNo: 'Ai nevoie de cel puțin {0} scoici câștigate de la ultima maree.', tideNext: 'Următorul semn al mareei la: ', tideBtn: 'Maree nouă (+{0} 🌊)', tideQ: 'Pornești o maree nouă pentru {0} semne? Habitatele și îmbunătățirile se resetează.', perks: 'Avantajele mareei',
+    perkN: [['Hula', 'Toate scoicile ×1,25'], ['Brațe puternice', 'Atingeri ×3'], ['Cufărul cu comori', 'Fiecare maree începe cu 100K scoici'], ['Banc de stridii', 'Perle ×2'], ['Cântecul balenei', 'Darurile balenei ×2'], ['Golful liniștit', '+4 h de timp offline'], ['Ochi ageri', 'Scanare automată +15%'], ['Chibzuință', 'Habitatele costă cu 10% mai puțin'], ['Ceasul mareei', 'Reîncărcarea abilităților −25%'], ['Respirație adâncă', 'Oxigen ×1,5'], ['Moștenire', 'Toate scoicile ×1,5'], ['Tridentul', 'Toate scoicile ×2']],
+    storm: ['🌩️ Vine o furtună!', 'Adu submarinul acasă și așteaptă, sau scufundă-te mai departe: scoicile scad la jumătate 45 s, dar valurile scot la iveală perle duble.', 'Adăpost (45 s)', 'Mai departe'],
+    wreck: ['⚓ O epavă dedesubt!', 'Ia cufărul căpitanului sau caută perle în cală (s-ar putea ascunde un țipar acolo).', 'Ia cufărul', 'Caută în cală'],
+    wreckR: { c: '+{0} scoici', pearl: '+{0} perle', eel: 'Un țipar! Scufundarea următoare are doar jumătate din oxigen' },
+    whaleR: { c: '+{0} scoici', boost: 'Scoici ×3 timp de 20 s!', pearl: '+{0} perle', taps: 'Atingeri ×7 timp de 25 s!' },
+    abil: [['Semnal de sonar', 'Orice creatură e scanată automat timp de 30 s'], ['Flux înalt', 'Scoici ×3 timp de 30 s'], ['Frenezia peștilor', 'Atingeri ×5 și 6 atingeri automate pe secundă timp de 20 s']],
+    sea: { frost: ['Solstițiul de iarnă', 'Fulgi de zăpadă', 'Fulgii cad pe valuri până pe 15 ianuarie. Atinge-i, scanează specii noi și termină provocările zilnice pentru recompensele festivalului.'], bloom: ['Înflorirea de primăvară', 'Petale', 'Petalele plutesc pe mare până pe 30 aprilie. Adună-le pentru recompensele de primăvară.'], sun: ['Regata de vară', 'Pânze solare', 'Bărcile cu pânze se întrec până pe 31 iulie. Adună pânze solare pentru recompensele de vară.'], harvest: ['Luna recoltei', 'Felinare', 'Felinarele plutitoare luminează până pe 5 noiembrie. Adună-le pentru recompensele de toamnă.'] },
+    weekN: { pearlWeek: 'Săptămâna perlelor: perle ×2', whaleWeek: 'Săptămâna balenelor: de două ori mai multe balene', scanWeek: 'Săptămâna scanărilor: speciile se scanează mai ușor', tapWeek: 'Săptămâna atingerilor: atingeri ×3' },
+    dch: { taps: 'Atinge de {0} ori', whale: 'Salută {0} balene', scan: 'Scanează {0} creaturi', buy: 'Crește {0} habitate', abil: 'Folosește {0} abilități', earn: 'Câștigă {0} scoici', dives: 'Termină {0} scufundări', pearl: 'Adună {0} perle' },
+    achN: ['Primele scoici', 'Milionar în scoici', 'Miliardar în scoici', 'Trilionar în scoici', 'Bancherul oceanului', 'Averea mării', 'Degete harnice', 'Făcătorul de valuri', 'Legenda atingerilor', 'Prietenul balenelor', 'Șoptitorul balenelor', 'Legenda balenelor', 'Recif mic', 'Recif mare', 'Marea Barieră', 'Afară din ape mici', 'La jumătatea drumului', 'Căutătorul Leviatanului',
+      'Naturalist', 'Biolog marin', 'Jurnal complet', 'Colecționar de argint', 'Colecționar de aur', 'Primele scufundări', 'Scafandru de adâncime', 'Maestrul scufundărilor', 'Zona de amurg', 'Fundul mării', 'Inginer', 'Prima maree', 'Stăpânul mareelor', 'Vânătorul de furtuni', 'Vânătorul de epave', 'Căpitan fidel', 'Steaua festivalului', 'Stația adormită'],
+    achD: { life: 'Câștigă {0} scoici în total', taps: 'Atinge de {0} ori', whale: 'Salută {0} balene', hab: 'Deține {0} habitate deodată', ch: 'Termină {0} zone', species: 'Descoperă {0} specii', silver: 'Adu {0} specii la argint', gold: 'Adu {0} specii la aur', dives: 'Termină {0} scufundări', depth: 'Ajungi la {0} m adâncime', part: 'Ajungi la {0} niveluri de submarin', tides: 'Pornește {0} maree noi', storm: 'Înfruntă {0} furtuni', wreck: 'Explorează {0} epave', streak: 'Intră {0} zile la rând', track: 'Ia {0} recompense de festival', away: 'Revino după o pauză' },
+    skinN: ['Galben clasic', 'Turcoaz de lagună', 'Verde de alge', 'Roșu de coral', 'Indigo de șanț', 'Lumina Leviatanului', 'Câmp de zăpadă', 'Brad', 'Gheața aurorei', 'Floare de cireș', 'Frunză nouă', 'Floare de perlă', 'Rază de soare', 'Lagună', 'Pânză solară', 'Dovleac', 'Vin de toamnă', 'Felinar de lună'],
+    st: { life: 'Scoici câștigate', best: 'Cea mai bună producție', taps: 'Atingeri', whale: 'Balene salutate', dives: 'Scufundări', scan: 'Creaturi scanate', pearlT: 'Perle adunate', tides: 'Maree', storm: 'Furtuni', play: 'Timp de joc' },
+    perSec: '/s', diveAway: '{0} scufundări'
+  },
+  ru: {
+    sub: 'Управляйте океанской исследовательской станцией. Выращивайте живой риф, погружайтесь всё глубже на подводной лодке, откройте 40 морских существ и найдите легендарного Левиафана.',
+    tabs: { main: 'Риф', ups: 'Улучшения', sub: 'Батискаф', dex: 'Виды', camp: 'Кампания', tide: 'Приливы', event: 'События', more: 'Ещё' },
+    c: 'Ракушки', pearl: 'Жемчуг', tide: 'Знаки прилива',
+    hab: ['Луг морской травы', 'Коралловый питомник', 'Сад ракушек', 'Норы крабов', 'Ламинариевый лес', 'Пузырьковые источники', 'Лагуна медуз', 'Косяк рыб', 'Грот фонарей', 'Пещеры кальмаров', 'Термальные источники', 'Кристальный риф', 'Яма бездны', 'Зеркальный бассейн', 'Звёздный жёлоб'],
+    gup: ['Тонкие сети', 'Водяные насосы', 'Перчатки ныряльщика', 'Гидрофон', 'Сито для жемчуга', 'Сеть Мелководья', 'Линза сонара', 'Океанское течение', 'Сеть водорослей', 'Устричная ферма', 'Профи-перчатки', 'Сила источников', 'Сеть кораллов', 'Двигатель бездны', 'Сеть жёлоба', 'Звёздная сеть'],
+    eff: { all: 'Все ракушки ×{0}', tap: 'Касания ×{0}', tapPct: 'Каждое касание даёт ещё {0}% ракушек в секунду', whale: 'Дары кита ×{0}', pearl: 'Жемчуг ×{0}', scan: 'Автоскан +{0}%', z: 'Обитатели зоны {0} ×{1}' },
+    msT: 'следующий ×2 на {0}', noUps: 'Улучшений пока нет. Растите риф и погружайтесь дальше.',
+    locked: 'Откроется в зоне {0}', zn: ['Солнечное мелководье', 'Ламинариевый лес', 'Коралловые сумерки', 'Полуночный жёлоб', 'Хадальная бездна'],
+    chN: ['Солнечное мелководье', 'Ламинариевый лес', 'Коралловые сумерки', 'Полуночный жёлоб', 'Хадальная бездна'],
+    story: [
+      ['Добро пожаловать на станцию «Морская звезда»!', 'Я капитан Марен. Риф под нами пуст и сонный. Касайтесь воды, чтобы собирать ракушки, сажайте морскую траву и отправьте наш маленький батискаф сканировать обитателей Солнечного мелководья.'],
+      ['Ламинариевый лес.', 'На связи водолаз Кофи. Под водорослями свет становится зелёным, а звери пугливыми. Улучшайте батискаф жемчугом: прочный корпус уходит глубже, большой баллон дольше держит под водой, а сонар сканирует существ за вас.'],
+      ['Коралловые сумерки.', 'Доктор Инес, морской биолог. Здесь краски светятся сами. Над волнами проходят штормы, а затонувшие корабли прячут старые сокровища. Выбирайте осторожно: в некоторых обломках прячутся угри.'],
+      ['Полуночный жёлоб.', 'Снова Кофи. Солнечный свет сюда не доходит. Станция может начать новую экспедицию со следующим приливом: риф начнётся заново, но знаки прилива делают каждый новый риф богаче. Журнал видов и батискаф остаются с нами.'],
+      ['Хадальная бездна.', 'Говорит Марен. Старые моряки рассказывали о Левиафане, спящем на самом дне. Постройте Фонарь бездны в три этапа, и его свет разбудит гиганта.']
+    ],
+    ending: ['🐲 Левиафан поднимается!', 'Древний гигант кружит вокруг батискафа, сияя, как галактика, и уплывает в глубину. Весь океан теперь в вашем журнале видов. Растите дальше: каждый ранг Фронтира даёт ×1,25 ко всему.'],
+    frontier: 'Ранг Фронтира: {0}',
+    obj: { own: 'Иметь {0} × {1}', species: 'Открыть {0} видов', dives: 'Завершить {0} погружений', whale: 'Поприветствовать {0} кита', rate: 'Достичь {0} ракушек/с', part: 'Набрать {0} уровней батискафа', silver: 'Довести {0} видов до серебра', gold: 'Довести {0} видов до золота', storm: 'Встретить {0} шторма', wreck: 'Исследовать {0} затонувших корабля', tides: 'Начать новых приливов: {0}', ach: 'Получить {0} трофеев' },
+    gate: 'Глубинная станция: {0}', lanternB: 'Фонарь бездны: этап {0}/3', gateNeed: 'Выполните все цели, чтобы начать стройку.', gateBtn: 'Построить', chRew: 'Награда: зона глубже, 3 новых обитателя, 8 новых видов, ×1,25 ко всему, новый цвет батискафа',
+    newCh: 'Новая зона: {0}', lanternDone: 'Этап фонаря {0} готов!',
+    tut: ['1/4 Коснитесь воды 10 раз, чтобы собрать ракушки', '2/4 Посадите Луг морской травы в списке ниже', '3/4 Батискаф погружается! Коснитесь существа, чтобы его просканировать', '4/4 Коснитесь кита, чтобы поздороваться!'],
+    partN: { hull: ['Корпус', 'Макс. глубина ×1,32'], motor: ['Мотор', 'Погружается на 25% быстрее'], tank: ['Баллон', 'Кислород +20%'], sonar: ['Сонар', 'Сканирует 8% существ за вас и собирает больше потерянного жемчуга'], lamp: ['Прожектор', 'Существа появляются на 7% чаще'] },
+    partInfo: 'Батискаф погружается сам. Касайтесь существ, чтобы сканировать их, и пузырей, чтобы брать жемчуг. Жемчугом улучшается батискаф.',
+    partLv: 'уровень {0}/{1}', maxed: 'макс.',
+    diveT: 'Погружение', surfT: 'На поверхности', nextDive: 'следующее погружение через', shelter: 'Пережидает шторм',
+    subStat: { maxD: 'Макс. глубина: {0} м', zone: 'Предел зоны: {0} м', spd: 'Скорость: {0} м/с', o2: 'Кислород: {0} с', scan: 'Автоскан: {0}%', spawn: 'Существо раз в {0} с', pr: 'Около {0} жемчуга/с, пока вас нет' },
+    spN: ['Серебристая сардина', 'Стеклянная креветка', 'Иглобрюх Пип', 'Рак-отшельник', 'Морская черепаха', 'Афалина', 'Тюлень', 'Горбатый кит',
+      'Рыба-клоун', 'Колючий лангуст', 'Медуза-луна', 'Рифовый осьминог', 'Калан', 'Водорослевый крокодил', 'Рифовая акула', 'Синий кит',
+      'Светящийся кальмар', 'Спиральный наутилус', 'Огненный веер', 'Бархатный слизень', 'Костяная скорпена', 'Морской дракон', 'Коралловая сирена', 'Тень плезиозавра',
+      'Мерцающий планктон', 'Червь Боббита', 'Морской паук', 'Бочкоглаз', 'Краб китового падения', 'Удильщик', 'Акула-призрак', 'Чёрный живоглот',
+      'Рой звёздной пыли', 'Хрустальная медуза', 'Угорь-вихрь', 'Рыба-трезубец', 'Скат-кольцо', 'Креветка-комета', 'Лавовая улитка', 'Левиафан'],
+    dexInfo: 'Каждый уровень вида даёт +5% ракушек. Скан 1 раз открывает вид, 5 раз даёт серебро, 15 раз золото. Полностью открытая зона даёт ×1,25 ко всему.',
+    spLvN: ['Неизвестен', 'Открыт', 'Серебро', 'Золото'], scans: 'сканов: {0}', dexBonus: 'Бонус видов: ×{0}', deeper: 'Живёт глубже, чем может опуститься батискаф',
+    discover: 'Новый вид: {0}!', spUp: '{0}: {1}!',
+    tideHave: 'Знаки прилива: {0} · бонус +{1}%', tideInfo: 'Начните новую экспедицию со следующим приливом: обитатели, улучшения и ракушки обнуляются. Зоны, батискаф, жемчуг, виды и трофеи остаются. Каждый знак прилива даёт +4% ко всему навсегда, и их можно тратить на навыки.',
+    tideNo: 'Нужно заработать хотя бы {0} ракушек с последнего прилива.', tideNext: 'Следующий знак прилива на: ', tideBtn: 'Новый прилив (+{0} 🌊)', tideQ: 'Начать новый прилив за {0} знаков? Обитатели и улучшения обнулятся.', perks: 'Навыки прилива',
+    perkN: [['Зыбь', 'Все ракушки ×1,25'], ['Сильные гребки', 'Касания ×3'], ['Сундук с сокровищами', 'Каждый прилив начинается со 100K ракушек'], ['Устричная банка', 'Жемчуг ×2'], ['Песнь кита', 'Дары кита ×2'], ['Тихая бухта', '+4 ч офлайн'], ['Зоркий глаз', 'Автоскан +15%'], ['Бережливость', 'Обитатели на 10% дешевле'], ['Часы прилива', 'Перезарядка способностей −25%'], ['Глубокий вдох', 'Кислород ×1,5'], ['Наследие', 'Все ракушки ×1,5'], ['Трезубец', 'Все ракушки ×2']],
+    storm: ['🌩️ Надвигается шторм!', 'Верните батискаф домой и переждите или ныряйте дальше: ракушки упадут вдвое на 45 с, но волны поднимут двойной жемчуг.', 'Укрыться (45 с)', 'Нырять дальше'],
+    wreck: ['⚓ Внизу затонувший корабль!', 'Заберите сундук капитана или ищите жемчуг в трюме (там может прятаться угорь).', 'Взять сундук', 'Обыскать трюм'],
+    wreckR: { c: '+{0} ракушек', pearl: '+{0} жемчуга', eel: 'Угорь! В следующем погружении вдвое меньше кислорода' },
+    whaleR: { c: '+{0} ракушек', boost: 'Ракушки ×3 на 20 с!', pearl: '+{0} жемчуга', taps: 'Касания ×7 на 25 с!' },
+    abil: [['Импульс сонара', 'Каждое существо сканируется само 30 с'], ['Большая вода', 'Ракушки ×3 на 30 с'], ['Рыбье безумие', 'Касания ×5 и 6 автокасаний в секунду на 20 с']],
+    sea: { frost: ['Зимнее солнцестояние', 'Снежинки', 'Снежинки падают на волны до 15 января. Касайтесь их, сканируйте новые виды и выполняйте задания дня ради наград праздника.'], bloom: ['Весеннее цветение', 'Лепестки', 'Лепестки плывут по морю до 30 апреля. Собирайте их ради весенних наград.'], sun: ['Летняя регата', 'Солнечные паруса', 'Парусники соревнуются до 31 июля. Собирайте солнечные паруса ради летних наград.'], harvest: ['Луна урожая', 'Фонарики', 'Плавучие фонарики светятся до 5 ноября. Собирайте их ради осенних наград.'] },
+    weekN: { pearlWeek: 'Неделя жемчуга: жемчуг ×2', whaleWeek: 'Неделя китов: китов вдвое больше', scanWeek: 'Неделя сканов: виды сканировать легче', tapWeek: 'Неделя касаний: касания ×3' },
+    dch: { taps: 'Коснуться {0} раз', whale: 'Поприветствовать {0} китов', scan: 'Просканировать {0} существ', buy: 'Вырастить {0} обитателей', abil: 'Применить {0} способности', earn: 'Заработать {0} ракушек', dives: 'Завершить {0} погружений', pearl: 'Собрать {0} жемчуга' },
+    achN: ['Первые ракушки', 'Ракушечный миллионер', 'Ракушечный миллиардер', 'Ракушечный триллионер', 'Банкир океана', 'Морское богатство', 'Ловкие пальцы', 'Творец волн', 'Легенда касаний', 'Друг китов', 'Заклинатель китов', 'Легенда китов', 'Маленький риф', 'Большой риф', 'Великий барьер', 'Прощай, мелководье', 'На полпути', 'Искатель Левиафана',
+      'Натуралист', 'Морской биолог', 'Полный журнал', 'Серебряный коллекционер', 'Золотой коллекционер', 'Первые погружения', 'Глубоководник', 'Мастер погружений', 'Сумеречная зона', 'Дно моря', 'Инженер', 'Первый прилив', 'Повелитель приливов', 'Охотник за штормами', 'Охотник за обломками', 'Верный капитан', 'Звезда праздника', 'Спящая станция'],
+    achD: { life: 'Заработать всего {0} ракушек', taps: 'Коснуться {0} раз', whale: 'Поприветствовать {0} китов', hab: 'Иметь {0} обитателей одновременно', ch: 'Пройти {0} зон', species: 'Открыть {0} видов', silver: 'Довести {0} видов до серебра', gold: 'Довести {0} видов до золота', dives: 'Завершить {0} погружений', depth: 'Достичь глубины {0} м', part: 'Набрать {0} уровней батискафа', tides: 'Начать новых приливов: {0}', storm: 'Встретить {0} штормов', wreck: 'Исследовать {0} обломков', streak: 'Заходить {0} дней подряд', track: 'Забрать {0} наград праздника', away: 'Вернуться после перерыва' },
+    skinN: ['Классический жёлтый', 'Бирюза лагуны', 'Зелень водорослей', 'Красный коралл', 'Индиго жёлоба', 'Сияние Левиафана', 'Снежное поле', 'Ёлочный', 'Лёд сияния', 'Вишнёвый цвет', 'Свежий лист', 'Жемчужный цвет', 'Солнечная вспышка', 'Лагуна', 'Солнечный парус', 'Тыква', 'Осеннее вино', 'Лунный фонарь'],
+    st: { life: 'Заработано ракушек', best: 'Лучшая выработка', taps: 'Касания', whale: 'Киты', dives: 'Погружения', scan: 'Просканировано существ', pearlT: 'Собрано жемчуга', tides: 'Приливы', storm: 'Штормы', play: 'Время в игре' },
+    perSec: '/с', diveAway: 'погружений: {0}'
+  }
+};
+
+// ---- kit/meta.js ----
+// ===== kit comun pentru jocurile idle complexe (fără DOM; rulează și în Node) =====
+// Jocul definește înainte: VERSION, SAVE_KEY, newState(), WEEKLY, TRACK, DAILY, LOGIN, ACH, ACH_BONUS,
+// iar în engine: giveReward(r), achVal(a), dailyOk(d), dailyN(d), tickGame(dt), offlineGain(sec,k), rate().
+const CLOCK = { skew: 0, fake: null, forceSeason: null };
+function now() { return CLOCK.fake != null ? CLOCK.fake : Date.now() + CLOCK.skew; }
+const LISTEN = [];
+function emit(k, d) { for (const f of LISTEN) f(k, d); }
+const has = (arr, id) => arr.indexOf(id) >= 0;
+let S = null;
+function rnd() { let t = (S.seed = (S.seed + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+function rr(a, b) { return a + rnd() * (b - a); }
+function pick(a) { return a[Math.floor(rnd() * a.length)]; }
+
+// ---------- săptămâna și efecte temporare ----------
+function isoWeek(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); }
+function weekly() { return WEEKLY[isoWeek(new Date(now())) % WEEKLY.length]; }
+function weekM(e) { const w = weekly(); return w.e === e ? w.m : 1; }
+function buffM(k) { let m = 1; const t = now(); for (const b of S.buffs) if (b.k === k && b.end > t) m *= b.m; return m; }
+function addBuff(k, m, sec, src) { S.buffs.push({ k, m, end: now() + sec * 1000, src }); emit('buff', src); }
+function achM() { return 1 + ACH_BONUS * S.ach.length; }
+
+// ---------- festivaluri după calendarul real ----------
+const SEASONS = [
+  { id: 'frost', from: [12, 1], to: [1, 15] },
+  { id: 'bloom', from: [3, 15], to: [4, 30] },
+  { id: 'sun', from: [6, 15], to: [7, 31] },
+  { id: 'harvest', from: [9, 20], to: [11, 5] }
+];
+function md(d) { return (d.getMonth() + 1) * 100 + d.getDate(); }
+function endOf(s, y) { const ey = s.to[0] < s.from[0] ? y + 1 : y; return new Date(ey, s.to[0] - 1, s.to[1], 23, 59, 59).getTime(); }
+function seasonAt(ts) {
+  const d = new Date(ts), x = md(d);
+  for (const s of SEASONS) {
+    const a = s.from[0] * 100 + s.from[1], b = s.to[0] * 100 + s.to[1];
+    if (a <= b ? x >= a && x <= b : x >= a || x <= b) { const y = a <= b || x >= a ? d.getFullYear() : d.getFullYear() - 1; return { s, key: s.id + '-' + y, endTs: endOf(s, y) }; }
+  }
+  return null;
+}
+function season() { if (CLOCK.forceSeason) { const s = SEASONS.find(x => x.id === CLOCK.forceSeason); return { s, key: s.id + '-x', endTs: now() + 864e5 * 10 }; } return seasonAt(now()); }
+function nextSeasonStart() {
+  const d = new Date(now()); let best = null;
+  for (const s of SEASONS) { let st = new Date(d.getFullYear(), s.from[0] - 1, s.from[1]); if (st < d) st = new Date(d.getFullYear() + 1, s.from[0] - 1, s.from[1]); if (!best || st < best.st) best = { s, st }; }
+  return best;
+}
+function evSync() {
+  const z = season();
+  if (!z) { if (S.ev && !S.ev.ended) { S.ev.ended = 1; emit('evEnd'); } return null; }
+  if (!S.ev || S.ev.key !== z.key) { S.ev = { key: z.key, id: z.s.id, cur: 0, tot: 0, claimed: 0, bonus: 0 }; S.next.tok = now() + 20000; emit('evStart', z.s.id); }
+  return z;
+}
+function evGain(n) { if (!season() || !S.ev || S.ev.ended) return; n = Math.round(n); if (n <= 0) return; S.ev.cur += n; S.ev.tot += n; S.st.tok = (S.st.tok || 0) + n; emit('evGain', n); }
+function spawnTok() { LIVE.tok = { t0: now(), dur: 9000, x: rr(0.15, 0.85) }; }
+function catchTok() { if (!LIVE.tok) return 0; LIVE.tok = null; const n = 1 + Math.floor(rnd() * 3); evGain(n); S.next.tok = now() + rr(35, 70) * 1000; return n; }
+function trackReady(i) { return !!S.ev && !S.ev.ended && S.ev.claimed === i && i < TRACK.length && S.ev.tot >= TRACK[i].at; }
+function claimTrack(i) { if (!trackReady(i)) return null; const r = TRACK[i].r; S.ev.claimed++; if (r[0] === 'skin') gainSkin(S.ev.id + r[1]); else giveReward(r); emit('track', i); return r; }
+function bonusAt() { return TRACK[TRACK.length - 1].at + 100 * ((S.ev.bonus || 0) + 1); }
+function bonusReady() { return !!S.ev && !S.ev.ended && S.ev.claimed >= TRACK.length && S.ev.tot >= bonusAt(); }
+function claimBonus() { if (!bonusReady()) return false; S.ev.bonus = (S.ev.bonus || 0) + 1; giveReward(BONUS_REW); emit('bonus'); return true; }
+let accTok = 0;
+function seasonTick(dt) {
+  const z = evSync(); if (!z || S.tut < 4) return; const t = now();
+  if (LIVE.tok && t - LIVE.tok.t0 > LIVE.tok.dur) { LIVE.tok = null; S.next.tok = t + rr(35, 70) * 1000; }
+  if (!LIVE.tok && t >= S.next.tok) spawnTok();
+  accTok += dt; if (accTok >= 120) { accTok -= 120; evGain(1); }
+}
+function gainSkin(id) { if (!has(S.skins, id)) { S.skins.push(id); emit('skin', id); } }
+
+// ---------- zilnic ----------
+function dayKey(ts) { const d = new Date(ts); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function daySync() {
+  const k = dayKey(now()); if (S.day && S.day.key === k) return;
+  const y = dayKey(now() - 864e5); const streak = S.day && S.day.key === y ? S.day.streak + 1 : 1;
+  const pool = DAILY.filter(dailyOk); const ch = []; let sd = k.split('-').reduce((a, b) => a * 37 + +b, 7);
+  while (ch.length < 3 && pool.length) { sd = (sd * 1103515245 + 12345) % 2147483648; const d = pool.splice(sd % pool.length, 1)[0]; ch.push({ k: d[0], n: dailyN(d), p: 0, done: 0, got: 0 }); }
+  S.day = { key: k, streak, login: 1, ch }; S.st.streak = Math.max(S.st.streak || 0, streak); emit('day');
+}
+function loginReward() { return LOGIN[(S.day.streak - 1) % LOGIN.length]; }
+function claimLogin() { if (!S.day || !S.day.login) return null; const r = loginReward(); S.day.login = 0; giveReward(r); emit('login', r); return r; }
+function claimDaily(i) { const d = S.day && S.day.ch[i]; if (!d || !d.done || d.got) return false; d.got = 1; giveReward(DAILY_REW); evGain(10); emit('dailyGot', i); return true; }
+function dayProg(k, n) { if (S.day) for (const d of S.day.ch) if (d.k === k && !d.done) { d.p += n; if (d.p >= d.n) { d.done = 1; emit('dailyDone', d); } } }
+
+// ---------- trofee ----------
+function checkAch() { for (let i = 0; i < ACH.length; i++) if (!has(S.ach, i) && achVal(ACH[i]) >= ACH[i][1]) { S.ach.push(i); emit('ach', i); } }
+
+// ---------- buclă comună, offline, salvare ----------
+let accMeta = 0;
+function tick(dt) {
+  tickGame(dt); S.st.play += dt; seasonTick(dt);
+  accMeta += dt; if (accMeta >= 0.5) { accMeta = 0; const t = now(); S.buffs = S.buffs.filter(b => b.end > t); daySync(); tickSlow(); checkAch(); }
+}
+function applyOffline(sec) {
+  if (sec < 60) return null; const t = now(); const saved = S.buffs; S.buffs = [];
+  const r = offlineGain(sec); S.buffs = saved.filter(b => b.end > t); S.st.away++; return r;
+}
+function serialize() { S.last = now(); return JSON.stringify(S); }
+function deserialize(txt) {
+  const d = JSON.parse(txt); if (!d || typeof d !== 'object' || d.game !== GAME_ID) throw new Error('bad save');
+  const b = newState();
+  for (const k in b) if (!(k in d)) d[k] = b[k];
+  for (const k of ['st', 'opts', 'next']) d[k] = Object.assign(b[k], d[k]);
+  if (typeof fixSave === 'function') fixSave(d, b);
+  return d;
+}
+function resetState(keepOpts) { const o = S && S.opts, l = S && S.lang; S = newState(); if (keepOpts && o) { S.opts = o; S.lang = l; } }
+
+// ---- engine.js ----
+// ===== Abyss Reef — motorul jocului (fără DOM, rulează și în Node pentru simulări) =====
+function newState() {
+  return {
+    game: GAME_ID, v: VERSION, lang: null, created: now(), last: now(), seed: (Math.random() * 2 ** 31) | 0,
+    c: 5, total: 0, life: 0, pearl: 0, tide: 0, tideEarned: 0,
+    own: HAB.map(() => 0), gup: [], perk: [], part: { hull: 0, motor: 0, tank: 0, sonar: 0, lamp: 0 }, sp: SPECIES.map(() => 0),
+    ch: 0, obj: [0, 0, 0, 0, 0], lantern: 0, won: 0, dive: null, maxD: 0,
+    st: { taps: 0, whale: 0, bought: 0, ups: 0, dives: 0, scan: 0, pearlT: 0, storm: 0, wreck: 0, abil: 0, tides: 0, streak: 0, away: 0, play: 0, best: 0, tok: 0 },
+    buffs: [], cd: {}, storm: null, wreck: null,
+    next: { whale: 0, storm: 0, dive: 0, tok: 0 },
+    ach: [], ev: null, day: null, skin: 'classic', skins: ['classic'],
+    tut: 0, story: -1, opts: { sfx: 1, mus: 1, vol: 0.6, sci: 0, motion: 1 }
+  };
+}
+const LIVE = { whale: null, tok: null, cr: [], bub: [] };
+
+// ---------- multiplicatori ----------
+function perkM(e) { let m = 1; for (const r of PERK) if (r.e === e && r.m && has(S.perk, r.id)) m *= r.m; return m; }
+function perkHas(e) { return PERK.some(r => r.e === e && has(S.perk, r.id)); }
+function gupM(e) { let m = 1; for (const g of GUP) if (g.e === e && has(S.gup, g.id)) m *= g.m; return m; }
+function gupSum(e) { let m = 0; for (const g of GUP) if (g.e === e && has(S.gup, g.id)) m += g.m; return m; }
+function frontier() { return S.won ? Math.max(0, Math.floor(Math.log10(Math.max(1, S.life))) - 21) : 0; }
+function spLv(i) { let l = 0; for (const t of SCAN_LV) if (S.sp[i] >= t) l++; return l; }
+function spCount() { return S.sp.filter(x => x > 0).length; }
+function spAt(n) { return S.sp.filter(x => x >= n).length; }
+function zoneDone(z) { for (let i = z * 8; i < z * 8 + 8; i++) if (!S.sp[i]) return false; return true; }
+function spM() { let l = 0; for (let i = 0; i < SPECIES.length; i++) l += spLv(i); let m = 1 + SP_BONUS * l; for (let z = 0; z < 5; z++) if (zoneDone(z)) m *= 1.25; return m; }
+function globalM() {
+  return achM() * (1 + 0.04 * S.tideEarned) * gupM('all') * perkM('all') * Math.pow(1.25, S.ch) * spM() * Math.pow(1.25, frontier()) * buffM('prod');
+}
+function habM(i) { let m = 1; for (const t of HAB_MS) if (S.own[i] >= t) m *= 2; return m * gupM('z' + Math.floor(i / 3)); }
+function habRate(i) { return HAB[i].r * S.own[i] * habM(i) * globalM(); }
+function rate() { let r = 0; for (let i = 0; i < HAB.length; i++) if (S.own[i]) r += HAB[i].r * S.own[i] * habM(i); return r * globalM(); }
+function tapPower() { return (gupM('tap') * perkM('tap') * weekM('tap') * achM() + gupSum('tapPct') * rate()) * buffM('tap'); }
+function whaleFreq() { return weekM('whaleFreq'); }
+function pearlM() { return gupM('pearl') * perkM('pearl') * weekM('pearl') * buffM('pearl'); }
+function offCap() { return 3600 * (4 + (perkHas('offCap') ? 4 : 0)); }
+function offEff() { return 0.5; }
+function costMul() { return perkHas('cost') ? 0.9 : 1; }
+function earn(g) { S.c += g; S.total += g; S.life += g; if (g) prog('earn', g); }
+function addPearl(n) { S.pearl += n; S.st.pearlT += n; if (n) prog('pearl', n); }
+
+// ---------- habitate ----------
+function costOf(i, k) { return HAB[i].c * Math.pow(COST_GROW, k) * costMul(); }
+function costN(i, k, n) { return HAB[i].c * costMul() * Math.pow(COST_GROW, k) * (Math.pow(COST_GROW, n) - 1) / (COST_GROW - 1); }
+function maxBuy(i, k, money) { const c = HAB[i].c * costMul() * Math.pow(COST_GROW, k); return Math.max(0, Math.floor(Math.log(money * (COST_GROW - 1) / c + 1) / Math.log(COST_GROW) + 1e-9)); }
+function habOpen(i) { return Math.floor(i / 3) <= S.ch; }
+function buyHab(i, n) {
+  if (!habOpen(i)) return 0;
+  if (n === 'max') n = maxBuy(i, S.own[i], S.c);
+  if (n < 1) return 0;
+  const c = costN(i, S.own[i], n); if (c > S.c * (1 + 1e-9)) return 0;
+  S.c = Math.max(0, S.c - c); S.own[i] += n; S.st.bought += n; prog('buy', n);
+  if (S.tut === 1 && i === 0) { S.tut = 2; emit('tut'); }
+  emit('buy', i); return n;
+}
+function totalHab() { return S.own.reduce((a, b) => a + b, 0); }
+function gupVisible(g) { return !has(S.gup, g.id) && g.req(S); }
+function buyGup(id) { const g = GUP.find(x => x.id === id); if (!g || !gupVisible(g)) return false; const c = g.c * costMul(); if (S.c < c * (1 - 1e-9)) return false; S.c = Math.max(0, S.c - c); S.gup.push(id); S.st.ups++; emit('up', id); return true; }
+function upsAvailable() { return GUP.filter(g => gupVisible(g) && S.c >= g.c * costMul()).length; }
+
+// ---------- submarinul ----------
+function partLv(id) { return S.part[id] || 0; }
+function partCost(id) { const p = PART.find(x => x.id === id), l = partLv(id); return l >= PART_MAX ? null : Math.ceil(p.c * Math.pow(PART_GROW, l)); }
+function buyPart(id) { const c = partCost(id); if (c == null || S.pearl < c) return false; S.pearl -= c; S.part[id] = partLv(id) + 1; prog('part', 1); emit('part', id); return true; }
+function partTotal() { return PART.reduce((a, p) => a + partLv(p.id), 0); }
+function hullMax() { return 50 * Math.pow(1.32, partLv('hull')); }
+function zoneMax() { return S.won ? ZONE_D[4] : ZONE_D[Math.min(S.ch, 4)]; }
+function maxDepth() { return Math.min(hullMax(), zoneMax()); }
+function speed() { return 3 * Math.pow(1.25, partLv('motor')) * buffM('speed'); }
+function o2Sec() { return 40 * (1 + 0.2 * partLv('tank')) * (perkHas('o2') ? 1.5 : 1); }
+function scanCh() { return Math.min(0.95, 0.08 * partLv('sonar') + gupSum('scan') + (perkHas('scan') ? 0.15 : 0)); }
+function spawnInt() { return 2.5 * Math.pow(0.93, partLv('lamp')); }
+const BUB_INT = 3;
+function zoneOf(d) { for (let z = 0; z < 5; z++) if (d <= ZONE_D[z]) return z; return 4; }
+function depthNow() { const d = S.dive; if (!d) return 0; return Math.min(d.max, d.v * Math.max(0, now() - d.t0) / 1000); }
+function bubVal(d) { return (1 + d / 60) * pearlM(); }
+function autoPearl() { return Math.min(0.9, 0.3 + 0.05 * partLv('sonar')); }
+function startDive() {
+  if (S.dive || S.storm && S.storm.shelter > now()) return false; const t = now();
+  S.dive = { t0: t, end: t + o2Sec() * 1000 * (S.eel ? 0.5 : 1), max: maxDepth(), v: speed(), ns: t + 1200, nb: t + 1500, p: 0 }; S.eel = 0;
+  S.st.dives++; prog('dives', 1); emit('dive'); return true;
+}
+function pickSpecies(d) {
+  const top = Math.min(4, S.won ? 4 : S.ch); let c = [];
+  for (let i = 0; i < SPECIES.length; i++) { const s = SPECIES[i]; if (s.d <= d + 2 && s.d >= d - 70 && Math.floor(i / 8) <= top) c.push(i); }
+  if (!c.length) { for (let i = 0; i < SPECIES.length; i++) if (SPECIES[i].d <= d + 2 && Math.floor(i / 8) <= top) c.push(i); if (!c.length) c = [0]; }
+  let tot = 0; for (const i of c) tot += SPECIES[i].w; let x = rnd() * tot; for (const i of c) { x -= SPECIES[i].w; if (x <= 0) return i; } return c[c.length - 1];
+}
+function scanSp(i, n = 1) {
+  const was = S.sp[i], l0 = spLv(i); S.sp[i] += n; S.st.scan += n; prog('scan', n); const l1 = spLv(i);
+  if (!was) { evGain(2); emit('discover', i); } else if (l1 > l0) emit('spUp', { i, l: l1 });
+  return l1 > l0;
+}
+function spawnCreature(t) {
+  const d = depthNow(), i = pickSpecies(d); const c = { i, t0: t, dur: 5200, y: rr(0.3, 0.8), dir: rnd() < 0.5 ? 1 : -1 };
+  if (rnd() < scanCh() || S.buffs.some(b => b.src === 'ping' && b.end > t)) { scanSp(i); c.auto = 1; }
+  LIVE.cr.push(c);
+}
+function tapCreature(k) { const c = LIVE.cr[k]; if (!c || c.done || c.auto) return null; c.done = 1; const up = scanSp(c.i); if (S.tut === 2) { S.tut = 3; emit("tut"); } return { i: c.i, up }; }
+function tapBubble(k) { const b = LIVE.bub[k]; if (!b) return 0; LIVE.bub.splice(k, 1); addPearl(b.v); return b.v; }
+function diveTick(t) {
+  const D = S.dive;
+  if (!D) { if (t >= S.next.dive && !(S.storm && S.storm.shelter > t)) startDive(); return; }
+  const d = depthNow(); if (d > S.maxD) S.maxD = d;
+  if (t >= D.ns) { spawnCreature(t); D.ns = t + spawnInt() * 1000 * rr(0.7, 1.3); }
+  if (t >= D.nb) { LIVE.bub.push({ x: rr(0.15, 0.85), t0: t, dur: 4500, v: bubVal(d) }); D.nb = t + BUB_INT * 1000 * rr(0.7, 1.3); }
+  for (let k = LIVE.bub.length - 1; k >= 0; k--) { const b = LIVE.bub[k]; if (t - b.t0 > b.dur) { LIVE.bub.splice(k, 1); const v = b.v * autoPearl(); addPearl(v); D.p += v; } }
+  LIVE.cr = LIVE.cr.filter(c => t - c.t0 < c.dur);
+  if (S.ch >= 2 && !S.wreck && !D.wk && d >= 100 && d >= D.max - 1) { D.wk = 1; if (rnd() < 0.3) spawnWreck(); }
+  if (t >= D.end) { S.dive = null; LIVE.cr = []; S.next.dive = t + SURFACE_T * 1000; emit('surface', D); }
+}
+// estimare pentru offline și pentru interfață: perle/s și scanări/s cu scufundări automate
+function pearlRate() { const o2 = o2Sec(), md = maxDepth(), v = speed(); const tReach = Math.min(o2, md / v); const avgD = (md * tReach / 2 + md * (o2 - tReach)) / o2; return (o2 / BUB_INT) * bubVal(avgD) * autoPearl() / (o2 + SURFACE_T); }
+
+// ---------- atingere ----------
+function tap(auto) {
+  const g = tapPower(); earn(g);
+  if (!auto) { S.st.taps++; prog('taps', 1); if (S.tut === 0 && S.st.taps >= 10) { S.tut = 1; emit('tut'); } }
+  return g;
+}
+
+// ---------- prestigiu: maree (expediție nouă) ----------
+function tideOpen() { return S.ch >= 3; }
+function tidesFor(t) { return Math.floor(Math.pow(t / 1e10, 0.2)); }
+function canTide() { return tideOpen() && tidesFor(S.total) >= 1; }
+function newTide() {
+  if (!canTide()) return 0;
+  const n = tidesFor(S.total); S.tide += n; S.tideEarned += n; S.st.tides++;
+  S.c = perkHas('start') ? 1e5 : 0; S.total = 0; S.own = HAB.map(() => 0); S.gup = []; S.buffs = [];
+  emit('tide', n); return n;
+}
+function buyPerk(id) { const r = PERK.find(x => x.id === id); const i = PERK.indexOf(r); if (!r || has(S.perk, id) || S.tide < r.c) return false; if (i > 0 && !has(S.perk, PERK[i - 1].id)) return false; S.tide -= r.c; S.perk.push(id); emit('perk', id); return true; }
+
+// ---------- abilități ----------
+function abilOpen(a) { return S.ch >= a.unlock; }
+function abilCd(a) { return a.cd * (perkHas('cd') ? 0.75 : 1) * 1000; }
+function abilReady(id) { const a = ABIL.find(x => x.id === id); return abilOpen(a) && (S.cd[id] || 0) <= now(); }
+function useAbil(id) {
+  const a = ABIL.find(x => x.id === id); if (!a || !abilReady(id)) return false;
+  S.cd[id] = now() + abilCd(a);
+  if (id === 'ping') addBuff('none', 1, a.dur, 'ping');
+  if (id === 'tide') addBuff('prod', 3, a.dur, 'tide');
+  if (id === 'frenzy') addBuff('tap', 5, a.dur, 'frenzy');
+  S.st.abil++; prog('abil', 1); emit('abil', id); return true;
+}
+
+// ---------- balena ----------
+function schedWhale(first) { S.next.whale = now() + (first ? 4000 : rr(55, 140) * 1000 / whaleFreq()); }
+function spawnWhale() { LIVE.whale = { t0: now(), dur: 14000, y: rr(0.16, 0.3) }; emit('whale'); }
+function catchWhale() {
+  if (!LIVE.whale) return null; LIVE.whale = null; S.st.whale++; prog('whale', 1);
+  const m = gupM('whale') * perkM('whale'); const x = rnd(); let r;
+  if (S.tut === 3) { S.tut = 4; emit('tut'); }
+  if (x < 0.42) { const g = Math.max(40, rate() * 75 + tapPower() * 30) * m; earn(g); r = { k: 'c', n: g }; }
+  else if (x < 0.75) { addBuff('prod', 3, 20 * Math.sqrt(m), 'whale'); r = { k: 'boost' }; }
+  else if (x < 0.9) { const n = Math.max(5, bubVal(maxDepth()) * 6 * Math.sqrt(m)); addPearl(n); r = { k: 'pearl', n }; }
+  else { addBuff('tap', 7, 25, 'whaleTap'); r = { k: 'taps' }; }
+  schedWhale(); emit('whaleCaught', r); return r;
+}
+
+// ---------- furtuna și epava (zona 3+) ----------
+function schedStorm() { S.next.storm = now() + rr(240, 400) * 1000; }
+function spawnStorm() { S.storm = { end: now() + 30000 }; emit('storm'); }
+function stormChoose(c) {
+  if (!S.storm || S.storm.ch != null) return false; const t = now();
+  if (c === 0) { S.storm = { ch: 0, shelter: t + 45000 }; if (S.dive) { S.dive.end = Math.min(S.dive.end, t); } }
+  else { S.storm = null; schedStorm(); addBuff('prod', 0.5, 45, 'storm'); addBuff('pearl', 2, 45, 'stormP'); }
+  S.st.storm++; prog('storm', 1); emit('stormDone', c); return true;
+}
+function spawnWreck() { S.wreck = { end: now() + 30000 }; emit('wreck'); }
+function wreckChoose(c) {
+  if (!S.wreck) return null; let out;
+  if (c === 0) { out = { k: 'c', n: Math.max(500, rate() * 150) }; earn(out.n); }
+  else if (rnd() < 0.7) { out = { k: 'pearl', n: Math.max(30, bubVal(maxDepth()) * 15) }; addPearl(out.n); }
+  else { S.eel = 1; out = { k: 'eel' }; }
+  S.wreck = null; S.st.wreck++; prog('wreck', 1); emit('wreckDone', out); return out;
+}
+
+// ---------- campania ----------
+function objVal(o) {
+  switch (o[0]) {
+    case 'own': return S.own[o[2]]; case 'species': return spCount(); case 'dives': return S.st.dives; case 'whale': return S.st.whale;
+    case 'rate': return rate(); case 'part': return partTotal(); case 'silver': return spAt(SCAN_LV[1]); case 'gold': return spAt(SCAN_LV[2]);
+    case 'storm': return S.st.storm; case 'wreck': return S.st.wreck; case 'tides': return S.st.tides; case 'ach': return S.ach.length;
+  }
+  return 0;
+}
+function objDone(ch, j) { return !!(S.obj[ch] & (1 << j)); }
+function chObjDone(ch) { return CH[ch].o.every((_, j) => objDone(ch, j)); }
+function checkObj() {
+  if (S.won) return; const ch = S.ch;
+  CH[ch].o.forEach((o, j) => { if (!objDone(ch, j) && objVal(o) >= o[1]) { S.obj[ch] |= 1 << j; addPearl(5 * (ch + 1)); emit('obj', { ch, j }); } });
+}
+function gateCost() { const C = CH[S.ch]; return C.lantern ? { c: C.lantern[S.lantern], pearl: C.lanternP[S.lantern] } : C.gate; }
+function canPay(c) { return S.c >= (c.c || 0) * (1 - 1e-9) && S.pearl >= (c.pearl || 0) * (1 - 1e-9); }
+function pay(c) { S.c = Math.max(0, S.c - (c.c || 0)); S.pearl = Math.max(0, S.pearl - (c.pearl || 0)); }
+function canGate() { return !S.won && chObjDone(S.ch) && canPay(gateCost()); }
+function buildGate() {
+  if (!canGate()) return false; pay(gateCost()); const C = CH[S.ch];
+  if (C.lantern) { S.lantern++; emit('lantern', S.lantern); if (S.lantern >= C.lantern.length) { S.won = 1; if (!S.sp[39]) scanSp(39); gainSkin('leviathan'); emit('won'); } return true; }
+  gainSkin(SKINS.find(s => s.ch === S.ch).id); S.ch++;
+  if (S.ch === 2) schedStorm();
+  emit('chapter', S.ch); return true;
+}
+
+// ---------- recompense, trofee, zilnic (pentru kit) ----------
+function giveReward(r) {
+  const [k, n] = r;
+  if (k === 'pearl') addPearl(Math.max(n, bubVal(maxDepth()) * n / 4));
+  else if (k === 'c') earn(Math.max(n, rate() * n));
+  else if (k === 'tide') { S.tide += n; S.tideEarned += n; }
+  else if (k === 'scan') for (let j = 0; j < n; j++) { const top = Math.min(4, S.ch) * 8 + 7; const c = []; for (let i = 0; i <= top; i++) if (SPECIES[i].d <= maxDepth() + 2) c.push(i); scanSp(c.length ? pick(c) : 0, 3); }
+}
+function achVal(a) {
+  switch (a[0]) {
+    case 'life': return S.life; case 'taps': return S.st.taps; case 'whale': return S.st.whale; case 'hab': return totalHab();
+    case 'ch': return S.ch + (S.won ? 1 : 0); case 'species': return spCount(); case 'silver': return spAt(SCAN_LV[1]); case 'gold': return spAt(SCAN_LV[2]);
+    case 'dives': return S.st.dives; case 'depth': return S.maxD + 1e-6; case 'part': return partTotal(); case 'tides': return S.st.tides;
+    case 'storm': return S.st.storm; case 'wreck': return S.st.wreck; case 'streak': return S.st.streak; case 'track': return S.ev ? S.ev.claimed : 0; case 'away': return S.st.away;
+  }
+  return 0;
+}
+function dailyOk(d) { return !(d[0] === 'abil' && S.ch < 1) && !(d[0] === 'pearl' && S.ch < 1); }
+function dailyN(d) { return d[0] === 'earn' ? Math.max(2000, rate() * 60 * d[1]) : d[0] === 'pearl' ? Math.max(30, Math.round(pearlRate() * 600)) : d[1]; }
+function prog(k, n) { dayProg(k, n); }
+
+// ---------- buclă ----------
+function tickGame(dt) {
+  const t = now(); const r = rate();
+  earn(r * dt); if (r > S.st.best) S.st.best = r;
+  if (S.buffs.some(b => b.src === 'frenzy' && b.end > t)) { S._fa = (S._fa || 0) + dt * 6; while (S._fa >= 1) { S._fa--; tap(true); } }
+  if (S.tut >= 2) diveTick(t);
+  if (S.tut >= 3) {
+    if (!S.next.whale) schedWhale(S.tut === 3);
+    if (LIVE.whale && t - LIVE.whale.t0 > LIVE.whale.dur) { LIVE.whale = null; if (S.tut === 3) S.next.whale = t + 1500; else schedWhale(); }
+    if (!LIVE.whale && t >= S.next.whale) spawnWhale();
+  }
+  if (S.ch >= 2) {
+    if (!S.next.storm) schedStorm();
+    if (S.storm && S.storm.ch == null && S.storm.end <= t) stormChoose(1);
+    if (S.storm && S.storm.ch === 0 && S.storm.shelter <= t) { S.storm = null; schedStorm(); }
+    if (!S.storm && t >= S.next.storm) { spawnStorm(); }
+    if (S.wreck && S.wreck.end <= t) wreckChoose(0);
+  }
+}
+function tickSlow() { checkObj(); }
+
+// ---------- offline ----------
+function offlineGain(sec) {
+  const eff = Math.min(sec, offCap()), k = offEff();
+  const g = rate() * eff * k, p = pearlRate() * eff * k; const dv = Math.floor(eff * k / (o2Sec() + SURFACE_T));
+  earn(g); addPearl(p); S.st.dives += dv; S.dive = null; LIVE.cr = []; LIVE.bub = [];
+  return { sec, cap: offCap(), eff: k, g, p, dv };
+}
+function fixSave(d, b) {
+  while (d.own.length < HAB.length) d.own.push(0); while (d.sp.length < SPECIES.length) d.sp.push(0);
+  d.part = Object.assign(b.part, d.part); d.dive = null;
+}
+if (typeof module !== 'undefined') module.exports = {};
+
+// ---- kit/audio.js ----
+// ===== kit comun: sunet (WebAudio). Jocul definește MUSIC = { chords, scale, step, pad?, lead? } =====
+const AU = { ctx: null, master: null, sfxG: null, musG: null, nextNote: 0, step: 0, chord: 0 };
+function auInit() {
+  if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  AU.ctx = new C(); AU.master = AU.ctx.createGain(); AU.master.connect(AU.ctx.destination);
+  AU.sfxG = AU.ctx.createGain(); AU.sfxG.connect(AU.master); AU.musG = AU.ctx.createGain(); AU.musG.connect(AU.master);
+  const d = AU.ctx.createDelay(); d.delayTime.value = 0.33; const fb = AU.ctx.createGain(); fb.gain.value = 0.32; AU.musG.connect(d); d.connect(fb); fb.connect(d); d.connect(AU.master);
+  auVol();
+}
+function auVol() { if (!AU.ctx) return; AU.master.gain.value = S.opts.vol; AU.sfxG.gain.value = S.opts.sfx ? 0.5 : 0; AU.musG.gain.value = S.opts.mus ? 0.16 : 0; }
+function tone(f, t0, dur, type, g, dest, slide) {
+  const c = AU.ctx, o = c.createOscillator(), a = c.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur);
+  a.gain.setValueAtTime(0.0001, t0); a.gain.exponentialRampToValueAtTime(g || 0.3, t0 + 0.012); a.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(a); a.connect(dest || AU.sfxG); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+let lastTap = 0;
+function sfx(k) {
+  if (!AU.ctx || !S.opts.sfx) return; const t = AU.ctx.currentTime;
+  if (k === 'tap') { if (t - lastTap < 0.05) return; lastTap = t; tone(660 + Math.random() * 120, t, 0.09, 'triangle', 0.18); }
+  else if (k === 'buy') { tone(523, t, 0.1, 'triangle', 0.25); tone(784, t + 0.07, 0.14, 'triangle', 0.22); }
+  else if (k === 'up') { [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * 0.06, 0.16, 'triangle', 0.2)); }
+  else if (k === 'bonus' || k === 'air') { [880, 1109, 1319, 1760].forEach((f, i) => tone(f, t + i * 0.08, 0.3, 'sine', 0.22)); }
+  else if (k === 'ach') { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.09, 0.35, 'square', 0.08)); }
+  else if (k === 'ev') { tone(1568, t, 0.5, 'sine', 0.2); tone(2093, t + 0.12, 0.6, 'sine', 0.15); }
+  else if (k === 'err') tone(180, t, 0.18, 'sawtooth', 0.12, null, 120);
+  else if (k === 'abil' || k === 'whistle') { tone(1200, t, 0.25, 'sine', 0.12, null, 1500); }
+  else if (k === 'bad' || k === 'storm') { tone(70, t, 1.2, 'sawtooth', 0.15, null, 40); }
+  else if (k === 'big' || k === 'bridge') { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * 0.12, 0.5, 'triangle', 0.2)); }
+}
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+function musicTick() {
+  if (!AU.ctx || !S.opts.mus) return; const c = AU.ctx; if (AU.nextNote < c.currentTime) AU.nextNote = c.currentTime + 0.05;
+  while (AU.nextNote < c.currentTime + 0.4) {
+    const t = AU.nextNote, s = AU.step++;
+    if (s % 16 === 0) { AU.chord = (AU.chord + 1) % MUSIC.chords.length; for (const m of MUSIC.chords[AU.chord]) tone(mf(m), t, MUSIC.step * 15, MUSIC.pad || 'sine', 0.06, AU.musG); }
+    if (s % 2 === 0 && Math.random() < 0.7) { const root = MUSIC.chords[AU.chord][0] + 24; tone(mf(root + MUSIC.scale[Math.floor(Math.random() * MUSIC.scale.length)]), t, MUSIC.step * 2.4, MUSIC.lead || 'triangle', 0.07, AU.musG); }
+    AU.nextNote += MUSIC.step;
+  }
+}
+
+// ---- scene.js ----
+// ===== Abyss Reef — scena (canvas): coloana de apă, submarinul, creaturile, bulele, balena =====
+const SC = { cv: null, cx: null, w: 1, h: 1, dpr: 1, t: 0, parts: [], floats: [], ripples: [], motes: [] };
+const DEEP_C = [[124, 214, 228], [46, 140, 150], [24, 70, 110], [14, 22, 60], [8, 4, 22]];
+function sceneInit() {
+  SC.cv = document.getElementById('sc'); SC.cx = SC.cv.getContext('2d');
+  for (let i = 0; i < 50; i++) SC.motes.push([Math.random(), Math.random(), Math.random()]);
+  sceneResize(); addEventListener('resize', sceneResize);
+}
+function sceneResize() { const r = SC.cv.getBoundingClientRect(); SC.dpr = Math.min(2, devicePixelRatio || 1); SC.w = Math.max(1, r.width); SC.h = Math.max(1, r.height); SC.cv.width = SC.w * SC.dpr; SC.cv.height = SC.h * SC.dpr; }
+function kk() { return Math.min(SC.w / 640, SC.h / 400) + 0.25; }
+function surfY() { return SC.h * (0.14 - 0.2 * Math.min(1, depthNow() / 40)); }
+function waterCol(d) { const f = Math.min(1, d / 600) * (DEEP_C.length - 1), i = Math.min(DEEP_C.length - 2, Math.floor(f)), p = f - i; const a = DEEP_C[i], b = DEEP_C[i + 1]; return a.map((v, j) => Math.round(v + (b[j] - v) * p)); }
+const rgb = (a, m = 1) => `rgb(${a.map(v => Math.round(v * m)).join(',')})`;
+function subPos() { const k = kk(), d = depthNow(), s0 = SC.h * 0.14; if (!S.dive) return { x: SC.w * 0.5, y: s0 + 4 * k }; const p = Math.min(1, d / 30); return { x: SC.w * 0.5 + Math.sin(SC.t * 0.7) * 10 * k, y: s0 + 4 * k + (SC.h * 0.5 - s0) * p + Math.sin(SC.t * 1.3) * 4 * k }; }
+function crPos(c) { const p = (now() - c.t0) / c.dur; return { x: SC.w * (c.dir > 0 ? -0.08 + 1.16 * p : 1.08 - 1.16 * p), y: SC.h * c.y + Math.sin(p * 9 + c.i) * 8 * kk() }; }
+function bubPos(b) { const p = (now() - b.t0) / b.dur; return { x: SC.w * b.x + Math.sin(p * 10 + b.x * 20) * 10 * kk(), y: SC.h * (1.02 - 0.75 * p) }; }
+function whalePos() { const a = LIVE.whale, p = Math.min(1, (now() - a.t0) / a.dur); return { x: SC.w * (1.15 - 1.3 * p), y: SC.h * a.y + Math.sin(p * 12) * 5 * kk() }; }
+function tokPos() { const a = LIVE.tok, p = (now() - a.t0) / a.dur; return { x: SC.w * a.x + Math.sin(p * 6) * 30, y: SC.h * (0.32 + 0.08 * Math.sin(p * 3)) }; }
+function sceneHit(x, y) {
+  const k = kk();
+  if (LIVE.whale) { const a = whalePos(); if (Math.hypot(x - a.x, (y - a.y) * 1.6) < 52 * k) return { t: 'whale' }; }
+  if (LIVE.tok) { const a = tokPos(); if (Math.hypot(x - a.x, y - a.y) < 30 * k) return { t: 'tok' }; }
+  for (let i = LIVE.cr.length - 1; i >= 0; i--) { const c = LIVE.cr[i]; if (c.done || c.auto) continue; const a = crPos(c); if (Math.hypot(x - a.x, y - a.y) < 34 * k) return { t: 'cr', i }; }
+  for (let i = LIVE.bub.length - 1; i >= 0; i--) { const a = bubPos(LIVE.bub[i]); if (Math.hypot(x - a.x, y - a.y) < 26 * k) return { t: 'bub', i }; }
+  return null;
+}
+function draw(dt) {
+  const c = SC.cx, w = SC.w, h = SC.h, k = kk(); SC.t += dt; const T = SC.t, mo = S.opts.motion;
+  c.setTransform(SC.dpr, 0, 0, SC.dpr, 0, 0);
+  const d = depthNow(), sy = surfY(), storm = S.storm && S.storm.ch == null || S.buffs.some(b => b.src === 'storm' && b.end > now());
+  // cer
+  const g0 = c.createLinearGradient(0, 0, 0, Math.max(1, sy)); g0.addColorStop(0, storm ? '#3a4458' : '#3f8fc8'); g0.addColorStop(1, storm ? '#6a7488' : '#a8dcf4'); c.fillStyle = g0; c.fillRect(0, 0, w, sy);
+  if (!storm) { c.fillStyle = '#fff6c8'; c.beginPath(); c.arc(w * 0.5, sy * 0.45, 14 * k, 0, 7); c.fill(); }
+  // apa: culoarea depinde de adâncime
+  const top = waterCol(d * 0.6), bot = waterCol(Math.min(600, d + 120));
+  const g = c.createLinearGradient(0, Math.max(0, sy), 0, h); g.addColorStop(0, rgb(top)); g.addColorStop(1, rgb(bot)); c.fillStyle = g; c.fillRect(0, Math.max(0, sy), w, h - Math.max(0, sy));
+  // raze de lumină
+  if (d < 150) { c.globalAlpha = 0.12 * (1 - d / 150); c.fillStyle = '#fff'; for (let i = 0; i < 5; i++) { const x = (i * 0.23 + 0.05) * w + Math.sin(T * 0.3 + i) * 20; c.beginPath(); c.moveTo(x, sy); c.lineTo(x + 30 * k, sy); c.lineTo(x + 90 * k, h); c.lineTo(x + 40 * k, h); c.fill(); } c.globalAlpha = 1; }
+  // particule în apă (se mișcă în sus când submarinul coboară)
+  c.fillStyle = 'rgba(255,255,255,.35)'; for (const m of SC.motes) { const yy = ((m[1] - (mo ? d / 300 + T * 0.01 * m[2] : 0)) % 1 + 1) % 1; c.fillRect(m[0] * w, sy + yy * (h - sy), 1.6, 1.6); }
+  if (d > 260) { for (const m of SC.motes.slice(0, 16)) { c.fillStyle = `rgba(120,255,220,${0.3 + 0.4 * Math.abs(Math.sin(T + m[2] * 9))})`; c.beginPath(); c.arc(m[2] * w, sy + m[0] * (h - sy), 2 * k, 0, 7); c.fill(); } }
+  // valuri
+  c.fillStyle = storm ? 'rgba(60,80,100,.9)' : 'rgba(220,245,255,.85)'; c.beginPath(); c.moveTo(0, sy); for (let x = 0; x <= w + 10; x += 10) c.lineTo(x, sy + Math.sin(x * 0.04 + T * (storm ? 5 : 2)) * (storm ? 5 : 2) * k); c.lineTo(w, sy + 6 * k); c.lineTo(0, sy + 6 * k); c.fill();
+  // stația pe apă
+  station(w * 0.66, sy, k);
+  // reciful (vizibil aproape de suprafață)
+  if (d < 40) reef(h, k, T, 1 - d / 40);
+  // bule cu perle
+  for (const b of LIVE.bub) { const a = bubPos(b); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; c.fillStyle = 'rgba(200,240,255,.25)'; c.beginPath(); c.arc(a.x, a.y, 15 * k, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#fffaf0'; c.beginPath(); c.arc(a.x, a.y, 6 * k, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(a.x - 2 * k, a.y - 2 * k, 2 * k, 0, 7); c.fill(); }
+  // creaturile
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const cr of LIVE.cr) {
+    const a = crPos(cr), s = SPECIES[cr.i], fresh = !S.sp[cr.i] || (cr.done || cr.auto) && S.sp[cr.i] === 1;
+    c.save(); c.translate(a.x, a.y); if (cr.dir > 0) c.scale(-1, 1);
+    c.shadowColor = d > 140 ? '#7fffe0' : 'rgba(255,255,255,.6)'; c.shadowBlur = (d > 140 ? 20 : 8) * k; c.font = (cr.i === 39 ? 54 : 30) * k + 'px serif'; c.globalAlpha = cr.done || cr.auto ? 0.6 : 1; c.fillText(s.ico, 0, 0); c.restore(); c.globalAlpha = 1; c.shadowBlur = 0;
+    if (cr.done || cr.auto) { c.strokeStyle = '#7fffb0'; c.lineWidth = 2; c.beginPath(); c.arc(a.x, a.y, 22 * k, 0, 7); c.stroke(); c.font = 'bold ' + 11 * k + 'px Trebuchet MS'; c.fillStyle = '#7fffb0'; c.fillText('✓', a.x + 18 * k, a.y - 18 * k); }
+    else if (!S.sp[cr.i]) { c.font = 'bold ' + 12 * k + 'px Trebuchet MS'; c.fillStyle = '#ffe36b'; c.fillText('?', a.x + 18 * k, a.y - 18 * k); }
+  }
+  c.textBaseline = 'alphabetic';
+  // submarinul
+  const sk = SKINS.find(s => s.id === S.skin) || SKINS[0]; const P = subPos(); sub(P.x, P.y, k, sk, T, !!S.dive && d > 60);
+  // balena
+  if (LIVE.whale) { const a = whalePos(); whale(a.x, a.y, k, T); }
+  if (LIVE.tok) { const a = tokPos(), z = season(); c.shadowColor = '#fff'; c.shadowBlur = 16 * k; c.font = (26 * k) + 'px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(z ? SEASON_ICO[z.s.id] : '❄️', a.x, a.y); c.shadowBlur = 0; c.textBaseline = 'alphabetic'; }
+  // particule de sezon
+  const z = S.tut >= 4 ? season() : null;
+  if (z && mo) {
+    if (SC.parts.length < 30 && Math.random() < dt * 6) SC.parts.push({ x: Math.random() * w, y: -10, v: 16 + Math.random() * 22, s: Math.random() * 6.28 });
+    for (let i = SC.parts.length - 1; i >= 0; i--) { const p = SC.parts[i]; p.y += p.v * dt * k; p.x += Math.sin(T + p.s) * 10 * dt; if (p.y > sy + 4) { SC.parts.splice(i, 1); continue; } c.fillStyle = { frost: 'rgba(255,255,255,.9)', bloom: 'rgba(255,183,208,.9)', sun: 'rgba(255,220,90,.9)', harvest: 'rgba(240,140,50,.9)' }[z.s.id]; c.beginPath(); c.arc(p.x, p.y, 2.2 * k, 0, 7); c.fill(); }
+  }
+  // ploaie de furtună
+  if (storm && mo) { c.strokeStyle = 'rgba(200,220,255,.5)'; c.lineWidth = 1; for (let i = 0; i < 30; i++) { const x = ((i * 37 + T * 300) % (w + 40)) - 20, y = ((i * 53 + T * 500) % sy); c.beginPath(); c.moveTo(x, y); c.lineTo(x - 4, y + 10); c.stroke(); } }
+  // adâncime și oxigen
+  depthGauge(c, w, h, k, d);
+  for (let i = SC.floats.length - 1; i >= 0; i--) { const f = SC.floats[i]; f.t += dt; if (f.t > 1) { SC.floats.splice(i, 1); continue; } c.globalAlpha = 1 - f.t; c.font = 'bold ' + (15 * k) + 'px Trebuchet MS,sans-serif'; c.textAlign = 'center'; c.fillStyle = f.col || '#fff'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 3; c.strokeText(f.s, f.x, f.y - f.t * 40); c.fillText(f.s, f.x, f.y - f.t * 40); }
+  c.globalAlpha = 1;
+}
+function depthGauge(c, w, h, k, d) {
+  const T = L(), x = w - 16 * k, y0 = surfY() + 30 * k, y1 = h * 0.72, md = Math.max(1, maxDepth());
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x - 3 * k, y0, 6 * k, y1 - y0);
+  c.fillStyle = '#7fe0ff'; c.fillRect(x - 3 * k, y0, 6 * k, (y1 - y0) * Math.min(1, d / md));
+  c.textAlign = 'right'; c.font = 'bold ' + (13 * k) + 'px Trebuchet MS'; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 3;
+  const s1 = Math.round(d) + ' / ' + Math.round(md) + ' m'; c.strokeText(s1, x - 8 * k, y1 + 4 * k); c.fillText(s1, x - 8 * k, y1 + 4 * k);
+  let s2;
+  if (S.dive) { const left = Math.max(0, (S.dive.end - now()) / 1000); s2 = '🫁 ' + Math.ceil(left) + T.s; }
+  else if (S.storm && S.storm.ch === 0) s2 = '🌩️ ' + T.shelter;
+  else s2 = T.surfT + (S.tut >= 2 ? ' · ' + Math.max(0, Math.ceil((S.next.dive - now()) / 1000)) + T.s : '');
+  c.font = 'bold ' + (12 * k) + 'px Trebuchet MS'; c.strokeText(s2, x - 8 * k, y1 + 22 * k); c.fillText(s2, x - 8 * k, y1 + 22 * k);
+  c.textAlign = 'center';
+}
+function station(x, y, k) {
+  const c = SC.cx; c.fillStyle = '#6b7a8a'; c.fillRect(x - 40 * k, y - 10 * k, 80 * k, 10 * k);
+  c.fillStyle = '#e8eef4'; c.fillRect(x - 30 * k, y - 30 * k, 40 * k, 20 * k); c.fillStyle = '#ff7f6b'; c.fillRect(x - 30 * k, y - 34 * k, 40 * k, 5 * k);
+  c.fillStyle = '#9fd8ef'; c.fillRect(x - 25 * k, y - 25 * k, 8 * k, 7 * k); c.fillRect(x - 12 * k, y - 25 * k, 8 * k, 7 * k);
+  c.strokeStyle = '#4a5866'; c.lineWidth = 2 * k; c.beginPath(); c.moveTo(x + 22 * k, y - 10 * k); c.lineTo(x + 22 * k, y - 44 * k); c.lineTo(x + 36 * k, y - 10 * k); c.stroke();
+  c.fillStyle = '#4a5866'; c.fillRect(x - 36 * k, y, 6 * k, 14 * k); c.fillRect(x + 30 * k, y, 6 * k, 14 * k);
+}
+function reef(h, k, T, a) {
+  const c = SC.cx, w = SC.w, by = h; c.globalAlpha = a;
+  c.fillStyle = '#d8c38a'; c.beginPath(); c.moveTo(0, by); for (let x = 0; x <= w + 20; x += 20) c.lineTo(x, by - 18 * k - Math.sin(x * 0.03) * 6 * k); c.lineTo(w, by); c.fill();
+  const n = Math.min(30, 3 + Math.floor(Math.sqrt(totalHab()) * 2)); const cols = ['#ff7f6b', '#ffb347', '#c77dff', '#5fd3c6', '#ff6bd5', '#9be15d'];
+  for (let i = 0; i < n; i++) {
+    const x = ((i * 89 + 30) % (w - 20)) + 10, y = by - 16 * k - Math.sin(x * 0.03) * 6 * k, t = i % 3, col = cols[i % cols.length];
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 3 * k;
+    if (t === 0) { for (let j = -1; j <= 1; j++) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + j * 10 * k + Math.sin(T + i) * 4, y - 20 * k, x + j * 6 * k + Math.sin(T * 1.3 + i) * 6, y - 34 * k); c.stroke(); } }
+    else if (t === 1) { c.beginPath(); c.arc(x, y - 8 * k, 10 * k, Math.PI, 0); c.fill(); c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(x - 3 * k, y - 11 * k, 3 * k, 0, 7); c.fill(); }
+    else { c.strokeStyle = '#3c9a5a'; c.lineWidth = 2.5 * k; c.beginPath(); c.moveTo(x, y); for (let s = 1; s <= 6; s++) c.lineTo(x + Math.sin(T * 1.5 + s + i) * 6 * k, y - s * 9 * k); c.stroke(); }
+  }
+  c.globalAlpha = 1;
+}
+function sub(x, y, k, sk, T, light) {
+  const c = SC.cx;
+  if (light) { const g = c.createRadialGradient(x + 40 * k, y, 4, x + 90 * k, y + 10 * k, 120 * k); g.addColorStop(0, 'rgba(255,250,200,.45)'); g.addColorStop(1, 'rgba(255,250,200,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x + 28 * k, y - 4 * k); c.lineTo(x + 180 * k, y - 60 * k); c.lineTo(x + 180 * k, y + 70 * k); c.fill(); }
+  if (sk.glow) { c.shadowColor = sk.a; c.shadowBlur = 24 * k; }
+  c.fillStyle = sk.b; c.beginPath(); c.ellipse(x, y, 34 * k, 18 * k, 0, 0, 7); c.fill(); c.shadowBlur = 0;
+  c.fillRect(x - 10 * k, y - 26 * k, 18 * k, 12 * k); c.fillStyle = sk.a; c.fillRect(x - 2 * k, y - 34 * k, 3 * k, 9 * k);
+  c.fillStyle = '#bfefff'; c.strokeStyle = sk.a; c.lineWidth = 3 * k; c.beginPath(); c.arc(x + 14 * k, y - 2 * k, 8 * k, 0, 7); c.fill(); c.stroke();
+  c.beginPath(); c.arc(x - 8 * k, y + 1 * k, 5 * k, 0, 7); c.fill(); c.stroke();
+  c.save(); c.translate(x - 36 * k, y); c.rotate(T * 12); c.fillStyle = sk.a; c.fillRect(-2 * k, -9 * k, 4 * k, 18 * k); c.restore();
+}
+function whale(x, y, k, T) {
+  const c = SC.cx; c.fillStyle = '#4a6fa5'; c.beginPath(); c.ellipse(x, y, 54 * k, 22 * k, 0, 0, 7); c.fill();
+  c.beginPath(); c.moveTo(x + 46 * k, y); c.lineTo(x + 78 * k, y - 16 * k + Math.sin(T * 4) * 6 * k); c.lineTo(x + 74 * k, y + 14 * k + Math.sin(T * 4) * 6 * k); c.fill();
+  c.fillStyle = '#d8e6f4'; c.beginPath(); c.ellipse(x - 6 * k, y + 10 * k, 40 * k, 10 * k, 0, 0, Math.PI); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(x - 34 * k, y - 4 * k, 4 * k, 0, 7); c.fill(); c.fillStyle = '#222'; c.beginPath(); c.arc(x - 35 * k, y - 4 * k, 2 * k, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2 * k; const sp = (T * 2) % 1; c.globalAlpha = 1 - sp; c.beginPath(); c.moveTo(x - 20 * k, y - 22 * k); c.lineTo(x - 26 * k, y - 22 * k - 20 * k * sp); c.moveTo(x - 20 * k, y - 22 * k); c.lineTo(x - 14 * k, y - 22 * k - 20 * k * sp); c.stroke(); c.globalAlpha = 1;
+}
+
+// ---- kit/ui.js ----
+// ===== kit comun: interfața (meniu, file, listă, ferestre, setări, salvare, buclă) =====
+// Jocul definește în ui.js: TABS, badge(id), RENDER{tab:(it,T)}, toolsHtml(), ACT{a:(i,el)}, hudUpdate(), bannerHtml(),
+// tipState(), sceneTap(x,y), keyTap(), onStart(), ICO, rewText(r), skinSwatch(s), statVal(k), PORT, onEmit(k,d).
+const $ = id => document.getElementById(id);
+for (const l of LANGS) TX[l] = Object.assign({}, TXC[l], TX[l]);
+let tab = 'main', buyN = 1, playing = false, lastWall = 0, accUi = 0, accSave = 0;
+const LIST = { tab: null, map: {} }; const MQ = []; let modalOpen = false; let bannerH = '';
+const L = () => TX[S.lang] || TX.en;
+function fs(s, ...a) { return String(s).replace(/\{(\d)\}/g, (_, i) => a[i]); }
+const SUF = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td', 'Qad', 'Qid'];
+function fmt(n) {
+  if (!isFinite(n)) return '∞'; if (n < 0) return '-' + fmt(-n);
+  if (n < 1000) return n < 10 && n % 1 > 0.05 ? n.toFixed(1) : String(Math.floor(n));
+  if (S.opts.sci && n >= 1e6) return n.toExponential(2).replace('e+', 'e');
+  const e = Math.floor(Math.log10(n) / 3); if (e - 1 >= SUF.length) return n.toExponential(2).replace('e+', 'e');
+  const v = n / Math.pow(10, e * 3); return (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v)) + SUF[e - 1];
+}
+function fmtT(sec) {
+  sec = Math.max(0, Math.ceil(sec)); const T = L(), d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  if (d) return d + T.d + ' ' + h + T.h; if (h) return h + T.h + ' ' + String(m).padStart(2, '0') + T.m; if (m) return m + T.m + ' ' + String(s).padStart(2, '0') + T.s; return s + T.s;
+}
+function toast(msg, gold) { const d = document.createElement('div'); d.className = 'toast' + (gold ? ' gold' : ''); d.textContent = msg; $('toasts').appendChild(d); setTimeout(() => d.remove(), 2600); while ($('toasts').children.length > 4) $('toasts').firstChild.remove(); }
+function float(x, y, s, col) { SC.floats.push({ x, y, s, t: 0, col }); if (SC.floats.length > 30) SC.floats.shift(); }
+const btn = (a, i, inner, cls, dis) => `<button class="${cls || ''}" data-a="${a}"${i != null ? ` data-i="${i}"` : ''}${dis ? ' disabled' : ''}>${inner}</button>`;
+
+// ---------- listă cu actualizare pe bucăți ----------
+function setList(items) {
+  const Lr = $('list');
+  if (LIST.tab !== tab) { Lr.innerHTML = ''; LIST.map = {}; LIST.tab = tab; Lr.scrollTop = 0; }
+  const seen = {}; let prev = null;
+  for (const it of items) {
+    let e = LIST.map[it.k]; if (!e) { e = document.createElement('div'); e.dataset.k = it.k; LIST.map[it.k] = e; e._h = null; }
+    if (e._h !== it.h) { e.innerHTML = it.h; e._h = it.h; }
+    const nx = prev ? prev.nextSibling : Lr.firstChild; if (nx !== e) Lr.insertBefore(e, nx); prev = e; seen[it.k] = 1;
+  }
+  for (const k in LIST.map) if (!seen[k]) { LIST.map[k].remove(); delete LIST.map[k]; }
+  updateLive(Lr);
+}
+const LV = {
+  cd: ts => fmtT((+ts - now()) / 1000),
+  day: i => { const d = S.day && S.day.ch[i]; return d ? fmt(Math.min(d.p, d.n)) + ' / ' + fmt(d.n) : ''; },
+  dayB: i => { const d = S.day && S.day.ch[i]; return d ? Math.min(100, d.p / d.n * 100) : 0; },
+  evt: () => S.ev ? fmt(S.ev.tot) : '0',
+  stat: k => statVal(k)
+};
+function updateLive(root) {
+  for (const e of root.querySelectorAll('[data-lv]')) { const [f, x] = e.dataset.lv.split('|'); const v = String(LV[f](x)); if (e.textContent !== v) e.textContent = v; }
+  for (const e of root.querySelectorAll('[data-bar]')) { const [f, x] = e.dataset.bar.split('|'); e.style.width = Math.max(0, Math.min(100, LV[f](x))).toFixed(1) + '%'; }
+}
+
+// ---------- file ----------
+let tabsH = '';
+function renderTabs() {
+  const wide = $('panel').clientWidth > 560; const z = S.tut >= 4 ? season() : null;
+  const h = TABS.filter(x => !x.show || x.show()).map(x => {
+    const ico = x.id === 'event' && z ? SEASON_ICO[z.s.id] : x.ico; const b = x.id === 'event' ? eventBadge() : badge(x.id);
+    return `<button data-tab="${x.id}" class="${x.id === tab ? 'on' : ''}${tabHl(x.id) ? ' hl' : ''}">${ico}${wide || x.id === tab ? ' ' + L().tabs[x.id] : ''}${b ? '<em>' + b + '</em>' : ''}</button>`;
+  }).join('');
+  if (h !== tabsH) { $('tabs').innerHTML = h; tabsH = h; }
+}
+function eventBadge() { return (S.ev && !S.ev.ended && (TRACK.some((_, i) => trackReady(i)) || bonusReady())) || (S.day && (S.day.login || S.day.ch.some(d => d.done && !d.got))) ? '!' : 0; }
+function setTab(id) { tab = id; LIST.tab = null; renderTabs(); renderPanel(); if (typeof onTab === 'function') onTab(id); }
+function renderPanel() {
+  const th = toolsHtml(); if ($('tools')._h !== th) { $('tools').innerHTML = th; $('tools')._h = th; }
+  const it = []; const f = RENDER[tab]; if (f) f(it, L()); setList(it);
+}
+function renderEvent(it, T) {
+  const z = S.tut >= 4 ? season() : null;
+  if (z) {
+    const N = T.sea[z.s.id], ico = SEASON_ICO[z.s.id];
+    it.push({ k: 'eh' + z.key, h: `<div class="h3"><span>${ico} ${N[0]}</span><span class="small">${T.evEnds} <b data-lv="cd|${z.endTs}"></b></span></div><div class="note">${N[2]}</div><div class="card"><b>${ico} ${N[1]}: <span data-lv="evt|0"></span></b></div><div class="h3">${T.evTrack}</div>` });
+    TRACK.forEach((tr, i) => {
+      const got = S.ev && S.ev.claimed > i, rd = trackReady(i), r = tr.r;
+      const txt = r[0] === 'skin' ? '🎨 ' + T.skinN[SKINS.findIndex(s => s.id === z.s.id + r[1])] : rewText(r);
+      it.push({ k: 't' + i + got + rd, h: `<div class="trk ${got ? 'got' : ''}"><div class="at">${tr.at}</div><div class="tx">${txt}</div>${got ? '✅' : btn('tr', i, T.claim, rd ? 'pri' : '', !rd)}</div>` });
+    });
+    if (S.ev && S.ev.claimed >= TRACK.length) it.push({ k: 'bo' + bonusReady() + (S.ev.bonus || 0), h: `<div class="trk"><div class="at">${bonusAt()}</div><div class="tx">${T.evBonus}: ${rewText(BONUS_REW)}</div>${btn('bo', null, T.claim, bonusReady() ? 'pri' : '', !bonusReady())}</div>` });
+  } else { const n = nextSeasonStart(); it.push({ k: 'none', h: `<div class="note">${fs(T.evNone, n.st.toLocaleDateString(S.lang))}</div>` }); }
+  if (S.day) {
+    it.push({ k: 'lg' + S.day.key + S.day.login, h: `<div class="h3">📅 ${T.login}<span class="small">${fs(T.streak, S.day.streak)}</span></div><div class="trk ${S.day.login ? '' : 'got'}"><div class="at">${fs(T.loginT, S.day.streak)}</div><div class="tx">${rewText(loginReward())}</div>${S.day.login ? btn('lg', null, T.claim, 'pri') : '✅'}</div><div class="h3">${T.daily}</div>` });
+    S.day.ch.forEach((d, i) => it.push({ k: 'd' + S.day.key + i + d.done + d.got, h: `<div class="obj ${d.got ? 'done' : ''}"><div class="ck">${d.got ? '✅' : '🎯'}</div><div class="tx"><div>${fs(T.dch[d.k], fmt(d.n))}</div>${d.done ? '' : `<div class="small" data-lv="day|${i}"></div><div class="bar"><i data-bar="dayB|${i}"></i></div>`}</div>${d.done && !d.got ? btn('dl', i, T.claim + ' ' + rewText(DAILY_REW), 'pri') : ''}</div>` }));
+  }
+  it.push({ k: 'wk' + weekly().id, h: `<div class="note">📆 ${fs(T.week, T.weekN[weekly().id])}</div>` });
+}
+function renderMore(it, T) {
+  it.push({ k: 'set', h: `<div class="row" style="display:flex;gap:8px">${btn('set', null, '⚙️ ' + T.settings, '', 0).replace('<button', '<button style="flex:1"')}</div>` });
+  it.push({ k: 'achh' + S.ach.length, h: `<div class="h3">🏆 ${T.ach}<span class="small">${fs(T.achInfo, S.ach.length, ACH.length, Math.round(ACH_BONUS * 100 * S.ach.length))}</span></div><div class="grid">${ACH.map((a, i) => `<div class="ach ${has(S.ach, i) ? '' : 'off'}"><div class="i">${has(S.ach, i) ? '🏆' : '🔒'}</div><b>${T.achN[i]}</b>${fs(T.achD[a[0]], fmt(a[1]))}</div>`).join('')}</div>` });
+  it.push({ k: 'sk' + S.skin + S.skins.length, h: `<div class="h3">🎨 ${T.skins}</div>` + SKINS.map((s, i) => has(S.skins, s.id) ? `<div class="trk">${skinSwatch(s)}<div class="tx">${T.skinN[i]}</div>${S.skin === s.id ? `<span class="small">${T.inUse}</span>` : btn('sk', s.id, T.use)}</div>` : '').join('') + `<div class="small">${S.skins.length}/${SKINS.length}</div>` });
+  it.push({ k: 'st', h: `<div class="h3">📊 ${T.stats}</div>` + Object.keys(T.st).map(k => `<div class="stat"><span>${T.st[k]}</span><b data-lv="stat|${k}"></b></div>`).join('') });
+}
+function renderBanner() {
+  const h = bannerHtml() || '';
+  if (h !== bannerH) { bannerH = h; $('banner').innerHTML = h; $('banner').classList.toggle('on', !!h); }
+  if (h) updateLive($('banner'));
+}
+function updateTip() {
+  const s = tipState(); const tip = $('tip'); const on = playing && !modalOpen && !!s;
+  tip.classList.toggle('on', on); if (on) { tip.textContent = s.text; tip.style.top = s.top || '44%'; }
+}
+
+// ---------- ferestre ----------
+function openModal(h, onClose) { modalOpen = true; $('mbox').innerHTML = h; $('modal').classList.add('on'); $('modal')._close = onClose; $('modal').scrollTop = 0; updateTip(); }
+function closeModal() { $('modal').classList.remove('on'); modalOpen = false; const f = $('modal')._close; $('modal')._close = null; if (f) f(); if (MQ.length) MQ.shift()(); updateTip(); }
+function queue(f) { if (modalOpen) MQ.push(f); else f(); }
+function showStory(k) { const T = L(); openModal(`<h2>${fs(T.chapter, k + 1)} · ${T.chN[k]}</h2><div class="story"><div class="pt">${PORT[k]}</div><div><b>${T.story[k][0]}</b><br>${T.story[k][1]}</div></div><div class="row"><button class="pri" data-m="close">${T.ok}</button></div>`, () => { if (S.story < k) S.story = k; }); }
+function showEnding() { const T = L(); openModal(`<h2>${T.ending[0]}</h2><div class="story"><div class="pt">🎆</div><div>${T.ending[1]}</div></div><div class="row"><button class="pri" data-m="close">${T.ok}</button></div>`); }
+function showAway(r) { const T = L(); openModal(`<h2>${T.away}</h2><div class="note" style="text-align:center">${fs(T.awayT, fmtT(r.sec))}</div><div style="text-align:center;font-size:22px;font-weight:900;color:var(--acc)">${(r.lines || awayLines(r)).join('<br>')}</div><div class="small" style="text-align:center">${fs(T.awayCap, fmtT(r.cap), Math.round(r.eff * 100))}</div><div class="row"><button class="pri" data-m="close">${T.ok}</button></div>`); }
+function showLogin() { const T = L(); openModal(`<h2>📅 ${T.login}</h2><div class="note" style="text-align:center">${fs(T.loginT, S.day.streak)}</div><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">${LOGIN.map((r, i) => `<div class="ach ${i === (S.day.streak - 1) % LOGIN.length ? '' : 'off'}" style="min-width:52px">${i + 1}<br>${rewText(r).split(' ')[0]}</div>`).join('')}</div><div class="row"><button class="pri" data-m="login">${T.claim}: ${rewText(loginReward())}</button></div>`); }
+function showSettings() {
+  const T = L(), o = S.opts, tg = v => v ? T.on : T.off;
+  openModal(`<h2>⚙️ ${T.settings}</h2>
+  <div class="set"><span>${T.lang}</span><button data-m="lang">🌐 ${S.lang.toUpperCase()}</button></div>
+  <div class="set"><span>${T.sfx}</span><button data-m="sfx">${tg(o.sfx)}</button></div>
+  <div class="set"><span>${T.music}</span><button data-m="mus">${tg(o.mus)}</button></div>
+  <div class="set"><span>${T.vol}</span><input type="range" id="vol" min="0" max="1" step="0.05" value="${o.vol}"></div>
+  <div class="set"><span>${T.sci}</span><button data-m="sci">${tg(o.sci)}</button></div>
+  <div class="set"><span>${T.motion}</span><button data-m="motion">${tg(o.motion)}</button></div>
+  <div class="set"><button data-m="export">${T.exp}</button><button data-m="import">${T.imp}</button></div>
+  <div class="set"><span></span><button data-m="reset" style="color:var(--bad)">${T.reset}</button></div>
+  <div id="ioBox"></div><div class="small" style="text-align:center;margin-top:8px">${fs(T.ver, VERSION)}</div>
+  <div class="row"><button class="pri" data-m="close">${T.close}</button></div>`);
+  $('vol').oninput = e => { S.opts.vol = +e.target.value; auVol(); };
+}
+function confirmBox(q, yes) { const T = L(); openModal(`<h2>❓</h2><div class="note" style="text-align:center">${q}</div><div class="row"><button data-m="close">${T.cancel}</button><button class="pri" data-m="yes">${T.confirm}</button></div>`); $('modal')._yes = yes; }
+function modalAct(a) {
+  const T = L();
+  if (a === 'close') return closeModal();
+  if (a === 'yes') { const f = $('modal')._yes; $('modal')._yes = null; closeModal(); if (f) f(); return; }
+  if (a === 'login') { claimLogin(); sfx('up'); return closeModal(); }
+  if (a === 'lang') { S.lang = LANGS[(LANGS.indexOf(S.lang) + 1) % LANGS.length]; applyLang(); return showSettings(); }
+  if (['sfx', 'mus', 'sci', 'motion'].includes(a)) { S.opts[a] = S.opts[a] ? 0 : 1; auVol(); LIST.tab = null; return showSettings(); }
+  if (a === 'export') { const code = btoa(unescape(encodeURIComponent(serialize()))); $('ioBox').innerHTML = `<textarea id="ioT" style="width:100%;height:80px;font-size:11px" readonly>${code}</textarea>`; try { navigator.clipboard.writeText(code).then(() => toast(T.copied), () => { }); } catch (e) { } return; }
+  if (a === 'import') { $('ioBox').innerHTML = `<div class="small">${T.impQ}</div><textarea id="ioT" style="width:100%;height:80px;font-size:11px"></textarea><div class="row"><button class="pri" data-m="doImport">${T.imp}</button></div>`; return; }
+  if (a === 'doImport') { try { S = deserialize(decodeURIComponent(escape(atob($('ioT').value.trim())))); save(); location.reload(); } catch (e) { toast(T.impBad); sfx('err'); } return; }
+  if (a === 'reset') return confirmBox(T.resetQ, () => { resetState(true); save(); location.reload(); });
+}
+
+// ---------- acțiuni ----------
+const ACT_COMMON = {
+  mode: i => { buyN = i === 'max' ? 'max' : +i; return true; },
+  tr: i => { const ok = !!claimTrack(+i); if (ok) sfx('ev'); return ok; },
+  bo: () => { const ok = claimBonus(); if (ok) sfx('ev'); return ok; },
+  lg: () => { const ok = !!claimLogin(); if (ok) sfx('up'); return ok; },
+  dl: i => { const ok = claimDaily(+i); if (ok) sfx('up'); return ok; },
+  sk: i => { if (has(S.skins, i)) S.skin = i; return true; },
+  set: () => { showSettings(); return null; },
+  story: i => { showStory(+i); return null; }
+};
+function act(a, i, el) {
+  const f = ACT[a] || ACT_COMMON[a]; if (!f) return; const ok = f(i, el);
+  if (ok === null) return; if (!ok) sfx('err');
+  renderPanel(); hudUpdate(); renderBanner(); renderTabs();
+}
+LISTEN.push((k, d) => {
+  const T = L();
+  if (k === 'ach') { toast('🏆 ' + fs(T.achGot, T.achN[d]), true); sfx('ach'); }
+  else if (k === 'skin') toast('🎨 ' + fs(T.skinGot, T.skinN[SKINS.findIndex(s => s.id === d)]), true);
+  else if (k === 'dailyDone') { toast('🎯 ' + T.dailyDone); sfx('up'); }
+  else if (k === 'won') queue(showEnding);
+  if (typeof onEmit === 'function') onEmit(k, d);
+});
+
+// ---------- buclă, salvare, pornire ----------
+function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e) { } }
+function refresh() { renderTabs(); renderPanel(); hudUpdate(); renderBanner(); updateTip(); }
+function loop() {
+  const wall = Date.now(); let dt = lastWall ? (wall - lastWall) / 1000 : 0; lastWall = wall;
+  if (playing) {
+    if (dt > 60) { const r = applyOffline(dt); if (r) queue(() => showAway(r)); dt = 0; }
+    let left = Math.min(dt, 5); while (left > 0) { const s = Math.min(0.25, left); tick(s); left -= s; }
+    accUi += dt; accSave += dt;
+    if (accUi >= 0.25) { accUi = 0; refresh(); if (S.story < S.ch && !S.won && !modalOpen && S.tut >= 4) queue(() => showStory(S.ch)); }
+    if (accSave >= 5) { accSave = 0; save(); }
+  }
+  draw(Math.min(dt, 0.1)); musicTick();
+  requestAnimationFrame(loop);
+}
+function applyLang() {
+  const T = L(); document.documentElement.lang = S.lang; $('mSub').textContent = T.sub; $('bPlay').textContent = hasSave ? T.cont : T.play;
+  $('bNew').textContent = T.newGame; $('bNew').style.display = hasSave ? '' : 'none'; $('bMSet').textContent = '⚙️ ' + T.settings; $('bLang').textContent = '🌐 ' + S.lang.toUpperCase();
+  $('ver').textContent = fs(T.ver, VERSION); LIST.tab = null; tabsH = ''; bannerH = ''; for (const id of ['res', 'abils', 'tools']) $(id)._h = null;
+  if (playing) refresh();
+}
+let hasSave = false, pendingAway = null;
+function boot() {
+  S = newState();
+  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) { S = deserialize(raw); hasSave = true; } } catch (e) { hasSave = false; S = newState(); }
+  if (!S.lang) { const n = (navigator.language || 'en').slice(0, 2).toLowerCase(); S.lang = LANGS.includes(n) ? n : 'en'; }
+  if (hasSave) pendingAway = applyOffline((now() - S.last) / 1000);
+  sceneInit(); applyLang(); $('menu').classList.add('on');
+  $('bPlay').onclick = start; $('bNew').onclick = () => confirmBox(L().resetQ, () => { resetState(true); hasSave = false; start(); });
+  $('bMSet').onclick = () => { auInit(); showSettings(); }; $('bLang').onclick = () => { S.lang = LANGS[(LANGS.indexOf(S.lang) + 1) % LANGS.length]; applyLang(); };
+  $('bSet').onclick = showSettings;
+  $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { setTab(b.dataset.tab); sfx('tap'); } };
+  const clickAct = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act(b.dataset.a, b.dataset.i, b); };
+  for (const id of ['list', 'tools', 'banner', 'abils']) $(id).onclick = clickAct;
+  $('mbox').onclick = e => { const b = e.target.closest('[data-m]'); if (b) modalAct(b.dataset.m); };
+  $('sc').addEventListener('pointerdown', e => { auInit(); if (!playing) return; const r = SC.cv.getBoundingClientRect(); sceneTap(e.clientX - r.left, e.clientY - r.top); refresh(); });
+  addEventListener('keydown', e => { if (e.code === 'Space' && playing && !modalOpen) { e.preventDefault(); sceneTap(SC.w / 2, SC.h / 2, true); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  addEventListener('pagehide', save);
+  requestAnimationFrame(loop);
+}
+function start() {
+  auInit(); $('menu').classList.remove('on'); playing = true; lastWall = Date.now(); daySync(); sceneResize();
+  if (S.story < 0) queue(() => showStory(0));
+  if (pendingAway) { const r = pendingAway; pendingAway = null; queue(() => showAway(r)); }
+  if (S.day && S.day.login && S.tut >= 4) queue(showLogin);
+  onStart(); refresh(); save();
+}
+
+// ---- ui.js ----
+// ===== Abyss Reef — interfața proprie jocului (peste kit/ui.js) =====
+const ICO = { c: '🐚', pearl: '⚪', tide: '🌊' };
+const PORT = ['👩‍✈️', '🤿', '👩‍🔬', '🤿', '👩‍✈️'];
+tab = 'main';
+let dexZ = null;
+const TABS = [
+  { id: 'main', ico: '🪸' }, { id: 'ups', ico: '⬆️' }, { id: 'sub', ico: '🚤', show: () => S.tut >= 2 }, { id: 'dex', ico: '📖', show: () => S.tut >= 3 },
+  { id: 'camp', ico: '📜' }, { id: 'tide', ico: '🌊', show: () => tideOpen() }, { id: 'event', ico: '📅' }, { id: 'more', ico: '⋯' }
+];
+function costH(c) {
+  const p = (k, v, okv) => `<span class="cost ${okv ? '' : 'no'}">${ICO[k]} ${fmt(v)}</span> `; let h = '';
+  if (c.c) h += p('c', c.c, S.c >= c.c * (1 - 1e-9)); if (c.pearl) h += p('pearl', c.pearl, S.pearl >= c.pearl * (1 - 1e-9)); if (c.tide) h += p('tide', c.tide, S.tide >= c.tide);
+  return h;
+}
+function rewText(r) { const T = L(); const [k, n] = r; if (k === 'pearl') return ICO.pearl + ' ' + T.pearl; if (k === 'tide') return ICO.tide + ' ' + n; if (k === 'scan') return '📖 +' + n * 3; return ICO.c + ' ' + T.c; }
+function skinSwatch(s) { return `<span class="sw" style="background:linear-gradient(90deg,${s.b} 70%,${s.a} 70%)"></span>`; }
+function statVal(k) { return k === 'play' ? fmtT(S.st.play) : k === 'life' ? fmt(S.life) : k === 'best' ? fmt(S.st.best) + L().perSec : fmt(S.st[k] || 0); }
+const num = v => String(v).replace('.', S.lang === 'en' ? '.' : ',');
+function effText(e, m) {
+  const E = L().eff; if (e[0] === 'z' && e.length === 2) return fs(E.z, L().zn[+e[1]], m);
+  if (e === 'tapPct' || e === 'scan') return fs(E[e], Math.round(m * 100));
+  return fs(E[e], num(m));
+}
+function awayLines(r) { return [ICO.c + ' ' + fmt(r.g), r.p >= 1 && ICO.pearl + ' ' + fmt(r.p), r.dv >= 1 && '🚤 ' + fs(L().diveAway, fmt(r.dv))].filter(Boolean); }
+Object.assign(LV, {
+  obj: j => { const o = CH[S.ch].o[j]; return fmt(Math.min(objVal(o), o[1])) + ' / ' + fmt(o[1]); },
+  objB: j => { const o = CH[S.ch].o[j]; return objVal(o) / o[1] * 100; },
+  gateB: () => { const c = gateCost(); return Math.min(S.c / c.c, c.pearl ? S.pearl / c.pearl : 1) * 100; },
+  tideNext: () => fmt(1e10 * Math.pow(tidesFor(S.total) + 1, 5)),
+  pearls: () => ICO.pearl + ' ' + fmt(S.pearl)
+});
+function badge(id) {
+  if (id === 'ups') return upsAvailable();
+  if (id === 'camp') return canGate() ? '!' : 0;
+  if (id === 'sub') return PART.some(p => { const c = partCost(p.id); return c != null && S.pearl >= c; }) ? '!' : 0;
+  if (id === 'tide') return PERK.some((r, i) => !has(S.perk, r.id) && S.tide >= r.c && (i === 0 || has(S.perk, PERK[i - 1].id))) ? '!' : 0;
+  return 0;
+}
+function tabHl() { return false; }
+function onTab() { }
+function toolsHtml() {
+  if (tab === 'main') return `${L().buyX}: ` + [1, 10, 'max'].map(n => btn('mode', n, n === 'max' ? 'Max' : '×' + n, buyN === n ? 'on' : '')).join('');
+  if (tab === 'dex') { const z = dexZ == null ? Math.min(4, S.ch) : dexZ; return L().zn.slice(0, Math.min(4, S.ch) + 1).map((n, i) => btn('dz', i, n, i === z ? 'on' : '')).join(''); }
+  return '';
+}
+const RENDER = {
+  main(it, T) {
+    for (let i = 0; i < HAB.length; i++) {
+      const z = Math.floor(i / 3);
+      if (z > S.ch + 1) break;
+      if (z === S.ch + 1) { it.push({ k: 'b' + i, h: `<div class="it lock"><div class="ic">🔒</div><div class="tx"><div class="nm">${T.hab[i]}</div><div class="ds">${fs(T.locked, T.zn[z])}</div></div></div>` }); continue; }
+      const n = buyN === 'max' ? Math.max(1, maxBuy(i, S.own[i], S.c)) : buyN; const c = costN(i, S.own[i], n); const can = S.c >= c * (1 - 1e-9);
+      const nx = HAB_MS.find(x => x > S.own[i]);
+      it.push({ k: 'b' + i, h: `<button class="it ${can ? 'can' : ''}${S.tut === 1 && i === 0 ? ' hl' : ''}" data-a="b" data-i="${i}"><div class="ic">${HAB_ICO[i]}</div><div class="tx"><div class="nm">${T.hab[i]}${n > 1 ? ' <span class="pill">×' + n + '</span>' : ''}</div><div class="ds">+${fmt(HAB[i].r * habM(i) * globalM())}${T.perSec} ${T.each}${nx ? ' · ' + fs(T.msT, nx) : ''}</div></div><div class="rt">${costH({ c })}</div><div class="cnt">${S.own[i]}</div></button>` });
+    }
+  },
+  ups(it, T) {
+    const ups = [];
+    GUP.forEach((g, gi) => { if (gupVisible(g)) { const c = { c: g.c * costMul() }; ups.push({ c, k: 'g' + g.id, h: `<button class="it ${canPay(c) ? 'can' : ''}" data-a="g" data-i="${g.id}"><div class="ic">✨</div><div class="tx"><div class="nm">${T.gup[gi]}</div><div class="ds">${effText(g.e, g.m)}</div></div><div class="rt">${costH(c)}</div></button>` }); } });
+    ups.sort((a, b) => a.c.c - b.c.c); for (const u of ups) it.push(u);
+    if (!ups.length) it.push({ k: 'none', h: `<div class="note">${T.noUps}</div>` });
+  },
+  sub(it, T) {
+    const X = T.subStat, md = maxDepth();
+    it.push({ k: 'si', h: `<div class="note">${T.partInfo}</div>` });
+    it.push({ k: 'ss' + [md, speed(), o2Sec(), scanCh(), partTotal(), S.ch].map(v => Math.round(v * 100)).join(), h: `<div class="card"><div class="h3" style="margin:0"><span data-lv="pearls|0"></span></div><div class="small">${[fs(X.maxD, Math.round(md)) + (zoneMax() < hullMax() ? ' (' + fs(X.zone, zoneMax()) + ')' : ''), fs(X.spd, num(speed().toFixed(1))), fs(X.o2, Math.round(o2Sec())), fs(X.scan, Math.round(scanCh() * 100)), fs(X.spawn, num(spawnInt().toFixed(1))), fs(X.pr, num(pearlRate().toFixed(2)))].join('<br>')}</div></div>` });
+    PART.forEach(p => { const l = partLv(p.id), c = partCost(p.id), N = T.partN[p.id]; it.push({ k: 'p' + p.id + l, h: `<button class="it ${c != null && S.pearl >= c ? 'can' : ''}" data-a="pt" data-i="${p.id}" ${c == null ? 'disabled' : ''}><div class="ic">${p.ico}</div><div class="tx"><div class="nm">${N[0]} <span class="pill">${fs(T.partLv, l, PART_MAX)}</span></div><div class="ds">${N[1]}</div></div><div class="rt">${c == null ? T.maxed : costH({ pearl: c })}</div></button>` }); });
+  },
+  dex(it, T) {
+    const z = dexZ == null ? Math.min(4, S.ch) : dexZ;
+    it.push({ k: 'di' + spCount(), h: `<div class="note">${T.dexInfo}</div><div class="h3">📖 ${spCount()}/${SPECIES.length}<span class="small">${fs(T.dexBonus, num(spM().toFixed(2)))}</span></div>` });
+    it.push({ k: 'dg' + z + S.sp.slice(z * 8, z * 8 + 8).join() + Math.round(maxDepth()), h: `<div class="h3">${T.zn[z]}${zoneDone(z) ? ' ✅' : ''}</div><div class="grid">${SPECIES.slice(z * 8, z * 8 + 8).map((s, j) => { const i = z * 8 + j, n = S.sp[i], l = spLv(i); return `<div class="ach ${n ? '' : 'off'} lv${l}"><div class="i">${n ? s.ico : '❔'}</div><b>${n ? T.spN[i] : '???'}</b>${s.d} m · ${T.spLvN[l]}${n ? '<br>' + fs(T.scans, n) : s.d > maxDepth() ? '<br>' + T.deeper : ''}</div>`; }).join('')}</div>` });
+  },
+  camp(it, T) {
+    if (S.won) it.push({ k: 'end', h: `<div class="story"><div class="pt">🐲</div><div><b>${T.ending[0]}</b><br>${T.ending[1]}<br><br><b>${fs(T.frontier, frontier())}</b></div></div>` });
+    else {
+      const k = S.ch, C = CH[k];
+      it.push({ k: 'hd' + k, h: `<div class="h3"><span>${fs(T.chapter, k + 1)}/5 · ${T.zn[k]}</span>${btn('story', k, '💬')}</div><div class="story"><div class="pt">${PORT[k]}</div><div><b>${T.story[k][0]}</b><br>${T.story[k][1]}</div></div>` });
+      C.o.forEach((o, j) => {
+        const d = objDone(k, j); const txt = o[0] === 'own' ? fs(T.obj.own, fmt(o[1]), T.hab[o[2]]) : fs(T.obj[o[0]], fmt(o[1]));
+        it.push({ k: 'o' + k + j + d, h: `<div class="obj ${d ? 'done' : ''}"><div class="ck">${d ? '✅' : '⬜'}</div><div class="tx"><div>${txt}</div>${d ? '' : `<div class="small" data-lv="obj|${j}"></div><div class="bar"><i data-bar="objB|${j}"></i></div>`}</div></div>` });
+      });
+      const gc = gateCost(), ready = chObjDone(k), title = C.lantern ? fs(T.lanternB, S.lantern + 1) : fs(T.gate, T.zn[k + 1]);
+      it.push({ k: 'gt' + k + S.lantern + ready + canGate(), h: `<div class="h3">${C.lantern ? '🏮' : '⚓'} ${title}</div><div class="card"><div>${costH(gc)}</div>${ready ? `<div class="bar"><i data-bar="gateB|0"></i></div>` : `<div class="small">${T.gateNeed}</div>`}<div class="small" style="margin-top:4px">${C.lantern ? '' : T.chRew}</div><div class="row">${btn('gate', null, T.gateBtn, 'pri', !canGate())}</div></div>` });
+    }
+    if (S.ch > 0) it.push({ k: 'past' + S.ch + S.won, h: `<div class="h3">🗺️</div>` + T.zn.slice(0, S.ch + (S.won ? 1 : 0)).map((n, i) => `<div class="obj done"><div class="ck">✅</div><div class="tx">${fs(T.chapter, i + 1)} · ${n}</div>${btn('story', i, '💬')}</div>`).join('') });
+  },
+  tide(it, T) {
+    it.push({ k: 'hd' + S.tide + S.tideEarned, h: `<div class="h3">🌊 ${fs(T.tideHave, S.tide, 4 * S.tideEarned)}</div><div class="note">${T.tideInfo}</div>` });
+    const n = tidesFor(S.total);
+    it.push({ k: 'btn' + n, h: `<div class="card">${n >= 1 ? '' : `<div class="small">${fs(T.tideNo, fmt(1e10))}</div>`}<div class="small">${T.tideNext}<span data-lv="tideNext|0"></span></div><div class="row">${btn('td', null, fs(T.tideBtn, n), 'pri', n < 1)}</div></div>` });
+    it.push({ k: 'ph', h: `<div class="h3">${T.perks}</div>` });
+    PERK.forEach((r, i) => { const own = has(S.perk, r.id), open = i === 0 || has(S.perk, PERK[i - 1].id); it.push({ k: 'p' + i + own + open, h: `<button class="it ${!own && open && S.tide >= r.c ? 'can' : ''} ${open || own ? '' : 'lock'}" data-a="pk" data-i="${r.id}" ${own || !open ? 'disabled' : ''}><div class="ic">${own ? '✅' : open ? '🌊' : '🔒'}</div><div class="tx"><div class="nm">${T.perkN[i][0]}</div><div class="ds">${T.perkN[i][1]}</div></div><div class="rt">${own ? '' : costH({ tide: r.c })}</div></button>` }); });
+  },
+  event: renderEvent, more: renderMore
+};
+const ACT = {
+  b: i => buyHab(+i, buyN) > 0,
+  g: i => { const ok = buyGup(i); if (ok) sfx('up'); return ok; },
+  pt: i => { const ok = buyPart(i); if (ok) sfx('up'); return ok; },
+  pk: i => { const ok = buyPerk(i); if (ok) sfx('up'); return ok; },
+  dz: i => { dexZ = +i; LIST.tab = null; return true; },
+  gate: () => buildGate(),
+  td: () => { confirmBox(fs(L().tideQ, tidesFor(S.total)), () => { const n = newTide(); if (n) { sfx('big'); toast('🌊 +' + n, true); LIST.tab = null; refresh(); } }); return null; },
+  sm: i => stormChoose(+i),
+  wk: i => { const r = wreckChoose(+i); if (r) { const T = L(); toast('⚓ ' + fs(T.wreckR[r.k], r.n ? fmt(r.n) : ''), r.k !== 'eel'); sfx(r.k === 'eel' ? 'bad' : 'bonus'); } return !!r; },
+  ab: i => useAbil(i)
+};
+const BUFF_L = { tide: '🌊×3', whale: '🐋×3', whaleTap: '🐋👆×7', storm: '🌩️×½', stormP: '⚪×2', frenzy: '🐟👆×5', ping: '📡' };
+function hudUpdate() {
+  const T = L(); $('coins').textContent = ICO.c + ' ' + fmt(S.c); $('rate').textContent = '+' + fmt(rate()) + T.perSec + '  ·  👆 ' + fmt(tapPower());
+  const z = S.tut >= 4 ? season() : null;
+  const r = [(S.tut >= 2 || S.pearl > 0) && `${ICO.pearl} ${fmt(S.pearl)}`, S.tut >= 3 && `📖 ${spCount()}/40`, S.tideEarned > 0 && `${ICO.tide} ${S.tide}`, z && S.ev && `${SEASON_ICO[z.s.id]} ${fmt(S.ev.cur)}`].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+  if ($('res')._h !== r) { $('res').innerHTML = r; $('res')._h = r; }
+  const t0 = now(); const b = S.buffs.filter(x => x.end > t0 && BUFF_L[x.src]).map(x => `<span class="${x.m < 1 ? 'neg' : ''}">${BUFF_L[x.src]} ${Math.ceil((x.end - t0) / 1000)}s</span>`).join('');
+  if ($('buffs')._h !== b) { $('buffs').innerHTML = b; $('buffs')._h = b; }
+  const ab = ABIL.filter(abilOpen).map(a => { const j = ABIL.indexOf(a); const cd = (S.cd[a.id] || 0) - t0; const N = T.abil[j]; return `<button data-a="ab" data-i="${a.id}" class="${cd <= 0 ? 'rdy' : ''}" title="${N[0]}: ${N[1]}" aria-label="${N[0]}">${a.ico}<i>${cd <= 0 ? T.abilReady : Math.floor(Math.ceil(cd / 1000) / 60) + ':' + String(Math.ceil(cd / 1000) % 60).padStart(2, '0')}</i></button>`; }).join('');
+  if ($('abils')._h !== ab) { $('abils').innerHTML = ab; $('abils')._h = ab; }
+}
+function bannerHtml() {
+  const T = L();
+  if (S.storm && S.storm.ch == null) { const W = T.storm; return `<b>${W[0]}</b> <span class="small">⏳ <span data-lv="cd|${S.storm.end}"></span></span><div class="small">${W[1]}</div><div class="row">${btn('sm', 0, W[2], 'pri')}${btn('sm', 1, W[3])}</div>`; }
+  if (S.wreck) { const W = T.wreck; return `<b>${W[0]}</b> <span class="small">⏳ <span data-lv="cd|${S.wreck.end}"></span></span><div class="small">${W[1]}</div><div class="row">${btn('wk', 0, W[2], 'pri')}${btn('wk', 1, W[3])}</div>`; }
+  return '';
+}
+function tipState() { if (S.tut >= 4 || (S.tut === 3 && !LIVE.whale) || (S.tut === 2 && !LIVE.cr.some(c => !c.done && !c.auto))) return null; return { text: L().tut[S.tut], top: S.tut >= 2 ? '70%' : '44%' }; }
+function sceneTap(x, y, key) {
+  const T = L(); const hit = key ? null : sceneHit(x, y);
+  if (hit && hit.t === 'whale') { const rw = catchWhale(); sfx('bonus'); float(x, y, rw.k === 'c' ? '+' + fmt(rw.n) : rw.k === 'pearl' ? '+' + fmt(rw.n) + ' ' + ICO.pearl : rw.k === 'boost' ? '×3!' : '👆×7', '#ffd36b'); toast('🐋 ' + fs(T.whaleR[rw.k], rw.n ? fmt(rw.n) : ''), true); updateTip(); }
+  else if (hit && hit.t === 'cr') { const r = tapCreature(hit.i); if (r) { sfx(r.up ? 'up' : 'buy'); float(x, y, '📖 ' + SPECIES[r.i].ico + ' ' + S.sp[r.i], '#7fffb0'); updateTip(); } }
+  else if (hit && hit.t === 'bub') { const v = tapBubble(hit.i); sfx('air'); float(x, y, '+' + fmt(v) + ' ' + ICO.pearl, '#ffffff'); }
+  else if (hit && hit.t === 'tok') { const n = catchTok(); const z = season(); sfx('ev'); float(x, y, '+' + n + ' ' + (z ? SEASON_ICO[z.s.id] : ''), '#bfe6ff'); }
+  else { const g = tap(); sfx('tap'); float(x, y, '+' + fmt(g)); }
+}
+function onStart() { }
+function onEmit(k, d) {
+  const T = L();
+  if (k === 'buy') sfx('buy');
+  else if (k === 'obj') { toast('✅ ' + T.objDone); sfx('up'); }
+  else if (k === 'chapter') { sfx('big'); toast('⚓ ' + fs(T.newCh, T.zn[d]), true); dexZ = null; queue(() => showStory(d)); }
+  else if (k === 'lantern') { sfx('big'); toast('🏮 ' + fs(T.lanternDone, d), true); }
+  else if (k === 'discover') { sfx('ach'); toast('📖 ' + fs(T.discover, SPECIES[d].ico + ' ' + T.spN[d]), true); }
+  else if (k === 'spUp') toast('📖 ' + fs(T.spUp, T.spN[d.i], T.spLvN[d.l]));
+  else if (k === 'storm') sfx('bad'); else if (k === 'wreck' || k === 'whale') sfx('ev');
+  else if (k === 'tut') updateTip(); else if (k === 'part' || k === 'perk') sfx('up'); else if (k === 'abil') sfx('abil');
+}
+
+boot();
+
+</script>
+</body>
+</html>

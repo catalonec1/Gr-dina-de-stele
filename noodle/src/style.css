@@ -1,0 +1,8 @@
+/* Noodle Street: temă piață de noapte */
+:root{--bg:#1a1036;--panel:#241640;--panel2:#2e1d4f;--card:#3a2560;--line:rgba(255,180,120,.2);--ink:#fff6ec;--dim:#d0b8c8;--acc:#ffcf3f;--acc2:#ff7f6b}
+#menu{background:radial-gradient(circle at 50% 120%,rgba(255,127,107,.5),rgba(26,16,54,.85) 60%)}
+#menu h1{text-shadow:0 4px 0 #8a2a3a,0 8px 0 rgba(0,0,0,.3),0 0 40px rgba(255,180,80,.5)}
+#menu h1 span{text-shadow:0 4px 0 #7a5a1a,0 7px 0 rgba(0,0,0,.3);color:#ffcf3f}
+.note.warn{color:#ffb37a}
+.ach.lv2{border-color:#c0d0e0}.ach.lv3{border-color:#ffcf3f;box-shadow:0 0 10px rgba(255,207,63,.35)}
+#banner{bottom:70px}

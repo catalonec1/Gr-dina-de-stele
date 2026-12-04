@@ -88,7 +88,15 @@ jobs:
         run: node rain/tests/run.js
       - name: Teste Cloudrail Isles
         run: node isles/tests/run.js
-      - name: Meniuri derulabile cu degetul (11 jocuri)
+      - name: Teste Starhaven Colony
+        run: node star/tests/run.js
+      - name: Teste Ember Guild
+        run: node ember/tests/run.js
+      - name: Teste Abyss Reef
+        run: node reef/tests/run.js
+      - name: Teste Noodle Street
+        run: node noodle/tests/run.js
+      - name: Meniuri derulabile cu degetul (15 jocuri)
         run: node tests/menu-touch.js
       - name: Teste Grădina de stele v1.7
         run: node tests/v17.js
@@ -186,6 +194,26 @@ jobs:
         run: |
           mkdir -p dist/web/isles
           cp isles/index.html isles/launch/cover-630x500.png isles/launch/icon-512.png dist/web/isles/
+      - name: Adaugă Starhaven Colony în /star/ (nelistat)
+        run: |
+          mkdir -p dist/web/star
+          cp star/index.html star/launch/cover-630x500.png star/launch/icon-512.png dist/web/star/
+      - name: Adaugă Ember Guild în /ember/ (nelistat)
+        run: |
+          mkdir -p dist/web/ember
+          cp ember/index.html ember/launch/cover-630x500.png ember/launch/icon-512.png dist/web/ember/
+      - name: Adaugă Abyss Reef în /reef/ (nelistat)
+        run: |
+          mkdir -p dist/web/reef
+          cp reef/index.html reef/launch/cover-630x500.png reef/launch/icon-512.png dist/web/reef/
+      - name: Adaugă Noodle Street în /noodle/ (nelistat)
+        run: |
+          mkdir -p dist/web/noodle
+          cp noodle/index.html noodle/launch/cover-630x500.png noodle/launch/icon-512.png dist/web/noodle/
+      - name: Pagina /oferte/ (prețuri tehnică RO/MD)
+        run: |
+          mkdir -p dist/web/oferte
+          cp oferte/index.html dist/web/oferte/
       - name: Pagini SQL Pocket (politică de confidențialitate)
         run: cp -r sql-pocket dist/web/
       - name: Pagini extensii Pocket (suport + confidențialitate)
