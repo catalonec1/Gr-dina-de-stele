@@ -210,6 +210,10 @@ jobs:
         run: |
           mkdir -p dist/web/noodle
           cp noodle/index.html noodle/launch/cover-630x500.png noodle/launch/icon-512.png dist/web/noodle/
+      - name: Pagina /oferte/ (prețuri tehnică RO/MD)
+        run: |
+          mkdir -p dist/web/oferte
+          cp oferte/index.html dist/web/oferte/
       - name: Pagini SQL Pocket (politică de confidențialitate)
         run: cp -r sql-pocket dist/web/
       - name: Pagini extensii Pocket (suport + confidențialitate)
