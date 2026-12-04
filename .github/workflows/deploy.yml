@@ -134,7 +134,10 @@ jobs:
       - name: Construiește versiunea web (PWA)
         run: node tools/build.js
       - name: Adaugă politica de confidențialitate comună pentru jocuri
-        run: cp pwa/privacy-games.html dist/web/privacy-games.html
+        run: |
+          cp pwa/privacy-games.html dist/web/privacy-games.html
+          mkdir -p dist/web/pwa
+          cp pwa/privacy-games.html dist/web/pwa/privacy.html
       - name: Adaugă jocul Telegram în /telegram/
         run: |
           mkdir -p dist/web/telegram
