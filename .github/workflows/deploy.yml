@@ -133,6 +133,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Construiește versiunea web (PWA)
         run: node tools/build.js
+      - name: Adaugă politica de confidențialitate comună pentru jocuri
+        run: cp pwa/privacy-games.html dist/web/privacy-games.html
       - name: Adaugă jocul Telegram în /telegram/
         run: |
           mkdir -p dist/web/telegram
