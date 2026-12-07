@@ -1,0 +1,14 @@
+{
+  "name_en": "CSS Pocket – Gradients, Shadows, clamp()",
+  "name_ro": "CSS Pocket – gradiente, umbre, clamp()",
+  "name_ru": "CSS Pocket – градиенты, тени, clamp()",
+  "summary_en": "Visual CSS generators: gradients, layered box-shadows, border-radius, fluid clamp() font sizes, px ⇄ rem conversion and a cubic-bezier easing editor with live preview. Offline, no data collected.",
+  "categories": [
+    "Web Development"
+  ],
+  "edge_category": "DeveloperTools",
+  "single_purpose": "Generate and convert CSS values (gradients, shadows, radius, sizes, easing) in a popup and copy the resulting CSS.",
+  "storage_justification": "Remembers the user's last settings in the popup (local) and passes the selected text from the context menu to the popup (storage.session). Nothing leaves the browser.",
+  "contextMenus_justification": "Adds one item for selected text, \"Convert px/rem\", that opens the popup with the selected value converted.",
+  "reviewer_notes": "Open the popup (Alt+Shift+C): each tab (Gradient, Shadow & radius, Sizes, Easing) updates the preview and the CSS box live; Copy CSS copies it.\nSelect text like 24px on any page, right-click → Convert px/rem: the Sizes tab shows 1.5rem."
+}
