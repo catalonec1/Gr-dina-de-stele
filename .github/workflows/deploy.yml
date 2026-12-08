@@ -60,6 +60,8 @@ jobs:
         run: node river/tests/v13.js
       - name: Teste Paper River v1.4
         run: node river/tests/v14.js
+      - name: Teste Paper River v1.5
+        run: node river/tests/v15.js
       - name: Teste Hive Bloom
         run: node hive/tests/run.js
       - name: Teste Pebble Putt
@@ -70,6 +72,50 @@ jobs:
         run: node glide/tests/run.js
       - name: Teste Glowcap Grove
         run: node grove/tests/run.js
+      - name: Teste Glowcap Grove v1.1
+        run: node grove/tests/v11.js
+      - name: Teste Cocoon Garden
+        run: node cocoon/tests/run.js
+      - name: Teste Nibble Trail
+        run: node trail/tests/run.js
+      - name: Teste Lantern Harbor
+        run: node harbor/tests/run.js
+      - name: Teste Spice Shelf
+        run: node shelf/tests/run.js
+      - name: Teste Clay & Kiln
+        run: node kiln/tests/run.js
+      - name: Teste Rain Garden
+        run: node rain/tests/run.js
+      - name: Teste Cloudrail Isles
+        run: node isles/tests/run.js
+      - name: Teste Starhaven Colony
+        run: node star/tests/run.js
+      - name: Teste Ember Guild
+        run: node ember/tests/run.js
+      - name: Teste Abyss Reef
+        run: node reef/tests/run.js
+      - name: Teste Noodle Street
+        run: node noodle/tests/run.js
+      - name: Meniuri derulabile cu degetul (15 jocuri)
+        run: node tests/menu-touch.js
+      - name: Teste Grădina de stele v1.7
+        run: node tests/v17.js
+      - name: Teste Glowcap Grove v1.2
+        run: node grove/tests/v12.js
+      - name: Teste Lumen Links v2.4
+        run: node lumen/tests/v24.js
+      - name: Teste Hive Bloom v1.4
+        run: node hive/tests/v14.js
+      - name: Teste Pebble Putt v1.3
+        run: node putt/tests/v13.js
+      - name: Teste Cozy Quilt v1.3
+        run: node quilt/tests/v13.js
+      - name: Teste Cocoon Garden v1.1
+        run: node cocoon/tests/v11.js
+      - name: Teste Nibble Trail v1.1
+        run: node trail/tests/v11.js
+      - name: Teste Otter Glide v1.2
+        run: node glide/tests/v12.js
       - name: Teste site erori ORA
         run: node ora/tests/run.js
 
@@ -87,6 +133,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Construiește versiunea web (PWA)
         run: node tools/build.js
+      - name: Adaugă politica de confidențialitate comună pentru jocuri
+        run: |
+          cp pwa/privacy-games.html dist/web/privacy-games.html
+          mkdir -p dist/web/pwa
+          cp pwa/privacy-games.html dist/web/pwa/privacy.html
       - name: Adaugă jocul Telegram în /telegram/
         run: |
           mkdir -p dist/web/telegram
@@ -120,6 +171,54 @@ jobs:
         run: |
           mkdir -p dist/web/grove
           cp grove/index.html grove/launch/cover-630x500.png grove/launch/icon-512.png dist/web/grove/
+      - name: Adaugă Cocoon Garden în /cocoon/
+        run: |
+          mkdir -p dist/web/cocoon
+          cp cocoon/index.html cocoon/launch/cover-630x500.png cocoon/launch/icon-512.png dist/web/cocoon/
+      - name: Adaugă Nibble Trail în /trail/
+        run: |
+          mkdir -p dist/web/trail
+          cp trail/index.html trail/launch/cover-630x500.png trail/launch/icon-512.png dist/web/trail/
+      - name: Adaugă Lantern Harbor în /harbor/ (nelistat)
+        run: |
+          mkdir -p dist/web/harbor
+          cp harbor/index.html harbor/launch/cover-630x500.png harbor/launch/icon-512.png dist/web/harbor/
+      - name: Adaugă Spice Shelf în /shelf/ (nelistat)
+        run: |
+          mkdir -p dist/web/shelf
+          cp shelf/index.html shelf/launch/cover-630x500.png shelf/launch/icon-512.png dist/web/shelf/
+      - name: Adaugă Clay & Kiln în /kiln/ (nelistat)
+        run: |
+          mkdir -p dist/web/kiln
+          cp kiln/index.html kiln/launch/cover-630x500.png kiln/launch/icon-512.png dist/web/kiln/
+      - name: Adaugă Rain Garden în /rain/ (nelistat)
+        run: |
+          mkdir -p dist/web/rain
+          cp rain/index.html rain/launch/cover-630x500.png rain/launch/icon-512.png dist/web/rain/
+      - name: Adaugă Cloudrail Isles în /isles/ (nelistat)
+        run: |
+          mkdir -p dist/web/isles
+          cp isles/index.html isles/launch/cover-630x500.png isles/launch/icon-512.png dist/web/isles/
+      - name: Adaugă Starhaven Colony în /star/ (nelistat)
+        run: |
+          mkdir -p dist/web/star
+          cp star/index.html star/launch/cover-630x500.png star/launch/icon-512.png dist/web/star/
+      - name: Adaugă Ember Guild în /ember/ (nelistat)
+        run: |
+          mkdir -p dist/web/ember
+          cp ember/index.html ember/launch/cover-630x500.png ember/launch/icon-512.png dist/web/ember/
+      - name: Adaugă Abyss Reef în /reef/ (nelistat)
+        run: |
+          mkdir -p dist/web/reef
+          cp reef/index.html reef/launch/cover-630x500.png reef/launch/icon-512.png dist/web/reef/
+      - name: Adaugă Noodle Street în /noodle/ (nelistat)
+        run: |
+          mkdir -p dist/web/noodle
+          cp noodle/index.html noodle/launch/cover-630x500.png noodle/launch/icon-512.png dist/web/noodle/
+      - name: Pagina /oferte/ (prețuri tehnică RO/MD)
+        run: |
+          mkdir -p dist/web/oferte
+          cp oferte/index.html dist/web/oferte/
       - name: Pagini SQL Pocket (politică de confidențialitate)
         run: cp -r sql-pocket dist/web/
       - name: Pagini extensii Pocket (suport + confidențialitate)

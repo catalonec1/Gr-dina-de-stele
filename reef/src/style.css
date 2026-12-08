@@ -1,0 +1,8 @@
+/* Abyss Reef: temă oceanică */
+:root{--bg:#06243a;--panel:#0a2e48;--panel2:#0f3a5a;--card:#134a6e;--line:rgba(140,220,255,.18);--ink:#eefaff;--dim:#9cc4d8;--acc:#ffcf3f;--acc2:#5fd3c6}
+#menu{background:radial-gradient(circle at 50% 120%,rgba(95,211,198,.5),rgba(6,36,58,.85) 60%)}
+#menu h1{text-shadow:0 4px 0 #0e5a6e,0 8px 0 rgba(0,0,0,.3),0 0 40px rgba(127,224,255,.5)}
+#menu h1 span{text-shadow:0 4px 0 #7a3a2a,0 7px 0 rgba(0,0,0,.3);color:#ff9f7f}
+.note.warn{color:#ffb37a}
+.ach.lv2{border-color:#c0d0e0}.ach.lv3{border-color:#ffcf3f;box-shadow:0 0 10px rgba(255,207,63,.35)}
+#banner{bottom:70px}
