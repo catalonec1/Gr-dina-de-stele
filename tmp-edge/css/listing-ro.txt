@@ -1,0 +1,23 @@
+CSS Pocket funcționează offline și nu colectează date. Este un set de generatoare CSS vizuale în bara de instrumente: modifici controalele, vezi rezultatul imediat și copiezi CSS curat.
+
+GRADIENTE
+- Gradiente liniare, radiale și conice, opțional repetate
+- Până la 8 opriri de culoare, cu poziție și opacitate; le tragi pe bară sau dai clic pe ea ca să adaugi una
+
+UMBRE ȘI COLȚURI
+- box-shadow pe mai multe straturi: decalaj, estompare, extindere, culoare, opacitate, inset
+- border-radius pe fiecare colț sau legat, în px sau %, cu cea mai scurtă formă
+
+DIMENSIUNI
+- px ⇄ rem / em / pt / % cu dimensiunea de bază aleasă de tine
+- Convertești toate valorile px dintr-un fragment CSS în rem (sau invers), păstrând bordurile de 1px și liniile @media
+- Tipografie fluidă: clamp() din dimensiunea și lățimea minimă/maximă
+
+EASING
+- Editor cubic-bezier cu puncte de control trase cu mouse-ul și valori exacte
+- 20 de curbe predefinite (cuvintele cheie CSS, sine, cubic, quint, expo, back)
+
+ÎN PLUS
+- Clic dreapta pe o valoare selectată, de exemplu 24px → „Convert px/rem”
+- Scurtătura Alt+Shift+C, temă luminoasă și întunecată
+- Gratuit, fără reclame, fără urmărire, fără acces la site-uri.

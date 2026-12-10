@@ -1,0 +1,23 @@
+CSS Pocket works offline and collects no data. It is a set of visual CSS generators in your toolbar: adjust the controls, watch the live preview and copy clean CSS.
+
+GRADIENTS
+- Linear, radial and conic gradients, optionally repeating
+- Up to 8 color stops with position and opacity; drag stops on the bar or click it to add one
+
+SHADOW AND RADIUS
+- box-shadow with several layers: offset, blur, spread, color, opacity, inset
+- border-radius per corner or linked, in px or %, with the shortest shorthand
+
+SIZES
+- px ⇄ rem / em / pt / % with your own root font size
+- Convert every px value in a CSS snippet to rem (or back), keeping 1px borders and @media lines if you want
+- Fluid typography: clamp() from min/max size and min/max viewport, with a live size preview
+
+EASING
+- cubic-bezier editor with draggable handles and exact number inputs
+- 20 presets (CSS keywords, sine, cubic, quint, expo, back)
+
+EXTRAS
+- Right-click a selected value such as 24px → "Convert px/rem"
+- Shortcut Alt+Shift+C, full-tab mode, light and dark theme
+- Free, no ads, no tracking, no host permissions.
