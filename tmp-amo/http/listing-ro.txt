@@ -1,0 +1,22 @@
+HTTP Pocket funcționează offline și nu colectează date. Un ghid HTTP rapid și câteva convertoare pentru programatori web.
+
+CODURI DE STARE
+- Toate codurile standard de la 100 la 511, fiecare cu semnificația, când se folosește și cauzele obișnuite
+- Cauți după număr, după clasă (4xx) sau după cuvinte precum „redirect” sau „rate limit”
+
+ANTETE ȘI TIPURI MIME
+- Antetele uzuale de cerere și de răspuns (și CORS), fiecare cu un exemplu de copiat
+- Tipul MIME după numele fișierului sau extensie, și invers, de la tip la extensii
+
+UNELTE PENTRU URL
+- Lipești un URL și vezi protocolul, gazda, portul, calea, fragmentul
+- Parametrii din query string apar decodați: îi modifici, adaugi, ștergi sau sortezi și copiezi URL-ul refăcut
+
+CONVERTOR CURL
+- Transformă o comandă curl în cod JavaScript fetch() sau Python requests
+- Înțelege -X, -H, -d și variantele --data, --data-urlencode, --json, -F, -u, -G, --compressed și comenzile pe mai multe rânduri
+
+ÎN PLUS
+- Clic dreapta pe textul selectat → „Look up HTTP” (cod, antet sau tip de fișier) sau „Parse URL”
+- Scurtătura Alt+Shift+H, temă luminoasă și întunecată
+- Gratuit, fără reclame, fără urmărire, fără acces la site-uri.

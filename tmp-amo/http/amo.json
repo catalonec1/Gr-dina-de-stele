@@ -1,0 +1,14 @@
+{
+  "name_en": "HTTP Pocket – Status Codes, Headers, curl",
+  "name_ro": "HTTP Pocket – coduri de stare, antete, curl",
+  "name_ru": "HTTP Pocket – коды ответа, заголовки, curl",
+  "summary_en": "HTTP status codes and headers explained, MIME type lookup, URL parser with query-string editor, and a curl to fetch() / Python requests converter. Offline reference, never sends requests, no data collected.",
+  "categories": [
+    "Web Development"
+  ],
+  "edge_category": "DeveloperTools",
+  "single_purpose": "An offline HTTP reference and converter for developers: status codes, headers, MIME types, URLs and curl commands.",
+  "storage_justification": "Remembers the user's last inputs in the popup (local) and passes the selected text from the context menu to the popup (storage.session). Nothing leaves the browser.",
+  "contextMenus_justification": "Adds two items for selected text: \"Look up HTTP\" (status code, header or file type) and \"Parse URL\", which open the popup on the matching tab.",
+  "reviewer_notes": "Open the popup (Alt+Shift+H), type 404 in Status codes; paste a curl command in the curl tab to get fetch()/Python code.\nSelect 503 on a page, right-click → Look up HTTP: the Status tab shows Service Unavailable."
+}

@@ -1,0 +1,22 @@
+HTTP Pocket works offline and collects no data. It is a quick HTTP reference and a few converters for web developers, all inside the toolbar popup.
+
+STATUS CODES
+- All standard codes from 100 to 511, each with its meaning, when to use it and the usual causes
+- Search by number, by class (4xx) or by words such as "redirect" or "rate limit"
+
+HEADERS AND MIME TYPES
+- Common request and response headers (CORS and security too) with a copyable example for each
+- MIME type lookup by file name or extension, and back from a type to its extensions
+
+URL TOOLS
+- Paste a URL to see protocol, host, port, path, fragment and credentials
+- Query parameters shown decoded: edit, add, remove or sort them and copy the rebuilt URL
+
+CURL CONVERTER
+- Turns a curl command into JavaScript fetch() or Python requests code
+- Understands -X, -H, -d and --data variants, --data-urlencode, --json, -F, -u, -G, --compressed and multi-line commands
+
+EXTRAS
+- Right-click selected text → "Look up HTTP" (a code, header or file type) or "Parse URL"
+- Shortcut Alt+Shift+H, full-tab mode, light and dark theme
+- Free, no ads, no tracking, no host permissions. HTTP Pocket never sends requests itself.
