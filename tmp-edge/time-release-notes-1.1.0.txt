@@ -1,0 +1,4 @@
+- New Meeting tab: see working hours of your saved time zones side by side and the times that suit everyone.
+- New Duration tab: convert 1h30m, 90 min, 01:30:00, PT1H30M or seconds into every other format.
+- Countdown to any date and time, with workdays left.
+- Right-click a duration such as PT45M to open it in the Duration tab.
