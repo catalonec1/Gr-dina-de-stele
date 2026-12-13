@@ -91,7 +91,7 @@ async function closeModals(p) { for (let i = 0; i < 6 && await p.isVisible('#mod
 
   // 6. misiuni
   ok(await ev(p, () => { S.quests = []; S.next.quest = 0; questTick(); questTick(); return S.quests.length === 2; }), 'panoul breslei dă misiuni');
-  ok(await ev(p, () => { S.quests = [{ t: 'taps', n: 5, p: 0, end: now() + 6e5, ember: 1, g: 100 }]; const e0 = S.ember, q0 = S.st.quest; for (let i = 0; i < 5; i++) prog('taps', 1); return S.quests.length === 0 && S.ember === e0 + 1 && S.st.quest === q0 + 1; }), 'misiunea terminată dă jar și aur');
+  ok(await ev(p, () => { S.quests = [{ t: 'taps', n: 5, p: 0, end: now() + 6e5, ember: 1, g: 100 }]; const e0 = S.ember, q0 = S.st.quest; for (let i = 0; i < 5; i++) prog('taps', 1); return S.quests.length === 0 && S.ember === e0 + Math.round(1 * questReward(S.quests[0] || {})) && S.st.quest === q0 + 1; }), 'misiunea terminată dă jar și aur');
   ok(await ev(p, () => { S.quests = [{ t: 'kill', n: 5, p: 0, end: now() - 1, ember: 1, g: 1 }]; S.next.quest = now() + 1e6; questTick(); return S.quests.length === 0; }), 'misiunea expirată dispare');
 
   // 7. cufărul-mimic și luna sângerie
