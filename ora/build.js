@@ -16,6 +16,7 @@ const LINKS = {
   book: 'https://www.amazon.com/dp/B0HQV2MR6Q',
   paperback: 'https://www.amazon.com/dp/B0HRSNJM64',
   vscode: 'https://marketplace.visualstudio.com/items?itemName=catalonec.plsql-lint',
+  fiverr: 'https://www.fiverr.com/catalonec1/fix-and-speed-up-your-slow-oracle-sql-and-plsql-code',
 };
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -63,6 +64,7 @@ const promo = `<!-- ad-slot: reserved for ads once there is traffic -->
 <div class="ad-slot" data-slot="in-article"></div>
 <h2>Catch it before it runs</h2><div class="cta">
 <a href="${LINKS.helper}" rel="noopener"><b>ORA Error Helper</b><br><span class="mut">Explains ORA-/PLS- codes inside JetBrains IDEs and DataGrip.</span></a>
+<a href="${LINKS.fiverr}" rel="noopener"><b>Need a slow Oracle query fixed?</b><br><span class="mut">I tune slow SQL and PL/SQL for a fixed price on Fiverr.</span></a>
 <a href="${LINKS.lint}" rel="noopener"><b>PL/SQL Lint</b><br><span class="mut">Flags risky PL/SQL patterns while you type.</span></a>
 <a href="${LINKS.plan}" rel="noopener"><b>Oracle Plan Reader</b><br><span class="mut">Reads execution plans and points at the slow step.</span></a>
 <a href="${LINKS.book}" rel="noopener"><b>PL/SQL in Practice (Kindle $2.99)</b><br><span class="mut">Tested PL/SQL patterns for working Oracle developers. Paperback edition also available.</span></a>
