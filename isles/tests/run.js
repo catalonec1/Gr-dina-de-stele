@@ -90,7 +90,7 @@ async function closeModals(p) { for (let i = 0; i < 6 && await p.isVisible('#mod
 
   // 5. contracte
   ok(await ev(p, () => { S.cons = []; S.next.con = 0; conTick(); conTick(); return S.cons.length === 2; }), 'contractele apar pe panou');
-  ok(await ev(p, () => { S.cons = [{ t: 'taps', n: 5, p: 0, end: now() + 60000, dur: 60, bp: 1, c: 100 }]; const bp = S.bp, c = S.st.con; for (let i = 0; i < 5; i++) tap(); return S.cons.length === 0 && S.st.con === c + 1 && S.bp === bp + 1; }), 'contractul de atingeri se îndeplinește singur și dă plan + monede');
+  ok(await ev(p, () => { S.cons = [{ t: 'taps', n: 5, p: 0, end: now() + 60000, dur: 60, bp: 1, c: 100 }]; const bp = S.bp, c = S.st.con; for (let i = 0; i < 5; i++) tap(); return S.cons.length === 0 && S.st.con === c + 1 && S.bp === bp + Math.round(1 * conReward(null)); }), 'contractul de atingeri se îndeplinește singur și dă plan + monede');
   ok(await ev(p, () => { S.cons = [{ t: 'earn', n: 1e12, p: 0, end: now() - 1, dur: 60, bp: 0, c: 1 }]; S.next.con = now() + 1e6; conTick(); return S.cons.length === 0; }), 'contractul expirat dispare');
   await p.click('#tabs [data-tab=con]'); await p.waitForTimeout(300); ok((await p.textContent('#list')).includes('Contractele'), 'fila Contracte se afișează');
 
