@@ -1,0 +1,4 @@
+- Contrast: when a pair fails WCAG, see the closest text or background color (same hue) that passes AA or AAA.
+- Palette: export shades as CSS variables, SCSS, Less, Tailwind config or JSON.
+- New Gradient tab: 2–64 steps between two colors, mixed in OKLab, sRGB or linear RGB, with ready CSS.
+- New Vision tab: preview colors with protanopia, deuteranopia, tritanopia and achromatopsia, and see pairs that become hard to tell apart.
