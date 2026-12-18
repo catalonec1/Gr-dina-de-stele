@@ -1,0 +1,21 @@
+Regex Pocket este un atelier pentru expresii regulate în bara browserului. Funcționează offline și nu colectează date: tiparele și textul de test nu părăsesc browserul.
+
+TESTARE
+- Fiecare potrivire evidențiată pe loc, indicatori g i m s u y
+- Tabel cu potrivirile, pozițiile, grupurile și grupurile cu nume
+- Protecție la backtracking catastrofal: căutarea rulează într-un worker oprit după 500 ms, deci (a+)+ nu blochează fereastra
+
+ÎNLOCUIRE
+- Previzualizare live cu $1, $<nume>, $&, $` și $' (reguli JavaScript)
+- Părțile înlocuite sunt evidențiate; copiezi sau refolosești rezultatul
+
+EXPLICAȚII
+- Fiecare bucată a tiparului explicată pe înțeles, pe grupuri
+- Avertismente: repetiții imbricate, grupuri neînchise, \p{…} fără u
+- Copiere ca literal JS sau new RegExp(…), escapare de text
+
+BIBLIOTECĂ
+- 33 de tipare cu text de exemplu: e-mail, URL, IPv4/IPv6, MAC, date, ore, UUID, culori hex, semver, forma IBAN și CNP, telefoane, coduri poștale, parolă puternică, etichete HTML, linkuri Markdown…
+- Fișă rapidă: un clic inserează elementul la cursor
+
+Clic dreapta pe text selectat → „Test regex”. Scurtătura Alt+Shift+R, mod filă completă, temă deschisă și întunecată. Gratuit, fără reclame.

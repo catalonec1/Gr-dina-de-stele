@@ -1,0 +1,21 @@
+Regex Pocket is a regular expression workbench in your toolbar. It works offline and collects no data: patterns and test text never leave your browser.
+
+TEST
+- Live highlighting of every match, flags g i m s u y
+- Table of matches with positions, capture groups and named groups
+- Safe against catastrophic backtracking: matching runs in a background worker stopped after 500 ms, so (a+)+ can never freeze the popup
+
+REPLACE
+- Live preview with $1, $<name>, $&, $` and $' (JavaScript rules)
+- Replaced parts highlighted; copy the result or reuse it as test text
+
+EXPLAIN
+- Each token explained in plain language, indented by group
+- Warnings for nested repetition, unclosed groups, \p{…} without u
+- Copy as a JS literal or new RegExp(…), escape text literally
+
+LIBRARY
+- 33 ready patterns with sample text: email, URL, IPv4/IPv6, MAC, dates, times, UUID, hex color, semver, IBAN and CNP shape, phone numbers, postal codes, strong password, HTML tags, Markdown links…
+- Cheat sheet: click a token to insert it
+
+Right-click selected text → "Test regex". Shortcut Alt+Shift+R, full-tab mode, light and dark theme. Free, no ads.
