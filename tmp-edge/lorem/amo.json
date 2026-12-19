@@ -1,0 +1,15 @@
+{
+  "name_en": "Lorem Pocket – Lorem Ipsum, Test Data, Images",
+  "name_ro": "Lorem Pocket – lorem ipsum, date, imagini",
+  "name_ru": "Lorem Pocket – lorem ipsum, тестовые данные",
+  "summary_en": "Lorem ipsum text, fake test data (names, e-mails, phones, addresses, companies, dates) in English, Romanian and Russian as JSON, CSV or SQL with an optional seed, and SVG/PNG placeholder images. Offline.",
+  "categories": [
+    "Web Development",
+    "Other"
+  ],
+  "edge_category": "DeveloperTools",
+  "single_purpose": "Generate placeholder content for development: lorem ipsum text, fictitious test data and placeholder images.",
+  "storage_justification": "Remembers the user's last settings in the popup (local) and passes the selected text from the context menu to the popup (storage.session). Nothing leaves the browser.",
+  "contextMenus_justification": "Adds two items for selected text: \"Make placeholder image\" (uses a selected size such as 300x200) and \"Lorem ipsum as long as\" (filler with the same word count).",
+  "reviewer_notes": "Open the popup (Alt+Shift+L): Lorem ipsum, Test data (set Seed to demo: output stays the same) and Placeholder image (Download PNG).\nSelect 300x200 on a page, right-click → Make placeholder image: the Image tab opens with width 300 and height 200."
+}

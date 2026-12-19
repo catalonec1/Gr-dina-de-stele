@@ -1,0 +1,21 @@
+Lorem Pocket works offline and collects no data. It creates placeholder content for mockups, prototypes and tests: text, fake records and images.
+
+LOREM IPSUM
+- Paragraphs, sentences or an exact number of words
+- Plain text or wrapped in <p> tags, with word and character count
+
+TEST DATA
+- Names, e-mails, phone numbers, street addresses, cities, postal codes, companies, job titles, dates, numbers, UUIDs and booleans
+- English (US), Romanian and Russian locales with realistic-looking but fictitious values
+- E-mails use the reserved example.com/.org/.net domains and phone numbers use 555, so nothing points to a real person
+- Up to 1000 rows as JSON, CSV or SQL INSERT (your table name)
+- Optional seed: the same seed always gives the same data, handy for repeatable tests
+
+PLACEHOLDER IMAGES
+- Any size up to 4000 × 4000 px, background and text color, custom label
+- Download as SVG or PNG, or copy an SVG/PNG data URI or a ready <img> tag
+
+EXTRAS
+- Select "300x200" on a page and right-click → "Make placeholder image"
+- Shortcut Alt+Shift+L, full-tab mode, light and dark theme
+- Free, no ads, no tracking, no host permissions.

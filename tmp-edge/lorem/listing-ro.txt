@@ -1,0 +1,21 @@
+Lorem Pocket funcționează offline și nu colectează date. Generează conținut de umplutură pentru machete și teste: text, date fictive și imagini.
+
+LOREM IPSUM
+- Paragrafe, propoziții sau un număr exact de cuvinte
+- Text simplu sau cu etichete <p>, cu numărul de cuvinte
+
+DATE DE TEST
+- Nume, e-mailuri, numere de telefon, adrese, orașe, coduri poștale, firme, funcții, date calendaristice, numere, UUID-uri și valori booleene
+- Variante în engleză (SUA), română și rusă, cu valori credibile, dar inventate
+- E-mailurile folosesc domeniile rezervate example.com/.org/.net, iar telefoanele conțin 555, așa că nimic nu duce la o persoană reală
+- Până la 1000 de rânduri în JSON, CSV sau SQL INSERT (cu numele tabelului ales)
+- Seed opțional: același seed dă mereu aceleași date
+
+IMAGINI SUBSTITUENT
+- Orice dimensiune până la 4000 × 4000 px, culoare de fundal și de text, etichetă proprie
+- Descarci SVG sau PNG ori copiezi un data URI SVG/PNG sau o etichetă <img> gata făcută
+
+ÎN PLUS
+- Selectezi „300x200” într-o pagină și dai clic dreapta → „Make placeholder image”
+- Scurtătura Alt+Shift+L, temă luminoasă și întunecată
+- Gratuit, fără reclame, fără urmărire, fără acces la site-uri.
