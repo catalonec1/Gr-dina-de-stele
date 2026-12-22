@@ -1,0 +1,21 @@
+Network Pocket is a subnet calculator and IP toolbox in your toolbar. It works offline and collects no data: nothing you type is sent anywhere.
+
+SUBNET
+- IPv4 and IPv6 CIDR calculator: network, broadcast, first and last host, usable hosts, total addresses
+- Accepts 10.0.0.1/24, 10.0.0.1 255.255.255.0 or a wildcard mask; prefix slider
+- Subnet mask, wildcard mask, class, integer and hex, reverse DNS zone
+- Binary view with network bits and host bits in different colors
+
+SPLIT
+- Split a network into N subnets or by a new prefix, with first/last host and broadcast for each
+- Range to CIDR: the smallest list of blocks that covers start – end
+
+IP & MAC
+- IP ⇄ integer ⇄ hex ⇄ binary, IPv6 expand and compress (RFC 5952) and reverse DNS names
+- MAC address formatter: colon, dash, Cisco dot or plain, upper or lower case; validation, unicast/multicast and local/universal bits, EUI-64 link-local address
+
+RANGES
+- Check whether an IP is inside a CIDR or a start – end range
+- Table of special-purpose IPv4 and IPv6 ranges (private, CGNAT, loopback, documentation…) with the matching one highlighted
+
+Right-click selected text → "Calculate subnet". Shortcut Alt+Shift+N. Free, no ads.

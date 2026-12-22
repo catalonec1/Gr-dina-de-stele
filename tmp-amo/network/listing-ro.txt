@@ -1,0 +1,21 @@
+Network Pocket este un calculator de subrețele și unelte IP în bara browserului. Funcționează offline și nu colectează date: nimic din ce scrii nu este trimis nicăieri.
+
+SUBREȚEA
+- Calculator CIDR IPv4 și IPv6: rețea, broadcast, prima și ultima gazdă, gazde utilizabile, total adrese
+- Acceptă 10.0.0.1/24, 10.0.0.1 255.255.255.0 sau mască wildcard; glisor pentru prefix
+- Mască de subrețea, mască wildcard, clasă, întreg și hex, zonă DNS inversă
+- Vedere binară cu biții de rețea și de gazdă în culori diferite
+
+ÎMPĂRȚIRE
+- Împarte o rețea în N subrețele sau după un prefix nou, cu prima/ultima gazdă și broadcast
+- Interval în CIDR: cea mai scurtă listă de blocuri care acoperă început – sfârșit
+
+IP ȘI MAC
+- IP ⇄ întreg ⇄ hex ⇄ binar, IPv6 extins și comprimat (RFC 5952) și nume DNS inverse
+- Formatare MAC: două puncte, cratimă, punct Cisco sau simplu; validare, biți unicast/multicast și local/universal, link-local EUI-64
+
+ZONE SPECIALE
+- Verifici dacă un IP e într-un CIDR sau interval început – sfârșit
+- Tabel cu zonele speciale IPv4 și IPv6 (private, CGNAT, loopback, documentație…), cu cea potrivită evidențiată
+
+Clic dreapta → „Calculate subnet”. Alt+Shift+N. Gratuit.
