@@ -1,0 +1,12 @@
+{
+  "name_en": "Char Pocket – Unicode Inspector, Picker",
+  "name_ro": "Char Pocket – inspector Unicode, simboluri",
+  "name_ru": "Char Pocket – инспектор Unicode, символы",
+  "summary_en": "See every character in a text: code point, name, UTF-8/UTF-16, HTML/CSS/JS escapes. Finds zero-width spaces, NBSP, bidi marks and look-alike letters, picks symbols and encodes HTML entities. Offline.",
+  "categories": ["Web Development", "Other"],
+  "edge_category": "DeveloperTools",
+  "single_purpose": "Inspect, pick and encode Unicode characters.",
+  "storage_justification": "storage.session hands the text selected with the context menu to the popup; the last text and collected characters are kept in the popup's localStorage. Nothing leaves the browser.",
+  "contextMenus_justification": "Adds 'Inspect characters' on selected text, which opens the popup with that text in the inspector.",
+  "reviewer_notes": "Open the popup (Alt+Shift+Y): the sample text contains a zero-width space, NBSP, a Cyrillic 'а' and a cedilla Ş, shown in red/orange; the Clean buttons fix them. Picker and Entities tabs work on any input."
+}

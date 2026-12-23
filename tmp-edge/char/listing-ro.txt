@@ -1,0 +1,17 @@
+Char Pocket arată ce se ascunde cu adevărat într-un text. Funcționează offline și nu colectează date: tot ce lipești rămâne în browser.
+
+INSPECȚIE
+- Fiecare caracter ca o casetă cu codul lui; un clic arată numele, categoria, blocul Unicode, octeții UTF-8, unitățile UTF-16 și escapările HTML, CSS, JavaScript, Python și URL (clic pentru copiere)
+- Numărători: caractere, unități UTF-16, octeți UTF-8, grafeme, non-ASCII
+- Evidențiază caracterele care fac probleme: spații de lățime zero, NBSP și alte spații speciale, controale bidi (Trojan Source), BOM, cratime moi, caractere tag și de control
+- Găsește litere chirilice și grecești care imită litere latine (homoglife) și literele late (fullwidth)
+- Curățare dintr-un clic, inclusiv ş ţ (cu sedilă) → ș ț (cu virgulă)
+
+SIMBOLURI
+- Săgeți, matematică, monede, punctuație, spații și caractere invizibile, română, rusă, greacă, chenare și emoji
+- Căutare după nume sau cod U+; clic pentru copiere și colecție
+
+ENTITĂȚI ȘI ESCAPĂRI
+- Codare și decodare de entități HTML, escapări JavaScript/JSON, CSS, Python și coduri U+
+
+Numele vin dintr-un tabel compact inclus, nu din baza completă Unicode. Clic dreapta → „Inspect characters”. Alt+Shift+Y.

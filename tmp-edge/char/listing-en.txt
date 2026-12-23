@@ -1,0 +1,17 @@
+Char Pocket shows what is really inside a piece of text. It works offline and collects no data: everything you paste stays in your browser.
+
+INSPECT
+- Every character as a tile with its code point; click for name, category, Unicode block, UTF-8 bytes, UTF-16 units, HTML, CSS, JavaScript, Python and URL escapes
+- Counts: characters, UTF-16 units, UTF-8 bytes, graphemes, non-ASCII
+- Highlights hidden troublemakers: zero-width spaces, NBSP and other special spaces, bidi controls (Trojan Source), BOM, soft hyphens, tag characters, control characters
+- Finds Cyrillic and Greek look-alikes mixed into Latin words (homoglyphs) and fullwidth letters
+- One-click cleaning, including Romanian ş ţ (cedilla) → ș ț (comma below)
+
+PICKER
+- Arrows, math, currency, punctuation, spaces and invisible characters, Romanian, Russian, Greek, box drawing and emoji
+- Search by name or U+ code; click to copy and collect
+
+ENTITIES & ESCAPES
+- Encode or decode HTML named, decimal and hex entities, JavaScript/JSON, CSS and Python escapes, U+ code points
+
+Names come from a compact built-in table, not the full Unicode database. Right-click selected text → "Inspect characters". Shortcut Alt+Shift+Y.
