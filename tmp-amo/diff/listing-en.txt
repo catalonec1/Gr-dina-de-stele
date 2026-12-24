@@ -1,0 +1,22 @@
+Diff Pocket works offline and collects no data. Compare two versions of anything without uploading it to a website: texts, lists or JSON.
+
+TEXT DIFF
+- Line-by-line comparison with line numbers for both sides
+- Changed words are highlighted inside each changed line
+- Ignore whitespace, ignore case, show changes only
+- Copy a unified diff or download it as a .patch file
+
+LIST COMPARE
+- One item per line: see what is only in A, only in B and in both
+- Optional case-insensitive matching, duplicates counted once
+- Copy each column or a merged list without duplicates (handy for e-mail lists, IDs, SKUs)
+
+JSON DIFF
+- Compares data, not formatting: key order is ignored
+- Each difference shown with its path, for example $.stock.store, as changed, added or removed
+- Normalize both sides (sorted keys, indented) with one click
+
+EXTRAS
+- Select text on a page and right-click → "set as original", then select another text → "compare with original"
+- Shortcut Alt+Shift+D, full-tab mode, light and dark theme
+- Free, no ads, no tracking, no host permissions.
