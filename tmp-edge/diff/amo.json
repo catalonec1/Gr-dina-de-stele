@@ -1,0 +1,12 @@
+{
+  "name_en": "Diff Pocket – Compare Text, Lists, JSON",
+  "name_ro": "Diff Pocket – compară text, liste, JSON",
+  "name_ru": "Diff Pocket – сравнение текста и JSON",
+  "summary_en": "Compare two texts line by line with word highlights and export a unified diff (.patch); compare lists (only in A, only in B, in both); compare JSON by path ignoring key order. Offline, nothing is uploaded.",
+  "categories": ["Web Development", "Other"],
+  "edge_category": "DeveloperTools",
+  "single_purpose": "Compare two versions of text, lists or JSON and show the differences.",
+  "storage_justification": "Keeps the last compared texts in the popup (local) and passes the selected text from the context menu to the popup (storage.session). Nothing leaves the browser.",
+  "contextMenus_justification": "Adds two items for selected text: \"set as original\" and \"compare with original\", which fill the two sides of the text diff.",
+  "reviewer_notes": "Open the popup (Alt+Shift+D), type two different texts in the Text tab: changed lines are red/green with word highlights. Lists tab: paste two lists to see only-in-A/B/both. JSON tab: paste two JSON objects.\nSelect text on a page, right-click → set as original; select other text → compare with original."
+}

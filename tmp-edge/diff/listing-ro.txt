@@ -1,0 +1,22 @@
+Diff Pocket funcționează offline și nu colectează date. Compară două versiuni ale oricărui lucru fără să-l urci pe un site: texte, liste sau JSON.
+
+DIFERENȚE ÎN TEXT
+- Comparare linie cu linie, cu numerele liniilor pe ambele părți
+- Cuvintele schimbate sunt evidențiate în fiecare linie modificată
+- Ignoră spațiile, ignoră majusculele, arată doar schimbările
+- Copiază un diff unificat sau descarcă-l ca fișier .patch
+
+COMPARARE DE LISTE
+- Un element pe linie: vezi ce e doar în A, doar în B și în ambele
+- Potrivire opțională fără majuscule, duplicatele numărate o singură dată
+- Copiază fiecare coloană sau o listă unită fără duplicate (utilă pentru liste de e-mailuri, ID-uri, coduri de produs)
+
+DIFERENȚE ÎN JSON
+- Compară datele, nu formatarea: ordinea cheilor e ignorată
+- Fiecare diferență apare cu calea ei, de exemplu $.stock.store, ca schimbată, adăugată sau ștearsă
+- Normalizează ambele părți (chei sortate, indentare) cu un clic
+
+ÎN PLUS
+- Selectezi text pe o pagină și clic dreapta → „set as original”, apoi alt text → „compare with original”
+- Scurtătura Alt+Shift+D, mod pe tot tab-ul, temă deschisă și întunecată
+- Gratuit, fără reclame, fără urmărire, fără permisiuni pe site-uri.
