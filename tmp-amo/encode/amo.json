@@ -1,0 +1,12 @@
+{
+  "name_en": "Encode Pocket – Base64, URL, HTML, Hex",
+  "name_ro": "Encode Pocket – Base64, URL, HTML, hex",
+  "name_ru": "Encode Pocket – Base64, URL, HTML, hex",
+  "summary_en": "Encode and decode Base64, Base64URL, URL, HTML entities, hex, binary, Unicode escapes and ROT13 with auto-detect; escape strings for JSON, JS, SQL, CSV, XML and regex; files to data URI and back. Offline.",
+  "categories": ["Web Development", "Other"],
+  "edge_category": "DeveloperTools",
+  "single_purpose": "Encode, decode and escape text and files for web development.",
+  "storage_justification": "Remembers the last chosen format in the popup (local) and passes the selected text from the context menu to the popup (storage.session). Nothing leaves the browser.",
+  "contextMenus_justification": "Adds two items for selected text: \"Decode\" (auto-detects Base64, URL, hex, HTML entities) and \"Encode\".",
+  "reviewer_notes": "Open the popup (Alt+Shift+E), paste SGVsbG8gd29ybGQ= and click Auto-detect: the output is Hello world. Escape tab: SQL literal doubles quotes. File tab: drop any image to copy a data URI.\nSelect Base64 text on a page, right-click → Decode: the popup opens with the decoded text."
+}

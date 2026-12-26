@@ -1,0 +1,21 @@
+Encode Pocket works offline and collects no data. It encodes, decodes and escapes text for web development, right from the toolbar.
+
+ENCODE AND DECODE
+- Base64 and Base64URL with full UTF-8 support (emoji and accents included)
+- URL component and full URL, HTML entities (named, decimal, hex), hex and binary bytes, Unicode escapes, ROT13
+- Auto-detect: paste something encoded and it guesses the format and decodes it
+- Swap button to chain conversions, clear error messages for invalid input
+
+ESCAPE STRINGS FOR CODE
+- JSON string, JavaScript string, SQL literal, CSV field, XML text and regular expression
+- Escape and unescape, ready to paste between quotes
+
+FILE TO BASE64
+- Drop an image, font, PDF or any file up to 10 MB
+- Copy it as a data URI, raw Base64, CSS url() or an <img> tag
+- Paste a data URI or Base64 text and download it back as a file (type detected from the content)
+
+EXTRAS
+- Select text on a page and right-click → "Decode" or "Encode"
+- Shortcut Alt+Shift+E, full-tab mode, light and dark theme
+- Free, no ads, no tracking, no host permissions.
