@@ -1,0 +1,21 @@
+Encode Pocket funcționează offline și nu colectează date. Codează, decodează și face escape pentru text în dezvoltarea web, direct din bara de unelte.
+
+CODARE ȘI DECODARE
+- Base64 și Base64URL cu suport complet UTF-8 (inclusiv diacritice și emoji)
+- Componentă URL și URL complet, entități HTML (cu nume, zecimale, hex), octeți hex și binar, escape Unicode, ROT13
+- Detectare automată: lipești ceva codat și ghicește formatul, apoi îl decodează
+- Buton de inversare pentru conversii în lanț, mesaje clare la date invalide
+
+ESCAPE PENTRU COD
+- Șir JSON, șir JavaScript, literal SQL, câmp CSV, text XML și expresie regulată
+- Escape și unescape, gata de lipit între ghilimele
+
+FIȘIER ÎN BASE64
+- Trage o imagine, un font, un PDF sau orice fișier de până la 10 MB
+- Copiază-l ca data URI, Base64 simplu, url() CSS sau etichetă <img>
+- Lipește un data URI sau text Base64 și descarcă-l înapoi ca fișier (tipul e detectat din conținut)
+
+ÎN PLUS
+- Selectezi text pe o pagină și clic dreapta → „Decode” sau „Encode”
+- Scurtătura Alt+Shift+E, mod pe tot tab-ul, temă deschisă și întunecată
+- Gratuit, fără reclame, fără urmărire, fără permisiuni pe site-uri.
