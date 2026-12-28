@@ -1,0 +1,23 @@
+Math Pocket works offline and collects no data. Everyday math from the toolbar: a real calculator, percentages, fractions and quick statistics.
+
+CALCULATOR
+- Type a whole expression: brackets, powers (^), percent (%), factorial (!), sqrt, sin, cos, log, ln, min, max, pi, e
+- Live result while you type, clear messages for mistakes (no eval, nothing is sent anywhere)
+- History of the last 30 calculations, click one to reuse it; "ans" is the last result
+- Choose decimals and thousands separators, on-screen keypad
+
+PERCENT
+- X % of Y, X is what % of Y, change from A to B
+- Price after discount (and how much you save), amount plus VAT/tax, margin and markup from cost and price
+
+FRACTIONS AND RATIOS
+- Add, subtract, multiply and divide fractions and mixed numbers (1 1/2 + 3/4)
+- Simplify a fraction, decimal to fraction, solve a : b = c : x, split an amount in a ratio like 1:2:2
+
+STATISTICS
+- Paste numbers (a spreadsheet column works): count, sum, mean, median, min, max, range, mode, quartiles, standard deviation
+
+EXTRAS
+- Select "19.99 * 3" on a page and right-click → "Calculate", or select a list of numbers → "Sum and average"
+- Shortcut Alt+Shift+A, full-tab mode, light and dark theme
+- Free, no ads, no tracking, no host permissions.

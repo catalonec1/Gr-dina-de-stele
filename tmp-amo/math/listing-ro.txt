@@ -1,0 +1,23 @@
+Math Pocket funcționează offline și nu colectează date. Matematica de zi cu zi din bara de unelte: un calculator adevărat, procente, fracții și statistici rapide.
+
+CALCULATOR
+- Scrii o expresie întreagă: paranteze, puteri (^), procent (%), factorial (!), sqrt, sin, cos, log, ln, min, max, pi, e
+- Rezultat pe loc în timp ce scrii, mesaje clare la greșeli (fără eval, nu se trimite nimic nicăieri)
+- Istoric cu ultimele 30 de calcule, clic pe unul ca să-l refolosești; „ans” e ultimul rezultat
+- Alegi zecimalele și separatorul de mii, tastatură pe ecran
+
+PROCENTE
+- X % din Y, X ce procent e din Y, variația de la A la B
+- Preț după reducere (și cât economisești), sumă plus TVA, marjă și adaos din cost și preț
+
+FRACȚII ȘI PROPORȚII
+- Aduni, scazi, înmulțești și împarți fracții și numere mixte (1 1/2 + 3/4)
+- Simplifici o fracție, transformi zecimale în fracții, rezolvi a : b = c : x, împarți o sumă în proporția 1:2:2
+
+STATISTICI
+- Lipești numere (merge și o coloană din Excel): număr, sumă, medie, mediană, minim, maxim, interval, mod, cuartile, deviație standard
+
+ÎN PLUS
+- Selectezi „19.99 * 3” pe o pagină și clic dreapta → „Calculate” sau o listă de numere → „Sum and average”
+- Scurtătura Alt+Shift+A, mod pe tot tab-ul, temă deschisă și întunecată
+- Gratuit, fără reclame, fără urmărire, fără permisiuni pe site-uri.
