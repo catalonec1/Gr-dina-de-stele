@@ -1,0 +1,12 @@
+{
+  "name_en": "Math Pocket – Calculator, Percent, Fractions",
+  "name_ro": "Math Pocket – calculator, procente, fracții",
+  "name_ru": "Math Pocket – калькулятор, проценты, дроби",
+  "summary_en": "Expression calculator with history (powers, %, !, sqrt, trig, log), percentage/discount/VAT/margin calculator, fractions and ratios, and quick statistics (sum, mean, median, std dev) for pasted numbers. Offline.",
+  "categories": ["Other"],
+  "edge_category": "Productivity",
+  "single_purpose": "Do everyday calculations: expressions, percentages, fractions and simple statistics.",
+  "storage_justification": "Keeps the calculation history and last inputs in the popup (local) and passes the selected text from the context menu to the popup (storage.session). Nothing leaves the browser.",
+  "contextMenus_justification": "Adds two items for selected text: \"Calculate\" (evaluates a selected expression) and \"Sum and average\" (statistics for selected numbers).",
+  "reviewer_notes": "Open the popup (Alt+Shift+A), type (1250 + 380) * 12 and press Enter: result 19560 is added to history. Percent, Fractions and Statistics tabs compute as you type.\nSelect 19.99 * 3 on a page, right-click → Calculate: the popup shows 59.97."
+}
