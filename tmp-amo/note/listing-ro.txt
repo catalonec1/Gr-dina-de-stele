@@ -1,0 +1,25 @@
+Note Pocket funcționează offline și nu colectează date. Notițe, o listă de sarcini și fragmente de text refolosibile, la un clic distanță în bara de unelte.
+
+NOTIȚE
+- Câte notițe vrei, salvate automat în timp ce scrii
+- Fixezi notițele importante sus, cauți în toate, vezi numărul de cuvinte și caractere
+- Copiezi o notiță dintr-un clic
+
+LISTĂ DE SARCINI
+- Adaugi sarcini cu termen opțional; lipești mai multe linii ca să adaugi mai multe deodată (liniuțele și [ ] se elimină)
+- Sarcinile întârziate apar cu roșu, cele terminate trec la final
+- Bară de progres, ștergerea celor terminate, copiere ca text cu [x]
+
+FRAGMENTE DE TEXT
+- Salvezi textele pe care le scrii des: semnături, adrese, șabloane de răspuns, cod
+- Clic pe un fragment ca să-l copiezi; {date} și {time} se completează cu data și ora de azi
+- Cele mai folosite apar primele, cu căutare
+
+DATELE RĂMÂN LA TINE
+- Salvate doar în spațiul extensiei din acest browser, nimic nu se urcă
+- Exporți un backup JSON și îl imporți pe alt calculator (unite, fără duplicate)
+
+ÎN PLUS
+- Selectezi text pe o pagină și clic dreapta → salvezi ca notiță, adaugi în listă sau salvezi ca fragment
+- Scurtătura Alt+Shift+S, mod pe tot tab-ul, temă deschisă și întunecată
+- Gratuit, fără reclame, fără urmărire, fără permisiuni pe site-uri.

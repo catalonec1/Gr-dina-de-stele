@@ -1,0 +1,25 @@
+Note Pocket works offline and collects no data. Notes, a checklist and reusable text snippets, one click away in your toolbar.
+
+NOTES
+- Create as many notes as you need, saved automatically while you type
+- Pin important notes to the top, search all notes, word and character count
+- Copy a note with one click
+
+CHECKLIST
+- Add tasks with an optional due date; paste several lines to add many at once (bullets and [ ] are removed)
+- Overdue tasks are marked in red, completed tasks move to the bottom
+- Progress bar, clear completed, copy the list as text with [x] marks
+
+SNIPPETS
+- Save text you type often: signatures, addresses, reply templates, code
+- Click a snippet to copy it; {date} and {time} are filled in with today's values
+- Most used snippets come first, with search
+
+YOUR DATA STAYS WITH YOU
+- Stored only in this browser's extension storage, nothing is uploaded
+- Export a JSON backup and import it on another computer (merged, no duplicates)
+
+EXTRAS
+- Select text on a page and right-click → save as a note, add to checklist or save as a snippet
+- Shortcut Alt+Shift+S, full-tab mode, light and dark theme
+- Free, no ads, no tracking, no host permissions.
