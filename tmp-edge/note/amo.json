@@ -1,0 +1,12 @@
+{
+  "name_en": "Note Pocket – Notes, Checklist, Snippets",
+  "name_ro": "Note Pocket – notițe, listă, fragmente",
+  "name_ru": "Note Pocket – заметки, задачи, шаблоны",
+  "summary_en": "Quick notes with pin and search, a checklist with due dates and overdue marks, and reusable text snippets with {date}/{time}. Stored locally in the browser, JSON backup export and import. Offline.",
+  "categories": ["Other"],
+  "edge_category": "Productivity",
+  "single_purpose": "Keep personal notes, a to-do checklist and text snippets in the browser toolbar.",
+  "storage_justification": "Saves the user's notes, tasks and snippets in storage.local so they are kept between sessions, and passes the selected text from the context menu to the popup (storage.session). Nothing leaves the browser.",
+  "contextMenus_justification": "Adds three items for selected text: save as a note, add to checklist, save as a snippet.",
+  "reviewer_notes": "Open the popup (Alt+Shift+S), click + and type a note; reopen the popup: it is still there. Checklist: add a task with a past date → marked overdue. Snippets: save one and click it to copy.\nSelect text on a page, right-click → Add to checklist."
+}
