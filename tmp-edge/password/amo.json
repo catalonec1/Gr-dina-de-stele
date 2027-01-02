@@ -1,0 +1,12 @@
+{
+  "name_en": "Password Pocket – Generator, Strength Check",
+  "name_ro": "Password Pocket – generator de parole",
+  "name_ru": "Password Pocket – генератор паролей",
+  "summary_en": "Generate strong random passwords (crypto.getRandomValues, no look-alikes, exclusions, PINs), pronounceable passphrases, and check password strength offline with reasons and crack-time estimate. Passwords are never stored.",
+  "categories": ["Privacy & Security", "Other"],
+  "edge_category": "Productivity",
+  "single_purpose": "Generate passwords and passphrases and estimate password strength locally.",
+  "storage_justification": "Remembers generator settings (length, character sets) in the popup (local). The context menu passes the selected text to the popup through storage.session, which is cleared when read. Generated or checked passwords are never stored and nothing leaves the browser.",
+  "contextMenus_justification": "Adds one item for selected text: \"Check strength of selected password\", which opens the strength check with that text.",
+  "reviewer_notes": "Open the popup (Alt+Shift+P): a 16-character password is shown with entropy; Generate 10 lists more. Passphrase tab makes word-based phrases. Strength check: type Summer2023 → Very weak with reasons.\nSelect a word on a page, right-click → Check strength of selected password."
+}

@@ -1,0 +1,22 @@
+Password Pocket funcționează offline și nu colectează date. Faci parole puternice dintr-un clic și verifici cât de sigură e o parolă existentă, fără s-o trimiți nicăieri.
+
+GENERATOR DE PAROLE
+- Lungime 4–64, litere mici, mari, cifre și simboluri, cel puțin unul din fiecare tip ales
+- Poți scoate caracterele care se confundă (I l 1 O 0) sau orice caractere pe care un site nu le acceptă
+- Folosește generatorul criptografic al browserului (crypto.getRandomValues), fără distorsiuni
+- Entropia în biți și timpul estimat de spargere, cifrele și simbolurile colorate ca să se citească ușor
+- Generează 10 deodată, clic pe o linie ca s-o copiezi; mod PIN doar cu cifre
+
+FRAZE-PAROLĂ
+- 3–8 cuvinte inventate, ușor de pronunțat, cu separatorul ales, majuscule și o cifră
+- Ușor de citit cu voce tare și de tastat pe telefon, cu entropia afișată
+
+VERIFICARE
+- Recunoaște parolele foarte folosite (și cu @ în loc de a, 0 în loc de o), secvențe de tastatură, repetări, ani și tiparul Cuvânt+123
+- Arată puterea estimată, biții și timpul de spargere, cu motivele
+- Parola verificată nu se salvează niciodată: se rețin setările, nu parolele
+
+ÎN PLUS
+- Selectezi o parolă pe o pagină și clic dreapta → „Check strength”
+- Scurtătura Alt+Shift+P, mod pe tot tab-ul, temă deschisă și întunecată
+- Gratuit, fără reclame, fără urmărire, fără permisiuni pe site-uri.

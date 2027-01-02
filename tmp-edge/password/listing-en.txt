@@ -1,0 +1,22 @@
+Password Pocket works offline and collects no data. Make strong passwords in one click and check how strong an existing one is, without sending it anywhere.
+
+PASSWORD GENERATOR
+- Length 4–64, lowercase, uppercase, digits and symbols, at least one of each chosen type
+- Leave out look-alike characters (I l 1 O 0) or any characters a website does not accept
+- Uses the browser's cryptographic random generator (crypto.getRandomValues), unbiased
+- Entropy in bits and an estimated cracking time, digits and symbols colored for easy reading
+- Generate 10 at once, click any line to copy; PIN mode for digit-only codes
+
+PASSPHRASES
+- 3–8 made-up pronounceable words, separator of your choice, capitals and a digit
+- Easy to read aloud and type on a phone, with the entropy shown
+
+STRENGTH CHECK
+- Spots common passwords (also with @ for a, 0 for o), keyboard sequences, repeats, years and the Word+123 pattern
+- Shows an estimated strength, bits and time to crack, with the reasons
+- The checked password is never saved: settings are remembered, passwords are not
+
+EXTRAS
+- Select a password on a page and right-click → "Check strength"
+- Shortcut Alt+Shift+P, full-tab mode, light and dark theme
+- Free, no ads, no tracking, no host permissions.
